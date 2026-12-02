@@ -107,6 +107,38 @@ final class SettingsViewModelTests: XCTestCase {
         XCTAssertTrue(viewModel.showReloadHint)
     }
 
+    func testEffectiveSizeCategoryPreservesSystemDynamicTypeAtStandardStep() {
+        let defaults = makeDefaults(testName: #function)
+        let preferences = UserPreferences(defaults: defaults)
+
+        XCTAssertTrue(preferences.usesSystemTextSize)
+        XCTAssertEqual(
+            preferences.effectiveSizeCategory(system: .accessibilityExtraLarge),
+            .accessibilityExtraLarge
+        )
+
+        preferences.fontScaleStep = 0
+        XCTAssertFalse(preferences.usesSystemTextSize)
+        XCTAssertEqual(
+            preferences.effectiveSizeCategory(system: .accessibilityExtraLarge),
+            .small
+        )
+
+        preferences.fontScaleStep = 3
+        XCTAssertFalse(preferences.usesSystemTextSize)
+        XCTAssertEqual(
+            preferences.effectiveSizeCategory(system: .accessibilityExtraLarge),
+            .extraExtraLarge
+        )
+
+        preferences.fontScaleStep = 1
+        XCTAssertTrue(preferences.usesSystemTextSize)
+        XCTAssertEqual(
+            preferences.effectiveSizeCategory(system: .accessibilityLarge),
+            .accessibilityLarge
+        )
+    }
+
     func testSelectedAccentDefaultsToBanyanAndPersistsAcrossRestoredPreferences() {
         let defaults = makeDefaults(testName: #function)
         let initial = UserPreferences(defaults: defaults)

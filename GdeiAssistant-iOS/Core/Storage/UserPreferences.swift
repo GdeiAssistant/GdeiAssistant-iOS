@@ -38,6 +38,10 @@ final class UserPreferences: ObservableObject {
 
     var fontScale: CGFloat { Self.fontScaleValues[fontScaleStep.clamped(to: 0...3)] }
 
+    var usesSystemTextSize: Bool {
+        fontScaleStep.clamped(to: 0...3) == 1
+    }
+
     var sizeCategory: ContentSizeCategory {
         switch fontScaleStep.clamped(to: 0...3) {
         case 0: return .small
@@ -46,6 +50,10 @@ final class UserPreferences: ObservableObject {
         case 3: return .extraExtraLarge
         default: return .medium
         }
+    }
+
+    func effectiveSizeCategory(system: ContentSizeCategory) -> ContentSizeCategory {
+        usesSystemTextSize ? system : sizeCategory
     }
 
     private let defaults: UserDefaults
