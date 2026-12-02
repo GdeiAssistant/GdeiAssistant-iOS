@@ -7,6 +7,7 @@ struct AppRootView: View {
     @EnvironmentObject private var sessionState: SessionState
     @EnvironmentObject private var router: AppRouter
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.sizeCategory) private var systemSizeCategory
 
     @State private var showAuthAlert = false
     @State private var authAlertMessage = ""
@@ -31,6 +32,7 @@ struct AppRootView: View {
                     LoginView(viewModel: container.makeLoginViewModel())
                 }
             }
+            .id(preferences.selectedAccent)
         }
         .task(id: bootstrapAttempt) {
             await startBootstrap(force: bootstrapAttempt > 0)
@@ -54,7 +56,7 @@ struct AppRootView: View {
             }
         }
         .environment(\.locale, Locale(identifier: preferences.selectedLocale))
-        .environment(\.sizeCategory, preferences.sizeCategory)
+        .environment(\.sizeCategory, preferences.fontScaleStep == 1 ? systemSizeCategory : preferences.sizeCategory)
         .environment(\.dsCampusAccent, preferences.selectedAccent)
         .tint(preferences.selectedAccent.primary)
         .alert(Text(LocalizedStringKey("startup.alert.title")), isPresented: $showAuthAlert) {
