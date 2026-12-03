@@ -9,7 +9,7 @@ struct HomeView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.locale) private var locale
-    private var tokens = HomeDesignTokens()
+    private var design = ScheduleDesign()
 
     init(viewModel: HomeViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -24,7 +24,9 @@ struct HomeView: View {
                 if let currentWeek = viewModel.currentSchedule?.weekIndex {
                     ScheduleView(viewModel: ScheduleViewModel(
                         repository: container.scheduleRepository,
-                        initialWeekIndex: currentWeek
+                        initialWeekIndex: currentWeek,
+                        currentWeekIndex: currentWeek,
+                        currentWeekLearnedAt: viewModel.scheduleLoadedDay
                     ))
                 } else {
                     ScheduleView(viewModel: container.makeScheduleViewModel())
@@ -49,15 +51,12 @@ struct HomeView: View {
         }
     }
 
-    private var greetingTitle: String {
-        if let user = container.sessionState.currentUser {
-            let trimmedNickname = user.nickname.trimmingCharacters(in: .whitespacesAndNewlines)
-            let name = trimmedNickname.isEmpty ? user.username : trimmedNickname
-            if !name.isEmpty {
-                return String(format: localizedString("home.greeting.named"), name)
-            }
-        }
-        return localizedString("home.greeting.default")
+    private var isCompact: Bool {
+        horizontalSizeClass != .regular
+    }
+
+    private var showsSkeleton: Bool {
+        viewModel.currentSchedule == nil && !viewModel.scheduleLoadFailed
     }
 
     private var contentView: some View {
@@ -65,138 +64,216 @@ struct HomeView: View {
             HStack(spacing: 0) {
                 Spacer(minLength: 0)
 
-                VStack(alignment: .leading, spacing: DSSpacing.lg) {
-                    // Editorial masthead: campus date eyebrow, week badge, serif greeting, and motto.
-                    VStack(alignment: .leading, spacing: DSSpacing.xs) {
-                        HStack(alignment: .center, spacing: DSSpacing.sm) {
-                            Text(HomeViewModel.campusDateDescription(on: viewModel.todayDate, locale: locale))
-                                .font(tokens.caption.monospacedDigit())
-                                .foregroundStyle(tokens.text2)
+                VStack(alignment: .leading, spacing: 0) {
+                    header
 
-                            Spacer(minLength: DSSpacing.xs)
-
-                            if let weekIndex = viewModel.currentSchedule?.weekIndex {
-                                DSTag(
-                                    text: String(format: localizedString("schedule.weekLabel"), weekIndex),
-                                    tint: tokens.primary,
-                                    background: tokens.primarySoft
-                                )
-                                .monospacedDigit()
-                            }
-                        }
-
-                        Text(greetingTitle)
-                            .font(DSTypography.displaySerif)
-                            .foregroundStyle(tokens.text1)
-                            .accessibilityAddTraits(.isHeader)
-
-                        Text(LocalizedStringKey("home.editorial.subtitle"))
-                            .font(tokens.callout)
-                            .foregroundStyle(tokens.primary)
-                    }
-                    .padding(.top, DSSpacing.xs)
-
-                    // Single elevated focal card on Warm Paper / Nocturnal Ink canvas.
-                    DSCard(padding: tokens.pageSpacing, surfaceStyle: .elevated) {
-                        HStack(alignment: .center, spacing: DSSpacing.sm) {
-                            Label(localizedString("schedule.todayCourses"), systemImage: "clock")
-                                .font(DSTypography.headlineSerif)
-                                .foregroundStyle(tokens.text1)
-                            Spacer()
-                            Button {
-                                isSchedulePresented = true
-                            } label: {
-                                HStack(spacing: DSSpacing.xxs) {
-                                    Text(LocalizedStringKey("home.scheduleAction"))
-                                    Image(systemName: "chevron.right")
-                                        .font(.caption2.weight(.semibold))
-                                        .accessibilityHidden(true)
-                                }
-                                .font(tokens.callout.weight(.medium))
-                                .foregroundStyle(tokens.primary)
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier("home.todayCourses.schedule")
-                        }
-                        .frame(maxWidth: .infinity)
-
-                        DSHairlineDivider()
-
-                        HomeTodayCoursesCard(
-                            courses: viewModel.todayCourses,
-                            isLoading: viewModel.isScheduleLoading || (viewModel.currentSchedule == nil && !viewModel.scheduleLoadFailed),
-                            loadFailed: viewModel.scheduleLoadFailed
-                        )
+                    if let schedule = viewModel.currentSchedule {
+                        weekRuler(weekIndex: schedule.weekIndex)
                     }
 
-                    // Borderless Campus Services index directly on canvas with 1pt hairline dividers.
-                    VStack(alignment: .leading, spacing: DSSpacing.xs) {
-                        Text(LocalizedStringKey("home.commonServices"))
-                            .font(DSTypography.title2Serif)
-                            .foregroundStyle(tokens.text1)
-                            .accessibilityAddTraits(.isHeader)
+                    todaySection
+                        .padding(.top, DSSpacing.xl)
 
-                        DSHairlineDivider(thickness: 1, color: DSColor.border)
+                    servicesSection
+                        .padding(.top, DSSpacing.xxl)
 
-                        VStack(spacing: 0) {
-                            ForEach(HomeEntryConfig.commonEntries) { entry in
-                                Button {
-                                    selectedDestination = entry.destination
-                                } label: {
-                                    HomeServiceRow(entry: entry, showsSubtitle: false)
-                                        .padding(.vertical, DSSpacing.sm)
-                                }
-                                .buttonStyle(DSPressableButtonStyle())
-                                .accessibilityIdentifier("home.entry.\(entry.destination.featureID)")
-
-                                if entry.id != HomeEntryConfig.commonEntries.last?.id {
-                                    DSHairlineDivider(leadingInset: tokens.iconSide + DSSpacing.sm)
-                                }
-                            }
-                        }
-                    }
-
-                    Button {
-                        isAllFunctionsPresented = true
-                    } label: {
-                        HStack(spacing: DSSpacing.sm) {
-                            Text(LocalizedStringKey("home.allFunctions"))
-                                .font(DSTypography.headlineSerif)
-                            Spacer()
-                            Image(systemName: "arrow.right")
-                                .font(.subheadline.weight(.semibold))
-                                .accessibilityHidden(true)
-                        }
-                        .foregroundStyle(tokens.primary)
-                        .frame(maxWidth: .infinity)
-                        .padding(.horizontal, tokens.pageSpacing)
-                        .padding(.vertical, tokens.pageSpacing)
-                        .background(tokens.surface, in: RoundedRectangle(cornerRadius: tokens.cardRadius, style: .continuous))
-                        .dsHairlineBorder(tokens.cardRadius, color: DSColor.border)
-                    }
-                    .buttonStyle(DSPressableButtonStyle())
-                    .accessibilityIdentifier("home.allFunctions")
-
-                    VStack(spacing: DSSpacing.xs) {
-                        DSHairlineDivider()
-                        Text(LocalizedStringKey("home.footer.colophon"))
-                            .font(tokens.caption)
-                            .foregroundStyle(DSColor.tertiaryText)
-                            .frame(maxWidth: .infinity, alignment: .center)
-                    }
-                    .padding(.top, DSSpacing.xs)
+                    footer
+                        .padding(.top, DSSpacing.xl)
                 }
-                .padding(.horizontal, tokens.pageSpacing)
+                .padding(.horizontal, design.pageSpacing)
                 .padding(.vertical, DSSpacing.sm)
                 .frame(maxWidth: horizontalSizeClass == .regular ? 680 : .infinity, alignment: .leading)
 
                 Spacer(minLength: 0)
             }
         }
-        .background(tokens.background.ignoresSafeArea())
+        .background(design.background.ignoresSafeArea())
         .refreshable {
             await viewModel.refresh()
         }
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: DSSpacing.xs) {
+            if showsSkeleton {
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(DSColor.divider)
+                    .frame(width: 232, height: 30)
+                    .accessibilityLabel(localizedString("schedule.loading"))
+                    .accessibilityIdentifier("home.todayCourses.loading")
+
+                Text(HomeViewModel.campusDateDescription(on: viewModel.todayDate, locale: locale))
+                    .font(design.bodyText)
+                    .monospacedDigit()
+                    .foregroundStyle(design.text2)
+            } else if viewModel.scheduleLoadFailed {
+                Text(HomeViewModel.campusDateDescription(on: viewModel.todayDate, locale: locale))
+                    .font(design.bodyText)
+                    .monospacedDigit()
+                    .foregroundStyle(design.text2)
+
+                DSErrorStateView(message: localizedString("schedule.loadFailed")) {
+                    Task { await viewModel.refresh() }
+                }
+                .frame(maxWidth: .infinity, minHeight: 220)
+                .accessibilityIdentifier("home.todayCourses.failed")
+            } else {
+                Text(SchedulePresentation.headline(courses: viewModel.todayCourses))
+                    .font(isCompact ? design.homeTitleCompact : design.homeTitle)
+                    .foregroundStyle(design.text1)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("home.headline")
+
+                Text(HomeViewModel.campusDateDescription(on: viewModel.todayDate, locale: locale))
+                    .font(design.bodyText)
+                    .monospacedDigit()
+                    .foregroundStyle(design.text2)
+            }
+        }
+    }
+
+    private func weekRuler(weekIndex: Int) -> some View {
+        VStack(alignment: .leading, spacing: DSSpacing.xs) {
+            Text(localizedString("schedule.teachingWeek"))
+                .font(design.label)
+                .tracking(0.6)
+                .foregroundStyle(DSColor.tertiaryText)
+
+            WeekRulerView(weekIndex: weekIndex)
+        }
+        .padding(.top, 40)
+    }
+
+    @ViewBuilder
+    private var todaySection: some View {
+        if viewModel.currentSchedule != nil {
+            VStack(alignment: .leading, spacing: DSSpacing.sm) {
+                HStack(alignment: .firstTextBaseline, spacing: DSSpacing.xs) {
+                    Text(localizedString("schedule.todayCourses"))
+                        .font(design.sectionTitle)
+                        .foregroundStyle(design.text1)
+                        .accessibilityAddTraits(.isHeader)
+
+                    Spacer(minLength: DSSpacing.sm)
+
+                    Button {
+                        isSchedulePresented = true
+                    } label: {
+                        HStack(spacing: 2) {
+                            Text(localizedString("home.scheduleAction"))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                            Image(systemName: "chevron.right")
+                                .font(.caption2.weight(.semibold))
+                                .accessibilityHidden(true)
+                        }
+                        .font(design.secondary)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(design.primary)
+                    .layoutPriority(1)
+                    .accessibilityIdentifier("home.todayCourses.schedule")
+                }
+
+                todayCoursesCard
+            }
+        }
+    }
+
+    private var todayCoursesCard: some View {
+        let courses = SchedulePresentation.orderedCourses(viewModel.todayCourses)
+        return VStack(spacing: 0) {
+            if courses.isEmpty {
+                Text(localizedString("schedule.noCourses"))
+                    .font(design.bodyText)
+                    .foregroundStyle(design.text2)
+                    .frame(maxWidth: .infinity, minHeight: 88)
+                    .accessibilityIdentifier("home.todayCourses.empty")
+            } else {
+                ForEach(courses) { course in
+                    TodayCourseRow(
+                        course: course,
+                        isFirstOfDay: course.id == courses.first?.id,
+                        highlightFirstOfDay: true,
+                        layout: isCompact ? .compact : .wide,
+                        onTap: { isSchedulePresented = true }
+                    )
+                    .accessibilityIdentifier("home.todayCourses.course.\(course.id)")
+
+                    if course.id != courses.last?.id {
+                        DSHairlineDivider()
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, 12)
+        .background(design.surface, in: RoundedRectangle(cornerRadius: design.cardRadius, style: .continuous))
+        .dsHairlineBorder(design.cardRadius, color: DSColor.border)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("home.todayCourses")
+    }
+
+    private var servicesSection: some View {
+        VStack(alignment: .leading, spacing: DSSpacing.xs) {
+            Text(localizedString("home.commonServices"))
+                .font(design.sectionTitle)
+                .foregroundStyle(design.text1)
+                .accessibilityAddTraits(.isHeader)
+
+            DSHairlineDivider(thickness: 1, color: DSColor.border)
+
+            VStack(spacing: 0) {
+                ForEach(HomeEntryConfig.commonEntries) { entry in
+                    Button {
+                        selectedDestination = entry.destination
+                    } label: {
+                        HomeServiceRow(entry: entry, showsSubtitle: false)
+                            .padding(.vertical, DSSpacing.sm)
+                    }
+                    .buttonStyle(DSPressableButtonStyle())
+                    .accessibilityIdentifier("home.entry.\(entry.destination.featureID)")
+
+                    if entry.id != HomeEntryConfig.commonEntries.last?.id {
+                        DSHairlineDivider(leadingInset: design.iconSide + DSSpacing.sm)
+                    }
+                }
+            }
+
+            Button {
+                isAllFunctionsPresented = true
+            } label: {
+                HStack(spacing: DSSpacing.sm) {
+                    Text(localizedString("home.allFunctions"))
+                        .font(design.courseName)
+                    Spacer()
+                    Image(systemName: "arrow.right")
+                        .font(.subheadline.weight(.semibold))
+                        .accessibilityHidden(true)
+                }
+                .foregroundStyle(design.primary)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, design.pageSpacing)
+                .padding(.vertical, design.pageSpacing)
+                .background(design.surface, in: RoundedRectangle(cornerRadius: design.cardRadius, style: .continuous))
+                .dsHairlineBorder(design.cardRadius, color: DSColor.border)
+            }
+            .buttonStyle(DSPressableButtonStyle())
+            .accessibilityIdentifier("home.allFunctions")
+            .padding(.top, DSSpacing.sm)
+        }
+    }
+
+    private var footer: some View {
+        VStack(spacing: DSSpacing.xs) {
+            DSHairlineDivider()
+            Text(localizedString("home.footer.colophon"))
+                .font(design.smallText)
+                .foregroundStyle(DSColor.tertiaryText)
+                .frame(maxWidth: .infinity, alignment: .center)
+        }
+        .padding(.top, DSSpacing.xs)
     }
 
     @ViewBuilder
@@ -244,64 +321,10 @@ struct HomeView: View {
     }
 }
 
-private struct HomeTodayCoursesCard: View {
-    let courses: [CourseItem]
-    let isLoading: Bool
-    let loadFailed: Bool
-    private var tokens = HomeDesignTokens()
-
-    init(courses: [CourseItem], isLoading: Bool, loadFailed: Bool) {
-        self.courses = courses
-        self.isLoading = isLoading
-        self.loadFailed = loadFailed
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: DSSpacing.lg) {
-            if isLoading {
-                ProgressView(localizedString("schedule.loading"))
-                    .accessibilityIdentifier("home.todayCourses.loading")
-            } else if loadFailed {
-                Text(LocalizedStringKey("schedule.loadFailed"))
-                    .foregroundStyle(tokens.text2)
-                    .accessibilityIdentifier("home.todayCourses.failed")
-            } else if courses.isEmpty {
-                Text(LocalizedStringKey("schedule.noCourses"))
-                    .foregroundStyle(tokens.text2)
-                    .accessibilityIdentifier("home.todayCourses.empty")
-            } else {
-                ForEach(courses) { course in
-                    HStack(alignment: .top, spacing: DSSpacing.sm) {
-                        RoundedRectangle(cornerRadius: 2)
-                            .fill(tokens.primary)
-                            .frame(width: 3)
-                        VStack(alignment: .leading, spacing: DSSpacing.xs) {
-                            Text(course.courseName)
-                                .font(tokens.headline.weight(.semibold))
-                                .foregroundStyle(tokens.text1)
-                            Text(String(format: localizedString("schedule.sectionLocation"), course.startSection, course.endSection, course.location))
-                                .font(tokens.body.monospacedDigit())
-                                .foregroundStyle(tokens.text2)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("home.todayCourses.course.\(course.id)")
-                }
-            }
-        }
-        .font(tokens.body)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("home.todayCourses")
-    }
-}
-
 private struct HomeServiceRow: View {
     let entry: HomeEntryConfig
     let showsSubtitle: Bool
-    private var tokens = HomeDesignTokens()
+    private var design = ScheduleDesign()
 
     init(entry: HomeEntryConfig, showsSubtitle: Bool) {
         self.entry = entry
@@ -312,19 +335,19 @@ private struct HomeServiceRow: View {
         HStack(spacing: DSSpacing.sm) {
             DSIconTile(
                 systemName: entry.icon,
-                size: tokens.iconSide,
-                tint: tokens.primary,
-                background: tokens.primarySoft
+                size: design.iconSide,
+                tint: design.primary,
+                background: design.primarySoft
             )
-            .dsHairlineBorder(7, color: tokens.primary.opacity(0.2))
+            .dsHairlineBorder(7, color: design.primary.opacity(0.2))
             VStack(alignment: .leading, spacing: DSSpacing.xxs) {
                 Text(entry.title)
-                    .font(tokens.body.weight(.medium))
-                    .foregroundStyle(tokens.text1)
+                    .font(design.bodyText.weight(.medium))
+                    .foregroundStyle(design.text1)
                 if showsSubtitle {
                     Text(entry.subtitle)
-                        .font(tokens.callout)
-                        .foregroundStyle(tokens.text2)
+                        .font(design.secondary)
+                        .foregroundStyle(design.text2)
                 }
             }
             Spacer()
@@ -341,7 +364,7 @@ private struct HomeServiceRow: View {
 private struct HomeAllFunctionsView<Destination: View>: View {
     let destination: (AppDestination) -> Destination
     @State private var selectedDestination: AppDestination?
-    private var tokens = HomeDesignTokens()
+    private var design = ScheduleDesign()
 
     init(@ViewBuilder destination: @escaping (AppDestination) -> Destination) {
         self.destination = destination
@@ -359,57 +382,27 @@ private struct HomeAllFunctionsView<Destination: View>: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("home.entry.\(entry.destination.featureID)")
-                        .listRowBackground(tokens.surface)
+                        .listRowBackground(design.surface)
                     }
                 } header: {
                     Text(section.section.title)
-                        .font(DSTypography.headlineSerif)
-                        .foregroundStyle(tokens.text1)
+                        .font(design.courseName)
+                        .foregroundStyle(design.text1)
                         .textCase(nil)
                 } footer: {
                     Text(section.section.subtitle)
-                        .font(tokens.caption)
-                        .foregroundStyle(tokens.text2)
+                        .font(design.smallText)
+                        .foregroundStyle(design.text2)
                 }
             }
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
-        .background(tokens.background.ignoresSafeArea())
-        .contentMargins(.horizontal, tokens.pageSpacing, for: .scrollContent)
+        .background(design.background.ignoresSafeArea())
+        .contentMargins(.horizontal, design.pageSpacing, for: .scrollContent)
         .navigationTitle(localizedString("home.allFunctions"))
         .navigationDestination(item: $selectedDestination, destination: destination)
     }
-}
-
-/// Page 6's generated reference sizes, scaled using the matching native text curves
-/// and synchronized with the active Lingnan campus accent.
-private struct HomeDesignTokens: DynamicProperty {
-    @Environment(\.dsCampusAccent) private var campusAccent
-    @ScaledMetric(relativeTo: .largeTitle) private var displaySize = GeneratedDesignTokens.displaySize
-    @ScaledMetric(relativeTo: .title2) private var titleSize = GeneratedDesignTokens.titleSize
-    @ScaledMetric(relativeTo: .headline) private var headlineSize = GeneratedDesignTokens.headlineSize
-    @ScaledMetric(relativeTo: .body) private var bodySize = GeneratedDesignTokens.bodySize
-    @ScaledMetric(relativeTo: .callout) private var calloutSize = GeneratedDesignTokens.calloutSize
-    @ScaledMetric(relativeTo: .caption) private var captionSize = GeneratedDesignTokens.captionSize
-    @ScaledMetric(relativeTo: .body) var iconSide: CGFloat = 28
-
-    var display: Font { .system(size: displaySize) }
-    var title: Font { .system(size: titleSize) }
-    var headline: Font { .system(size: headlineSize) }
-    var body: Font { .system(size: bodySize) }
-    var callout: Font { .system(size: calloutSize) }
-    var caption: Font { .system(size: captionSize) }
-    var pageSpacing: CGFloat { GeneratedDesignTokens.pageSpacing }
-    var cardRadius: CGFloat { GeneratedDesignTokens.cardRadius }
-
-    var primary: Color { campusAccent.primary }
-    var primarySoft: Color { campusAccent.primarySoft }
-    var background: Color { DSColor.background }
-    var surface: Color { DSColor.surface }
-    var text1: Color { DSColor.title }
-    var text2: Color { DSColor.subtitle }
-    var onPrimary: Color { campusAccent.onPrimary }
 }
 
 #if DEBUG

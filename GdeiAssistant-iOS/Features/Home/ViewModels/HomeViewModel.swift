@@ -43,6 +43,10 @@ final class HomeViewModel: ObservableObject {
 
     var todayDate: Date { now() }
 
+    /// The campus day on which the current schedule was loaded, used to keep the
+    /// timetable's server-week dates aligned with the week they were learned in.
+    var scheduleLoadedDay: Date? { loadedScheduleDay }
+
     static func campusDateDescription(on date: Date, locale: Locale) -> String {
         date.formatted(Date.FormatStyle(
             locale: locale,
@@ -52,25 +56,18 @@ final class HomeViewModel: ObservableObject {
     }
 
     static var campusCalendar: Calendar {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "Asia/Shanghai")!
-        return calendar
+        SchedulePresentation.campusCalendar
     }
 
     static func todayCourses(in schedule: WeeklySchedule, on date: Date) -> [CourseItem] {
         let weekday = campusCalendar.component(.weekday, from: date)
         let dayOfWeek = ((weekday + 5) % 7) + 1
-        return schedule.days.flatMap(\.courses)
+        let courses = schedule.days.flatMap(\.courses)
             .filter {
                 $0.dayOfWeek == dayOfWeek &&
                     ($0.weekIndices.isEmpty || $0.weekIndices.contains(schedule.weekIndex))
             }
-            .sorted {
-                if $0.startSection != $1.startSection { return $0.startSection < $1.startSection }
-                if $0.endSection != $1.endSection { return $0.endSection < $1.endSection }
-                if $0.courseName != $1.courseName { return $0.courseName < $1.courseName }
-                return $0.id < $1.id
-            }
+        return SchedulePresentation.orderedCourses(courses)
     }
 
     func loadTodaySchedule() async {

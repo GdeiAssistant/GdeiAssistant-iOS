@@ -4,6 +4,7 @@ import Combine
 @MainActor
 final class ScheduleViewModel: ObservableObject {
     @Published var selectedWeekIndex: Int
+    @Published var selectedDayOfWeek: Int
     @Published var schedule: WeeklySchedule?
     @Published var isLoading = false
     @Published var errorMessage: String?
@@ -11,12 +12,32 @@ final class ScheduleViewModel: ObservableObject {
     private var loadGeneration = 0
     /// nil means the backend decides the current academic week.
     private var requestedWeekIndex: Int?
+    /// The week the server says is current, so dates and the today highlight are
+    /// only shown for that week.
+    private(set) var serverCurrentWeekIndex: Int?
+    /// The Beijing Monday of the week in which `serverCurrentWeekIndex` was
+    /// learned. Once the calendar crosses into another week the stored index is
+    /// stale, so dates and the today highlight must stay hidden until a reload.
+    private(set) var serverCurrentWeekMonday: Date?
     private let repository: any ScheduleRepository
+    private let now: () -> Date
 
-    init(repository: any ScheduleRepository, initialWeekIndex: Int? = nil) {
+    init(
+        repository: any ScheduleRepository,
+        initialWeekIndex: Int? = nil,
+        currentWeekIndex: Int? = nil,
+        currentWeekLearnedAt: Date? = nil,
+        now: @escaping () -> Date = Date.init
+    ) {
         self.repository = repository
         self.requestedWeekIndex = initialWeekIndex
         self.selectedWeekIndex = initialWeekIndex ?? 1
+        self.serverCurrentWeekIndex = currentWeekIndex
+        self.serverCurrentWeekMonday = currentWeekIndex == nil
+            ? nil
+            : SchedulePresentation.mondayOfWeek(containing: currentWeekLearnedAt ?? now())
+        self.now = now
+        self.selectedDayOfWeek = SchedulePresentation.weekdayIndex(for: now())
     }
 
     // No actor-bound cleanup. Avoid the iOS 26.2 MainActor isolated-deinit
@@ -25,9 +46,49 @@ final class ScheduleViewModel: ObservableObject {
 
     var todayCourses: [CourseItem] {
         guard let schedule else { return [] }
-        let weekday = Calendar.current.component(.weekday, from: Date())
-        let normalizedWeekday = ((weekday + 5) % 7) + 1
-        return schedule.days.first(where: { $0.dayOfWeek == normalizedWeekday })?.courses ?? []
+        let weekday = SchedulePresentation.weekdayIndex(for: now())
+        let courses = schedule.days.first(where: { $0.dayOfWeek == weekday })?.courses ?? []
+        return SchedulePresentation.orderedCourses(courses)
+    }
+
+    var todayDayOfWeek: Int {
+        SchedulePresentation.weekdayIndex(for: now())
+    }
+
+    /// Dates and the today highlight are tied to the server's current week and
+    /// to the Beijing week in which that week number was learned; an explicitly
+    /// opened other week, an unknown server week, or a week boundary keeps them
+    /// hidden.
+    var showsCurrentWeekDates: Bool {
+        guard let serverCurrentWeekIndex,
+              let serverCurrentWeekMonday,
+              let schedule,
+              schedule.weekIndex == serverCurrentWeekIndex else {
+            return false
+        }
+        return SchedulePresentation.mondayOfWeek(containing: now()) == serverCurrentWeekMonday
+    }
+
+    var todayHighlightDayOfWeek: Int? {
+        showsCurrentWeekDates ? todayDayOfWeek : nil
+    }
+
+    func dayDateNumber(for dayOfWeek: Int) -> Int? {
+        guard showsCurrentWeekDates else { return nil }
+        return SchedulePresentation.dayNumber(
+            forWeekday: dayOfWeek,
+            inWeekContaining: now()
+        )
+    }
+
+    var selectedDayCourses: [CourseItem] {
+        guard let schedule else { return [] }
+        let courses = schedule.days.first(where: { $0.dayOfWeek == selectedDayOfWeek })?.courses ?? []
+        return SchedulePresentation.orderedCourses(courses)
+    }
+
+    func selectDay(_ dayOfWeek: Int) {
+        selectedDayOfWeek = min(max(dayOfWeek, 1), 7)
     }
 
     func loadIfNeeded() async {
@@ -43,16 +104,26 @@ final class ScheduleViewModel: ObservableObject {
             requestedWeekIndex = max(1, weekIndex)
             selectedWeekIndex = max(1, weekIndex)
         }
+        let requestedCurrentWeek = requestedWeekIndex == nil
+        let requestedWeekMonday = SchedulePresentation.mondayOfWeek(containing: now())
         isLoading = true
         errorMessage = nil
 
         defer { if generation == loadGeneration { isLoading = false } }
 
         do {
-            let result = try await repository.fetchWeeklySchedule(weekIndex: requestedWeekIndex)
+            // The current-week path rejects a response without a week, so a fallback
+            // week is never mistaken for the server's current week.
+            let result = requestedCurrentWeek
+                ? try await repository.fetchCurrentWeeklySchedule()
+                : try await repository.fetchWeeklySchedule(weekIndex: requestedWeekIndex)
             guard generation == loadGeneration, !Task.isCancelled else { return }
             schedule = result
             selectedWeekIndex = result.weekIndex
+            if requestedCurrentWeek {
+                serverCurrentWeekIndex = result.weekIndex
+                serverCurrentWeekMonday = requestedWeekMonday
+            }
         } catch {
             guard generation == loadGeneration, !Task.isCancelled else { return }
             schedule = nil

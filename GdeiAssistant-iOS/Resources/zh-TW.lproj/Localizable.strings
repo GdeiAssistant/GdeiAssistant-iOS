@@ -1852,7 +1852,7 @@
 
 "home.commonServices" = "常用";
 "home.allFunctions" = "全部功能";
-"home.scheduleAction" = "課表";
+"home.scheduleAction" = "查看整週課表";
 
 "appearance.accent.label" = "主題色";
 "appearance.accent.banyan" = "榕蔭翠";
@@ -1867,3 +1867,15 @@
 "home.greeting.default" = "嶺南書聲，今日開啟";
 "home.editorial.subtitle" = "廣東第二師範學院 · 校園手賬";
 "home.footer.colophon" = "立德樹人 · 格物致知";
+
+/* Home and timetable redesign */
+"home.schedule.headline.none" = "今天沒有課";
+"home.schedule.headline.one" = "今天 1 節課，第一節在%@";
+"home.schedule.headline.oneNoRoom" = "今天 1 節課";
+"home.schedule.headline.many" = "今天 %d 節課，第一節在%@";
+"home.schedule.headline.manyNoRoom" = "今天 %d 節課";
+"schedule.section.unit" = "節";
+"schedule.room.fallback" = "教室";
+"schedule.firstOfDay" = "今天第一節";
+"schedule.weekRuler.accessibility" = "第 %d 週，共 20 週";
+"schedule.teachingWeek" = "教學週";

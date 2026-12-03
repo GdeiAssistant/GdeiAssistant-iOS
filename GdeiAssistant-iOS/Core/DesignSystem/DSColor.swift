@@ -211,6 +211,34 @@ enum DSColor {
     static let border = Color(dsLight: 0xE5E2DC, dark: 0x22302B)
     static let divider = Color(dsLight: 0xECE9E2, dark: 0x1D2925)
 
+    /// Blends two dynamic colors in the current trait collection.
+    /// `ratio` is the amount of `other` mixed into `first` (0...1).
+    static func mix(_ first: Color, with other: Color, ratio: CGFloat) -> Color {
+        let clamped = min(max(ratio, 0), 1)
+        return Color(UIColor { trait in
+            let firstColor = UIColor(first).resolvedColor(with: trait)
+            let otherColor = UIColor(other).resolvedColor(with: trait)
+            var firstRed: CGFloat = 0
+            var firstGreen: CGFloat = 0
+            var firstBlue: CGFloat = 0
+            var firstAlpha: CGFloat = 0
+            var otherRed: CGFloat = 0
+            var otherGreen: CGFloat = 0
+            var otherBlue: CGFloat = 0
+            var otherAlpha: CGFloat = 0
+            guard firstColor.getRed(&firstRed, green: &firstGreen, blue: &firstBlue, alpha: &firstAlpha),
+                  otherColor.getRed(&otherRed, green: &otherGreen, blue: &otherBlue, alpha: &otherAlpha) else {
+                return firstColor
+            }
+            return UIColor(
+                red: firstRed + (otherRed - firstRed) * clamped,
+                green: firstGreen + (otherGreen - firstGreen) * clamped,
+                blue: firstBlue + (otherBlue - firstBlue) * clamped,
+                alpha: firstAlpha + (otherAlpha - firstAlpha) * clamped
+            )
+        })
+    }
+
     static let danger = Color(UIColor { trait in
         trait.userInterfaceStyle == .dark
             ? UIColor(GeneratedDesignTokens.Dark.danger)

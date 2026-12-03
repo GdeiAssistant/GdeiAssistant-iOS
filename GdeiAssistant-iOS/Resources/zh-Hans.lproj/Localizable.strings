@@ -1852,7 +1852,7 @@
 
 "home.commonServices" = "常用";
 "home.allFunctions" = "全部功能";
-"home.scheduleAction" = "课表";
+"home.scheduleAction" = "看整周课表";
 
 "appearance.accent.label" = "主题色";
 "appearance.accent.banyan" = "榕荫翠";
@@ -1867,3 +1867,15 @@
 "home.greeting.default" = "岭南书声，今日开启";
 "home.editorial.subtitle" = "广东第二师范学院 · 校园手账";
 "home.footer.colophon" = "立德树人 · 格物致知";
+
+/* Home and timetable redesign */
+"home.schedule.headline.none" = "今天没有课";
+"home.schedule.headline.one" = "今天 1 节课，第一节在%@";
+"home.schedule.headline.oneNoRoom" = "今天 1 节课";
+"home.schedule.headline.many" = "今天 %d 节课，第一节在%@";
+"home.schedule.headline.manyNoRoom" = "今天 %d 节课";
+"schedule.section.unit" = "节";
+"schedule.room.fallback" = "教室";
+"schedule.firstOfDay" = "今天第一节";
+"schedule.weekRuler.accessibility" = "第 %d 周，共 20 周";
+"schedule.teachingWeek" = "教学周";
