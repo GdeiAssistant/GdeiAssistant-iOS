@@ -10,10 +10,10 @@ final class RemoteScheduleRepository: ScheduleRepository {
 
     nonisolated deinit {}
 
-    func fetchWeeklySchedule(weekIndex: Int) async throws -> WeeklySchedule {
-        let query = [URLQueryItem(name: "week", value: String(weekIndex))]
+    func fetchWeeklySchedule(weekIndex: Int?) async throws -> WeeklySchedule {
+        let query = weekIndex.map { [URLQueryItem(name: "week", value: String($0))] } ?? []
         let responseDTO: ScheduleQueryResultDTO = try await apiClient.get("/schedule", queryItems: query, requiresAuth: true)
-        return ScheduleRemoteMapper.mapSchedule(responseDTO, requestedWeekIndex: weekIndex)
+        return ScheduleRemoteMapper.mapSchedule(responseDTO, requestedWeekIndex: weekIndex ?? 1)
     }
 
     func fetchCurrentWeeklySchedule() async throws -> WeeklySchedule {
