@@ -1867,3 +1867,15 @@
 "home.greeting.default" = "今日のキャンパス手帖";
 "home.editorial.subtitle" = "広東第二師範学院 · キャンパスノート";
 "home.footer.colophon" = "嶺南書院 · キャンパス版";
+
+/* Home and timetable redesign */
+"home.schedule.headline.none" = "今日は授業がありません";
+"home.schedule.headline.one" = "今日は1コマ、最初は%@";
+"home.schedule.headline.oneNoRoom" = "今日は1コマ";
+"home.schedule.headline.many" = "今日は%dコマ、最初は%@";
+"home.schedule.headline.manyNoRoom" = "今日は%dコマ";
+"schedule.section.unit" = "時限";
+"schedule.room.fallback" = "教室";
+"schedule.firstOfDay" = "今日の1コマ目";
+"schedule.weekRuler.accessibility" = "第%d週、全20週";
+"schedule.teachingWeek" = "授業週";

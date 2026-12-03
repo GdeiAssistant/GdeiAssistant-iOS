@@ -4,13 +4,18 @@ import UIKit
 
 struct ScheduleView: View {
     @StateObject private var viewModel: ScheduleViewModel
-    @Environment(\.dsCampusAccent) private var campusAccent
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var selectedBackgroundItem: PhotosPickerItem?
     @State private var backgroundImage: UIImage?
     @State private var selectedCourse: CourseItem?
+    private var design = ScheduleDesign()
 
     init(viewModel: ScheduleViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
+    }
+
+    private var isCompact: Bool {
+        horizontalSizeClass != .regular
     }
 
     var body: some View {
@@ -58,131 +63,140 @@ struct ScheduleView: View {
     }
 
     private func content(_ schedule: WeeklySchedule) -> some View {
-        let nonEmptyDays = schedule.days.filter { !$0.courses.isEmpty }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                weekHeader(schedule)
 
-        return List {
-            Section {
-                HStack {
-                    Button {
-                        Task { await viewModel.previousWeek() }
-                    } label: {
-                        Image(systemName: "chevron.left")
-                            .frame(width: 44, height: 44)
-                    }
-                    .buttonStyle(.bordered)
-                    .tint(DSColor.primary)
-                    .accessibilityLabel(localizedString("schedule.title"))
+                if isCompact {
+                    ScheduleDayStrip(
+                        days: sortedDays(schedule),
+                        selectedDay: viewModel.selectedDayOfWeek,
+                        dayDateNumber: { viewModel.dayDateNumber(for: $0) },
+                        hasCourses: { hasCourses($0, in: schedule) },
+                        onSelect: { viewModel.selectDay($0) }
+                    )
+                    .padding(.top, DSSpacing.lg)
 
-                    Spacer()
-
-                    VStack(spacing: 2) {
-                        Text(schedule.termName)
-                            .font(.footnote)
-                            .monospacedDigit()
-                            .foregroundStyle(DSColor.subtitle)
-                        Text(String(format: localizedString("schedule.weekLabel"), schedule.weekIndex))
-                            .font(DSTypography.headlineSerif.monospacedDigit())
-                            .foregroundStyle(DSColor.title)
-                    }
-                    .multilineTextAlignment(.center)
-
-                    Spacer()
-
-                    Button {
-                        Task { await viewModel.nextWeek() }
-                    } label: {
-                        Image(systemName: "chevron.right")
-                            .frame(width: 44, height: 44)
-                    }
-                    .buttonStyle(.bordered)
-                    .tint(campusAccent.primary)
-                }
-                .buttonStyle(.plain)
-            }
-
-            Section {
-                if viewModel.todayCourses.isEmpty {
-                    Text(LocalizedStringKey("schedule.noCourses"))
-                        .foregroundStyle(DSColor.subtitle)
+                    selectedDaySection(schedule)
+                        .padding(.top, DSSpacing.xl)
                 } else {
-                    ForEach(viewModel.todayCourses) { course in
-                        Button {
-                            selectedCourse = course
-                        } label: {
-                            courseSummaryRow(course)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-            } header: {
-                Text(LocalizedStringKey("schedule.todayCourses"))
-            }
-
-            Section {
-                ScheduleGridView(
-                    schedule: schedule,
-                    backgroundImage: backgroundImage,
-                    onSelectCourse: { selectedCourse = $0 }
-                )
-                .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
-            } header: {
-                Text(LocalizedStringKey("schedule.weeklyGrid"))
-            }
-
-            if nonEmptyDays.isEmpty {
-                Section {
-                    Text(LocalizedStringKey("schedule.noCourses"))
-                        .foregroundStyle(DSColor.subtitle)
-                } header: {
-                    Text(LocalizedStringKey("schedule.fullList"))
-                }
-            } else {
-                ForEach(nonEmptyDays) { day in
-                    Section {
-                        ForEach(day.courses) { course in
-                            Button {
-                                selectedCourse = course
-                            } label: {
-                                courseSummaryRow(course)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    } header: {
-                        HStack {
-                            Text(day.dayTitle)
-                            if !day.dateText.isEmpty {
-                                Text(day.dateText)
-                                    .font(.caption)
-                                    .monospacedDigit()
-                                    .foregroundStyle(DSColor.subtitle)
-                            }
-                        }
-                    }
+                    ScheduleGridView(
+                        schedule: schedule,
+                        backgroundImage: backgroundImage,
+                        dayDateNumber: { viewModel.dayDateNumber(for: $0) },
+                        todayDayOfWeek: viewModel.todayHighlightDayOfWeek,
+                        onSelectCourse: { selectedCourse = $0 }
+                    )
+                    .padding(.top, DSSpacing.lg)
                 }
             }
+            .padding(.horizontal, design.pageSpacing)
+            .padding(.vertical, DSSpacing.sm)
+            .frame(maxWidth: horizontalSizeClass == .regular ? 900 : .infinity, alignment: .leading)
         }
-        .listStyle(.insetGrouped)
-        .dsListBackground()
+        .background(design.background.ignoresSafeArea())
         .refreshable {
             await viewModel.loadSchedule()
         }
     }
 
-    private func courseSummaryRow(_ course: CourseItem) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(course.courseName)
-                .font(.body)
-                .foregroundStyle(DSColor.title)
-            Text(String(format: localizedString("schedule.sectionLocation"), course.startSection, course.endSection, course.location))
-                .font(.footnote)
-                .monospacedDigit()
-                .foregroundStyle(DSColor.subtitle)
-            Text(course.teacherName)
-                .font(.footnote)
-                .foregroundStyle(DSColor.tertiaryText)
+    private func weekHeader(_ schedule: WeeklySchedule) -> some View {
+        HStack {
+            Button {
+                Task { await viewModel.previousWeek() }
+            } label: {
+                Image(systemName: "chevron.left")
+                    .frame(width: 44, height: 44)
+            }
+            .buttonStyle(.bordered)
+            .tint(design.primary)
+            .accessibilityLabel(localizedString("schedule.title"))
+
+            Spacer()
+
+            VStack(spacing: 2) {
+                Text(schedule.termName)
+                    .font(design.label)
+                    .foregroundStyle(design.text2)
+                Text(String(format: localizedString("schedule.weekLabel"), schedule.weekIndex))
+                    .font(design.sectionTitle)
+                    .monospacedDigit()
+                    .foregroundStyle(design.text1)
+            }
+            .multilineTextAlignment(.center)
+
+            Spacer()
+
+            Button {
+                Task { await viewModel.nextWeek() }
+            } label: {
+                Image(systemName: "chevron.right")
+                    .frame(width: 44, height: 44)
+            }
+            .buttonStyle(.bordered)
+            .tint(design.primary)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+    }
+
+    private func selectedDaySection(_ schedule: WeeklySchedule) -> some View {
+        let day = schedule.days.first(where: { $0.dayOfWeek == viewModel.selectedDayOfWeek })
+        let courses = viewModel.selectedDayCourses
+        let highlightsToday = viewModel.todayHighlightDayOfWeek == viewModel.selectedDayOfWeek
+        let title = highlightsToday
+            ? localizedString("schedule.todayCourses")
+            : (day?.dayTitle ?? localizedString("schedule.todayCourses"))
+
+        return VStack(alignment: .leading, spacing: DSSpacing.sm) {
+            HStack(alignment: .firstTextBaseline, spacing: DSSpacing.xs) {
+                Text(title)
+                    .font(design.sectionTitle)
+                    .foregroundStyle(design.text1)
+                    .accessibilityAddTraits(.isHeader)
+
+                if let number = viewModel.dayDateNumber(for: viewModel.selectedDayOfWeek) {
+                    Text("\(number)")
+                        .font(design.secondary)
+                        .monospacedDigit()
+                        .foregroundStyle(design.text2)
+                }
+            }
+
+            if courses.isEmpty {
+                Text(localizedString("schedule.noCourses"))
+                    .font(design.bodyText)
+                    .foregroundStyle(design.text2)
+                    .frame(maxWidth: .infinity, minHeight: 88)
+                    .background(design.surface, in: RoundedRectangle(cornerRadius: design.cardRadius, style: .continuous))
+                    .dsHairlineBorder(design.cardRadius, color: DSColor.border)
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(courses) { course in
+                        TodayCourseRow(
+                            course: course,
+                            isFirstOfDay: course.id == courses.first?.id,
+                            highlightFirstOfDay: highlightsToday,
+                            layout: .compact,
+                            onTap: { selectedCourse = course }
+                        )
+
+                        if course.id != courses.last?.id {
+                            DSHairlineDivider()
+                        }
+                    }
+                }
+                .padding(.horizontal, 12)
+                .background(design.surface, in: RoundedRectangle(cornerRadius: design.cardRadius, style: .continuous))
+                .dsHairlineBorder(design.cardRadius, color: DSColor.border)
+            }
+        }
+    }
+
+    private func sortedDays(_ schedule: WeeklySchedule) -> [CourseDaySection] {
+        schedule.days.sorted { $0.dayOfWeek < $1.dayOfWeek }
+    }
+
+    private func hasCourses(_ dayOfWeek: Int, in schedule: WeeklySchedule) -> Bool {
+        schedule.days.first(where: { $0.dayOfWeek == dayOfWeek })?.courses.isEmpty == false
     }
 
     private func importBackground(from item: PhotosPickerItem?) async {
@@ -211,15 +225,17 @@ private struct ScheduleGridView: View {
     @Environment(\.dsCampusAccent) private var campusAccent
     let schedule: WeeklySchedule
     let backgroundImage: UIImage?
+    let dayDateNumber: (Int) -> Int?
+    let todayDayOfWeek: Int?
     let onSelectCourse: (CourseItem) -> Void
 
     @ScaledMetric(relativeTo: .caption2) private var cellHeight: CGFloat = 38
 
     private let timeColumnWidth: CGFloat = 26
-    private let headerHeight: CGFloat = 42
+    private let headerHeight: CGFloat = 46
     private let blockInset: CGFloat = 3
     private let sectionCount = 10
-    private let gridCornerRadius: CGFloat = DSRadius.control
+    private let gridCornerRadius: CGFloat = DSRadius.compact
 
     var body: some View {
         GeometryReader { proxy in
@@ -236,8 +252,8 @@ private struct ScheduleGridView: View {
                             Text(day.dayTitle)
                                 .font(.caption2.weight(.semibold))
                                 .foregroundStyle(isToday(day.dayOfWeek) ? campusAccent.primary : DSColor.title)
-                            if !day.dateText.isEmpty {
-                                Text(day.dateText)
+                            if let number = dayDateNumber(day.dayOfWeek) {
+                                Text("\(number)")
                                     .font(.caption2)
                                     .monospacedDigit()
                                     .foregroundStyle(DSColor.subtitle)
@@ -338,44 +354,58 @@ private struct ScheduleGridView: View {
     }
 
     private func isToday(_ dayOfWeek: Int) -> Bool {
-        let weekday = Calendar.current.component(.weekday, from: Date())
-        let normalizedWeekday = ((weekday + 5) % 7) + 1
-        return normalizedWeekday == dayOfWeek
+        todayDayOfWeek == dayOfWeek
     }
 }
 
 private struct ScheduleCourseBlock: View {
     @Environment(\.dsCampusAccent) private var campusAccent
+    @Environment(\.locale) private var locale
     let course: CourseItem
     let width: CGFloat
     let cellHeight: CGFloat
     let onTap: () -> Void
 
+    private var isEnglish: Bool {
+        locale.identifier.lowercased().hasPrefix("en")
+    }
+
+    private var sectionText: String {
+        let label = SchedulePresentation.sectionLabel(
+            startSection: course.startSection,
+            endSection: course.endSection
+        )
+        return isEnglish ? label : "\(label) \(localizedString("schedule.section.unit"))"
+    }
+
     var body: some View {
         Button(action: onTap) {
             VStack(alignment: .leading, spacing: 2) {
+                Text(sectionText)
+                    .font(.system(size: 13, weight: .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(campusAccent.primary)
+                    .lineLimit(1)
+
                 Text(course.courseName)
-                    .font(.caption2.weight(.semibold))
+                    .font(isEnglish ? .system(size: 14, weight: .semibold) : .system(size: 15, weight: .semibold))
                     .foregroundStyle(DSColor.title)
                     .lineLimit(3)
                     .minimumScaleFactor(0.8)
 
                 Text(course.location)
-                    .font(.caption2)
+                    .font(.system(size: 13))
                     .foregroundStyle(DSColor.subtitle)
                     .lineLimit(2)
                     .minimumScaleFactor(0.85)
             }
-            .padding(.leading, 6)
-            .padding(.trailing, 3)
-            .padding(.vertical, 5)
+            .padding(8)
             .frame(width: width, height: height, alignment: .topLeading)
-            .background(campusAccent.primarySoft)
+            .background(DSColor.surfaceSubtle)
             .overlay(alignment: .leading) {
                 campusAccent.primary.frame(width: 3)
             }
             .clipShape(RoundedRectangle(cornerRadius: DSRadius.compact, style: .continuous))
-            .dsHairlineBorder(DSRadius.compact, color: campusAccent.primary.opacity(0.22))
         }
         .buttonStyle(DSPressableButtonStyle())
     }

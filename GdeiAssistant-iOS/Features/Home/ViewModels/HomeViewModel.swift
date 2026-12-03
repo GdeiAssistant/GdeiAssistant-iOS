@@ -52,9 +52,7 @@ final class HomeViewModel: ObservableObject {
     }
 
     static var campusCalendar: Calendar {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "Asia/Shanghai")!
-        return calendar
+        SchedulePresentation.campusCalendar
     }
 
     static func todayCourses(in schedule: WeeklySchedule, on date: Date) -> [CourseItem] {

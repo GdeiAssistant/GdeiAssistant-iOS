@@ -1867,3 +1867,15 @@
 "home.greeting.default" = "Campus Journal";
 "home.editorial.subtitle" = "Guangdong University of Education";
 "home.footer.colophon" = "Lingnan Academy · Campus Edition";
+
+/* Home and timetable redesign */
+"home.schedule.headline.none" = "No classes today";
+"home.schedule.headline.one" = "1 class today, the first in %@";
+"home.schedule.headline.oneNoRoom" = "1 class today";
+"home.schedule.headline.many" = "%d classes today, the first in %@";
+"home.schedule.headline.manyNoRoom" = "%d classes today";
+"schedule.section.unit" = "sec.";
+"schedule.room.fallback" = "Room";
+"schedule.firstOfDay" = "First today";
+"schedule.weekRuler.accessibility" = "Week %d of 20";
+"schedule.teachingWeek" = "Teaching week";

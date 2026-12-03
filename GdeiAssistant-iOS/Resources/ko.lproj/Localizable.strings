@@ -1867,3 +1867,15 @@
 "home.greeting.default" = "오늘의 캠퍼스 수첩";
 "home.editorial.subtitle" = "광둥제이사범학원 · 캠퍼스 저널";
 "home.footer.colophon" = "영남 서원 · 캠퍼스 에디션";
+
+/* Home and timetable redesign */
+"home.schedule.headline.none" = "오늘 수업이 없습니다";
+"home.schedule.headline.one" = "오늘 1교시, 첫 수업은 %@";
+"home.schedule.headline.oneNoRoom" = "오늘 1교시";
+"home.schedule.headline.many" = "오늘 %d교시, 첫 수업은 %@";
+"home.schedule.headline.manyNoRoom" = "오늘 %d교시";
+"schedule.section.unit" = "교시";
+"schedule.room.fallback" = "강의실";
+"schedule.firstOfDay" = "오늘 첫 수업";
+"schedule.weekRuler.accessibility" = "%d주차, 총 20주";
+"schedule.teachingWeek" = "수업 주차";
