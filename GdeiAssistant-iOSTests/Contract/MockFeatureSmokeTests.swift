@@ -62,6 +62,22 @@ final class MockFeatureSmokeTests: XCTestCase {
         XCTAssertEqual(repository.requestedWeeks, [])
     }
 
+    func testScheduleOpensTheServerWeekAndRetriesItAfterFailure() async {
+        let repository = HomeScheduleStub(schedule: MockFactory.makeWeeklySchedule(weekIndex: 12))
+        repository.shouldFail = true
+        let viewModel = ScheduleViewModel(repository: repository)
+        await viewModel.loadIfNeeded()
+        XCTAssertNotNil(viewModel.errorMessage)
+
+        repository.shouldFail = false
+        await viewModel.loadSchedule()
+        XCTAssertNil(viewModel.errorMessage)
+        XCTAssertEqual(viewModel.selectedWeekIndex, 12)
+
+        await viewModel.previousWeek()
+        XCTAssertEqual(repository.requestedWeeks, [nil, nil, 11])
+    }
+
     func testHomeDropsOutdatedScheduleResponseAfterRefresh() async {
         let old = homeSchedule([homeCourse("old", day: 1, section: 1, weeks: [8])])
         let new = homeSchedule([homeCourse("new", day: 1, section: 1, weeks: [8])])
@@ -475,7 +491,7 @@ private final class HomeScheduleStub: ScheduleRepository {
     let schedule: WeeklySchedule
     var shouldFail = false
     var currentRequests = 0
-    var requestedWeeks: [Int] = []
+    var requestedWeeks: [Int?] = []
     var onFirstCurrentRequest: (() -> Void)?
     var suspendRequestAt: Int?
     var suspendedFirstRequest: CheckedContinuation<WeeklySchedule, Error>?
@@ -483,8 +499,9 @@ private final class HomeScheduleStub: ScheduleRepository {
 
     init(schedule: WeeklySchedule) { self.schedule = schedule }
 
-    func fetchWeeklySchedule(weekIndex: Int) async throws -> WeeklySchedule {
+    func fetchWeeklySchedule(weekIndex: Int?) async throws -> WeeklySchedule {
         requestedWeeks.append(weekIndex)
+        if shouldFail { throw HomeTestError.unavailable }
         return schedule
     }
 
