@@ -11,33 +11,42 @@ struct PrivacySettingsView: View {
 
     var body: some View {
         List {
-            Section {
-                toggleRow(localizedString("privacy.faculty"), value: viewModel.settings.facultyOpen) { value in
-                    await viewModel.update { $0.facultyOpen = value }
+            if viewModel.hasLoaded {
+                Section {
+                    toggleRow(localizedString("privacy.faculty"), value: viewModel.settings.facultyOpen) { value in
+                        await viewModel.update { $0.facultyOpen = value }
+                    }
+                    toggleRow(localizedString("privacy.major"), value: viewModel.settings.majorOpen) { value in
+                        await viewModel.update { $0.majorOpen = value }
+                    }
+                    toggleRow(localizedString("privacy.intro"), value: viewModel.settings.introductionOpen) { value in
+                        await viewModel.update { $0.introductionOpen = value }
+                    }
+                    toggleRow(localizedString("privacy.enrollment"), value: viewModel.settings.enrollmentOpen) { value in
+                        await viewModel.update { $0.enrollmentOpen = value }
+                    }
+                    toggleRow(localizedString("privacy.location"), value: viewModel.settings.locationOpen) { value in
+                        await viewModel.update { $0.locationOpen = value }
+                    }
+                    toggleRow(localizedString("privacy.hometown"), value: viewModel.settings.hometownOpen) { value in
+                        await viewModel.update { $0.hometownOpen = value }
+                    }
+                    toggleRow(localizedString("privacy.age"), value: viewModel.settings.ageOpen) { value in
+                        await viewModel.update { $0.ageOpen = value }
+                    }
+                    toggleRow(localizedString("privacy.cache"), value: viewModel.settings.cacheAllow) { value in
+                        await viewModel.update { $0.cacheAllow = value }
+                    }
+                    toggleRow(localizedString("privacy.robotsIndex"), value: viewModel.settings.robotsIndexAllow) { value in
+                        await viewModel.update { $0.robotsIndexAllow = value }
+                    }
                 }
-                toggleRow(localizedString("privacy.major"), value: viewModel.settings.majorOpen) { value in
-                    await viewModel.update { $0.majorOpen = value }
-                }
-                toggleRow(localizedString("privacy.intro"), value: viewModel.settings.introductionOpen) { value in
-                    await viewModel.update { $0.introductionOpen = value }
-                }
-                toggleRow(localizedString("privacy.enrollment"), value: viewModel.settings.enrollmentOpen) { value in
-                    await viewModel.update { $0.enrollmentOpen = value }
-                }
-                toggleRow(localizedString("privacy.location"), value: viewModel.settings.locationOpen) { value in
-                    await viewModel.update { $0.locationOpen = value }
-                }
-                toggleRow(localizedString("privacy.hometown"), value: viewModel.settings.hometownOpen) { value in
-                    await viewModel.update { $0.hometownOpen = value }
-                }
-                toggleRow(localizedString("privacy.age"), value: viewModel.settings.ageOpen) { value in
-                    await viewModel.update { $0.ageOpen = value }
-                }
-                toggleRow(localizedString("privacy.cache"), value: viewModel.settings.cacheAllow) { value in
-                    await viewModel.update { $0.cacheAllow = value }
-                }
-                toggleRow(localizedString("privacy.robotsIndex"), value: viewModel.settings.robotsIndexAllow) { value in
-                    await viewModel.update { $0.robotsIndexAllow = value }
+            } else if viewModel.errorMessage != nil, !viewModel.isLoading {
+                Section {
+                    Button(localizedString("common.retry")) {
+                        Task { await viewModel.load() }
+                    }
+                    .accessibilityIdentifier("privacy.retry")
                 }
             }
 

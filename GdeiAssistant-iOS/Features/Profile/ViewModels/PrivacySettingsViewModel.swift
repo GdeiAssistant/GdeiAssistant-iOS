@@ -4,6 +4,8 @@ import Combine
 @MainActor
 final class PrivacySettingsViewModel: ObservableObject {
     @Published var settings = PrivacySettings.default
+    /// Saving submits every field, so nothing can be changed before the real settings arrive.
+    @Published private(set) var hasLoaded = false
     @Published var isLoading = false
     @Published var isSaving = false
     @Published var errorMessage: String?
@@ -26,12 +28,14 @@ final class PrivacySettingsViewModel: ObservableObject {
 
         do {
             settings = try await repository.fetchPrivacySettings()
+            hasLoaded = true
         } catch {
             errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("privacy.loadFailed")
         }
     }
 
     func update(_ mutation: (inout PrivacySettings) -> Void) async {
+        guard hasLoaded else { return }
         var next = settings
         mutation(&next)
         isSaving = true

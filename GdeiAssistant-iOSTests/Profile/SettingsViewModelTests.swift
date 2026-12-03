@@ -3,6 +3,27 @@ import XCTest
 
 @MainActor
 final class SettingsViewModelTests: XCTestCase {
+    func testPrivacyDefaultsAreNeverSavedAfterAFailedLoad() async {
+        let repository = CampusCredentialAccountRepositorySpy()
+        repository.privacyError = URLError(.timedOut)
+        repository.storedPrivacy.introductionOpen = false
+        repository.storedPrivacy.majorOpen = true
+        let viewModel = PrivacySettingsViewModel(repository: repository)
+        TestLifetimeRetainer.retain(viewModel)
+
+        await viewModel.load()
+        await viewModel.update { $0.facultyOpen = true }
+        XCTAssertFalse(viewModel.hasLoaded)
+        XCTAssertTrue(repository.privacyUpdates.isEmpty)
+
+        repository.privacyError = nil
+        await viewModel.load()
+        await viewModel.update { $0.facultyOpen = true }
+        var expected = repository.storedPrivacy
+        expected.facultyOpen = true
+        XCTAssertEqual(repository.privacyUpdates, [expected])
+    }
+
     func testUpdateNetworkEnvironmentPersistsPreferenceAndUpdatesBaseURLInDebug() {
         let defaults = makeDefaults(testName: #function)
         let preferences = UserPreferences(defaults: defaults)
@@ -425,8 +446,18 @@ private final class CampusCredentialAccountRepositorySpy: AccountCenterRepositor
     var recordedConsentMetadata: CampusCredentialConsentMetadata?
     var fetchCampusCredentialStatusCallCount = 0
 
-    func fetchPrivacySettings() async throws -> PrivacySettings { .default }
-    func updatePrivacySettings(_ settings: PrivacySettings) async throws -> PrivacySettings { settings }
+    var privacyError: Error?
+    var storedPrivacy = PrivacySettings.default
+    var privacyUpdates: [PrivacySettings] = []
+
+    func fetchPrivacySettings() async throws -> PrivacySettings {
+        if let privacyError { throw privacyError }
+        return storedPrivacy
+    }
+    func updatePrivacySettings(_ settings: PrivacySettings) async throws -> PrivacySettings {
+        privacyUpdates.append(settings)
+        return settings
+    }
     func fetchLoginRecords() async throws -> [LoginRecordItem] { [] }
     func fetchPhoneAttributions() async throws -> [PhoneAttribution] { [] }
     func fetchPhoneStatus() async throws -> ContactBindingStatus {
