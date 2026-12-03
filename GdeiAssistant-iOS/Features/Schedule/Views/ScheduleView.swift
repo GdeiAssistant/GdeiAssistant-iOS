@@ -400,36 +400,31 @@ private struct ScheduleCourseBlock: View {
             .hasPrefix("en")
     }
 
-    private var sectionText: String {
-        let label = SchedulePresentation.sectionLabel(
-            startSection: course.startSection,
-            endSection: course.endSection
-        )
-        return isEnglish ? label : "\(label) \(localizedString("schedule.section.unit"))"
+    /// One-section blocks are only about 30pt tall: they show the course name alone;
+    /// the room stays in the course detail sheet.
+    private var isSingleSection: Bool {
+        course.endSection <= course.startSection
     }
 
     var body: some View {
         Button(action: onTap) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(sectionText)
-                    .font(.system(size: 13, weight: .semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(campusAccent.primary)
-                    .lineLimit(1)
-
                 Text(course.courseName)
                     .font(isEnglish ? .system(size: 14, weight: .semibold) : .system(size: 15, weight: .semibold))
                     .foregroundStyle(DSColor.title)
-                    .lineLimit(3)
+                    .lineLimit(isSingleSection ? 1 : 3)
                     .minimumScaleFactor(0.8)
 
-                Text(course.location)
-                    .font(.system(size: 13))
-                    .foregroundStyle(DSColor.subtitle)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.85)
+                if !isSingleSection {
+                    Text(course.location)
+                        .font(.system(size: 13))
+                        .foregroundStyle(DSColor.subtitle)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
+                }
             }
-            .padding(8)
+            .padding(.horizontal, 8)
+            .padding(.vertical, isSingleSection ? 3 : 8)
             .frame(width: width, height: height, alignment: .topLeading)
             .background(DSColor.surfaceSubtle)
             .overlay(alignment: .leading) {
@@ -438,6 +433,7 @@ private struct ScheduleCourseBlock: View {
             .clipShape(RoundedRectangle(cornerRadius: DSRadius.compact, style: .continuous))
         }
         .buttonStyle(DSPressableButtonStyle())
+        .accessibilityLabel(course.location.isEmpty ? course.courseName : "\(course.courseName), \(course.location)")
     }
 
     private var height: CGFloat {
