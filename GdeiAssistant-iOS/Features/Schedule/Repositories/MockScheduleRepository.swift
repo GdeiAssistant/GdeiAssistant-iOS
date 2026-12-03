@@ -7,9 +7,9 @@ final class MockScheduleRepository: ScheduleRepository {
     // back-deployment crash on synchronous release (swiftlang/swift#87316).
     nonisolated deinit {}
 
-    func fetchWeeklySchedule(weekIndex: Int) async throws -> WeeklySchedule {
+    func fetchWeeklySchedule(weekIndex: Int?) async throws -> WeeklySchedule {
         try await Task.sleep(nanoseconds: 300_000_000)
-        return MockFactory.makeWeeklySchedule(weekIndex: weekIndex)
+        return MockFactory.makeWeeklySchedule(weekIndex: weekIndex ?? 6)
     }
 
     func fetchCurrentWeeklySchedule() async throws -> WeeklySchedule {

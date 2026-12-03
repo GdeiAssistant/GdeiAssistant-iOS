@@ -9,11 +9,14 @@ final class ScheduleViewModel: ObservableObject {
     @Published var errorMessage: String?
 
     private var loadGeneration = 0
+    /// nil means the backend decides the current academic week.
+    private var requestedWeekIndex: Int?
     private let repository: any ScheduleRepository
 
-    init(repository: any ScheduleRepository, initialWeekIndex: Int = 6) {
+    init(repository: any ScheduleRepository, initialWeekIndex: Int? = nil) {
         self.repository = repository
-        self.selectedWeekIndex = initialWeekIndex
+        self.requestedWeekIndex = initialWeekIndex
+        self.selectedWeekIndex = initialWeekIndex ?? 1
     }
 
     // No actor-bound cleanup. Avoid the iOS 26.2 MainActor isolated-deinit
@@ -29,23 +32,27 @@ final class ScheduleViewModel: ObservableObject {
 
     func loadIfNeeded() async {
         guard schedule == nil else { return }
-        await loadSchedule(weekIndex: selectedWeekIndex)
+        await loadSchedule()
     }
 
+    /// Without a week it repeats the last request, so a retry still opens the current week.
     func loadSchedule(weekIndex: Int? = nil) async {
         loadGeneration += 1
         let generation = loadGeneration
-        let targetWeek = weekIndex ?? selectedWeekIndex
-        selectedWeekIndex = max(1, targetWeek)
+        if let weekIndex {
+            requestedWeekIndex = max(1, weekIndex)
+            selectedWeekIndex = max(1, weekIndex)
+        }
         isLoading = true
         errorMessage = nil
 
         defer { if generation == loadGeneration { isLoading = false } }
 
         do {
-            let result = try await repository.fetchWeeklySchedule(weekIndex: selectedWeekIndex)
+            let result = try await repository.fetchWeeklySchedule(weekIndex: requestedWeekIndex)
             guard generation == loadGeneration, !Task.isCancelled else { return }
             schedule = result
+            selectedWeekIndex = result.weekIndex
         } catch {
             guard generation == loadGeneration, !Task.isCancelled else { return }
             schedule = nil
