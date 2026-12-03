@@ -75,7 +75,8 @@ final class MockFeatureSmokeTests: XCTestCase {
         XCTAssertEqual(viewModel.selectedWeekIndex, 12)
 
         await viewModel.previousWeek()
-        XCTAssertEqual(repository.requestedWeeks, [nil, nil, 11])
+        XCTAssertEqual(repository.currentRequests, 2)
+        XCTAssertEqual(repository.requestedWeeks, [11])
     }
 
     func testHomeDropsOutdatedScheduleResponseAfterRefresh() async {

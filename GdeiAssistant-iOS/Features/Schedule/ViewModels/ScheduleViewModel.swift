@@ -112,7 +112,11 @@ final class ScheduleViewModel: ObservableObject {
         defer { if generation == loadGeneration { isLoading = false } }
 
         do {
-            let result = try await repository.fetchWeeklySchedule(weekIndex: requestedWeekIndex)
+            // The current-week path rejects a response without a week, so a fallback
+            // week is never mistaken for the server's current week.
+            let result = requestedCurrentWeek
+                ? try await repository.fetchCurrentWeeklySchedule()
+                : try await repository.fetchWeeklySchedule(weekIndex: requestedWeekIndex)
             guard generation == loadGeneration, !Task.isCancelled else { return }
             schedule = result
             selectedWeekIndex = result.weekIndex

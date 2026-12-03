@@ -50,6 +50,10 @@ struct ScheduleView: View {
                 }
             }
         }
+        // Re-evaluate dates and the today highlight when the calendar day changes while open.
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+            viewModel.objectWillChange.send()
+        }
         .task {
             await viewModel.loadIfNeeded()
             backgroundImage = ScheduleBackgroundStore.loadImage()
