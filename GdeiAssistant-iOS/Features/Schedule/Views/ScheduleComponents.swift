@@ -286,22 +286,24 @@ struct ScheduleDayStrip: View {
     let selectedDay: Int
     let dayDateNumber: (Int) -> Int?
     let hasCourses: (Int) -> Bool
+    let showsBackgroundImage: Bool
     let onSelect: (Int) -> Void
 
     private var design = ScheduleDesign()
-    @Environment(\.locale) private var locale
 
     init(
         days: [CourseDaySection],
         selectedDay: Int,
         dayDateNumber: @escaping (Int) -> Int?,
         hasCourses: @escaping (Int) -> Bool,
+        showsBackgroundImage: Bool = false,
         onSelect: @escaping (Int) -> Void
     ) {
         self.days = days
         self.selectedDay = selectedDay
         self.dayDateNumber = dayDateNumber
         self.hasCourses = hasCourses
+        self.showsBackgroundImage = showsBackgroundImage
         self.onSelect = onSelect
     }
 
@@ -339,7 +341,9 @@ struct ScheduleDayStrip: View {
             .frame(maxWidth: .infinity, minHeight: 58)
             .padding(.vertical, 6)
             .background(
-                selected ? design.primary : DSColor.surface,
+                selected
+                    ? design.primary
+                    : (showsBackgroundImage ? DSColor.surface.opacity(0.36) : DSColor.surface),
                 in: RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous)
             )
             .overlay(
@@ -358,8 +362,9 @@ struct ScheduleDayStrip: View {
     }
 
     private func shortWeekday(_ dayOfWeek: Int) -> String {
+        // Follow the app's selected language, not the system/UI locale.
         var calendar = Calendar(identifier: .gregorian)
-        calendar.locale = locale
+        calendar.locale = AppLanguage.locale(for: UserPreferences.currentLocale)
         let symbols = calendar.shortWeekdaySymbols
         guard !symbols.isEmpty else { return "\(dayOfWeek)" }
         return symbols[(dayOfWeek % 7 + 7) % 7]

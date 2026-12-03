@@ -25,7 +25,8 @@ struct HomeView: View {
                     ScheduleView(viewModel: ScheduleViewModel(
                         repository: container.scheduleRepository,
                         initialWeekIndex: currentWeek,
-                        currentWeekIndex: currentWeek
+                        currentWeekIndex: currentWeek,
+                        currentWeekLearnedAt: viewModel.scheduleLoadedDay
                     ))
                 } else {
                     ScheduleView(viewModel: container.makeScheduleViewModel())
@@ -99,6 +100,7 @@ struct HomeView: View {
                     .fill(DSColor.divider)
                     .frame(width: 232, height: 30)
                     .accessibilityLabel(localizedString("schedule.loading"))
+                    .accessibilityIdentifier("home.todayCourses.loading")
 
                 Text(HomeViewModel.campusDateDescription(on: viewModel.todayDate, locale: locale))
                     .font(design.bodyText)
@@ -145,12 +147,35 @@ struct HomeView: View {
 
     @ViewBuilder
     private var todaySection: some View {
-        if viewModel.currentSchedule != nil, !viewModel.todayCourses.isEmpty {
+        if viewModel.currentSchedule != nil {
             VStack(alignment: .leading, spacing: DSSpacing.sm) {
-                Text(localizedString("schedule.todayCourses"))
-                    .font(design.sectionTitle)
-                    .foregroundStyle(design.text1)
-                    .accessibilityAddTraits(.isHeader)
+                HStack(alignment: .firstTextBaseline, spacing: DSSpacing.xs) {
+                    Text(localizedString("schedule.todayCourses"))
+                        .font(design.sectionTitle)
+                        .foregroundStyle(design.text1)
+                        .accessibilityAddTraits(.isHeader)
+
+                    Spacer(minLength: DSSpacing.sm)
+
+                    Button {
+                        isSchedulePresented = true
+                    } label: {
+                        HStack(spacing: 2) {
+                            Text(localizedString("home.scheduleAction"))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                            Image(systemName: "chevron.right")
+                                .font(.caption2.weight(.semibold))
+                                .accessibilityHidden(true)
+                        }
+                        .font(design.secondary)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(design.primary)
+                    .layoutPriority(1)
+                    .accessibilityIdentifier("home.todayCourses.schedule")
+                }
 
                 todayCoursesCard
             }
@@ -158,20 +183,28 @@ struct HomeView: View {
     }
 
     private var todayCoursesCard: some View {
-        let courses = viewModel.todayCourses
+        let courses = SchedulePresentation.orderedCourses(viewModel.todayCourses)
         return VStack(spacing: 0) {
-            ForEach(courses) { course in
-                TodayCourseRow(
-                    course: course,
-                    isFirstOfDay: course.id == courses.first?.id,
-                    highlightFirstOfDay: true,
-                    layout: isCompact ? .compact : .wide,
-                    onTap: { isSchedulePresented = true }
-                )
-                .accessibilityIdentifier("home.todayCourses.course.\(course.id)")
+            if courses.isEmpty {
+                Text(localizedString("schedule.noCourses"))
+                    .font(design.bodyText)
+                    .foregroundStyle(design.text2)
+                    .frame(maxWidth: .infinity, minHeight: 88)
+                    .accessibilityIdentifier("home.todayCourses.empty")
+            } else {
+                ForEach(courses) { course in
+                    TodayCourseRow(
+                        course: course,
+                        isFirstOfDay: course.id == courses.first?.id,
+                        highlightFirstOfDay: true,
+                        layout: isCompact ? .compact : .wide,
+                        onTap: { isSchedulePresented = true }
+                    )
+                    .accessibilityIdentifier("home.todayCourses.course.\(course.id)")
 
-                if course.id != courses.last?.id {
-                    DSHairlineDivider()
+                    if course.id != courses.last?.id {
+                        DSHairlineDivider()
+                    }
                 }
             }
         }

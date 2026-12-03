@@ -68,17 +68,8 @@ struct ScheduleView: View {
                 weekHeader(schedule)
 
                 if isCompact {
-                    ScheduleDayStrip(
-                        days: sortedDays(schedule),
-                        selectedDay: viewModel.selectedDayOfWeek,
-                        dayDateNumber: { viewModel.dayDateNumber(for: $0) },
-                        hasCourses: { hasCourses($0, in: schedule) },
-                        onSelect: { viewModel.selectDay($0) }
-                    )
-                    .padding(.top, DSSpacing.lg)
-
-                    selectedDaySection(schedule)
-                        .padding(.top, DSSpacing.xl)
+                    compactContent(schedule)
+                        .padding(.top, DSSpacing.lg)
                 } else {
                     ScheduleGridView(
                         schedule: schedule,
@@ -97,6 +88,37 @@ struct ScheduleView: View {
         .background(design.background.ignoresSafeArea())
         .refreshable {
             await viewModel.loadSchedule()
+        }
+    }
+
+    private func compactContent(_ schedule: WeeklySchedule) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ScheduleDayStrip(
+                days: sortedDays(schedule),
+                selectedDay: viewModel.selectedDayOfWeek,
+                dayDateNumber: { viewModel.dayDateNumber(for: $0) },
+                hasCourses: { hasCourses($0, in: schedule) },
+                showsBackgroundImage: backgroundImage != nil,
+                onSelect: { viewModel.selectDay($0) }
+            )
+
+            selectedDaySection(schedule)
+                .padding(.top, DSSpacing.xl)
+        }
+        .background {
+            if let backgroundImage {
+                GeometryReader { proxy in
+                    Image(uiImage: backgroundImage)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: proxy.size.width, height: proxy.size.height)
+                        .clipped()
+                        .overlay {
+                            DSColor.surface.opacity(0.2)
+                        }
+                        .opacity(0.52)
+                }
+            }
         }
     }
 
@@ -140,7 +162,7 @@ struct ScheduleView: View {
 
     private func selectedDaySection(_ schedule: WeeklySchedule) -> some View {
         let day = schedule.days.first(where: { $0.dayOfWeek == viewModel.selectedDayOfWeek })
-        let courses = viewModel.selectedDayCourses
+        let courses = SchedulePresentation.orderedCourses(viewModel.selectedDayCourses)
         let highlightsToday = viewModel.todayHighlightDayOfWeek == viewModel.selectedDayOfWeek
         let title = highlightsToday
             ? localizedString("schedule.todayCourses")
@@ -166,7 +188,7 @@ struct ScheduleView: View {
                     .font(design.bodyText)
                     .foregroundStyle(design.text2)
                     .frame(maxWidth: .infinity, minHeight: 88)
-                    .background(design.surface, in: RoundedRectangle(cornerRadius: design.cardRadius, style: .continuous))
+                    .background(cardSurface, in: RoundedRectangle(cornerRadius: design.cardRadius, style: .continuous))
                     .dsHairlineBorder(design.cardRadius, color: DSColor.border)
             } else {
                 VStack(spacing: 0) {
@@ -185,10 +207,15 @@ struct ScheduleView: View {
                     }
                 }
                 .padding(.horizontal, 12)
-                .background(design.surface, in: RoundedRectangle(cornerRadius: design.cardRadius, style: .continuous))
+                .background(cardSurface, in: RoundedRectangle(cornerRadius: design.cardRadius, style: .continuous))
                 .dsHairlineBorder(design.cardRadius, color: DSColor.border)
             }
         }
+    }
+
+    /// The glass-like card fill the grid uses over a saved background image.
+    private var cardSurface: Color {
+        backgroundImage == nil ? design.surface : design.surface.opacity(0.36)
     }
 
     private func sortedDays(_ schedule: WeeklySchedule) -> [CourseDaySection] {
@@ -360,14 +387,17 @@ private struct ScheduleGridView: View {
 
 private struct ScheduleCourseBlock: View {
     @Environment(\.dsCampusAccent) private var campusAccent
-    @Environment(\.locale) private var locale
     let course: CourseItem
     let width: CGFloat
     let cellHeight: CGFloat
     let onTap: () -> Void
 
     private var isEnglish: Bool {
-        locale.identifier.lowercased().hasPrefix("en")
+        // Follow the app's selected language, not the system/UI locale.
+        AppLanguage.locale(for: UserPreferences.currentLocale)
+            .identifier
+            .lowercased()
+            .hasPrefix("en")
     }
 
     private var sectionText: String {
