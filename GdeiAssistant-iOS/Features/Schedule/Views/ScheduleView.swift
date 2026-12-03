@@ -397,6 +397,11 @@ private struct ScheduleCourseBlock: View {
     let cellHeight: CGFloat
     let onTap: () -> Void
 
+    // Scale with Dynamic Type like the cell height (relative to .caption2) does.
+    @ScaledMetric(relativeTo: .caption2) private var nameSize: CGFloat = 15
+    @ScaledMetric(relativeTo: .caption2) private var englishNameSize: CGFloat = 14
+    @ScaledMetric(relativeTo: .caption2) private var locationSize: CGFloat = 13
+
     private var isEnglish: Bool {
         // Follow the app's selected language, not the system/UI locale.
         AppLanguage.locale(for: UserPreferences.currentLocale)
@@ -415,14 +420,14 @@ private struct ScheduleCourseBlock: View {
         Button(action: onTap) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(course.courseName)
-                    .font(isEnglish ? .system(size: 14, weight: .semibold) : .system(size: 15, weight: .semibold))
+                    .font(.system(size: isEnglish ? englishNameSize : nameSize, weight: .semibold))
                     .foregroundStyle(DSColor.title)
                     .lineLimit(isSingleSection ? 1 : 3)
                     .minimumScaleFactor(0.8)
 
                 if !isSingleSection {
                     Text(course.location)
-                        .font(.system(size: 13))
+                        .font(.system(size: locationSize))
                         .foregroundStyle(DSColor.subtitle)
                         .lineLimit(2)
                         .minimumScaleFactor(0.85)
