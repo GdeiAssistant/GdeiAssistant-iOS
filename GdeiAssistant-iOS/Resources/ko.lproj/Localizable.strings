@@ -1852,7 +1852,7 @@
 
 "home.commonServices" = "자주 쓰는 기능";
 "home.allFunctions" = "전체 기능";
-"home.scheduleAction" = "시간표";
+"home.scheduleAction" = "주간 시간표 보기";
 
 "appearance.accent.label" = "테마 색상";
 "appearance.accent.banyan" = "반얀 비취";

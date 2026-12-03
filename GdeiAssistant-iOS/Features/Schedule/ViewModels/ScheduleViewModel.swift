@@ -15,6 +15,10 @@ final class ScheduleViewModel: ObservableObject {
     /// The week the server says is current, so dates and the today highlight are
     /// only shown for that week.
     private(set) var serverCurrentWeekIndex: Int?
+    /// The Beijing Monday of the week in which `serverCurrentWeekIndex` was
+    /// learned. Once the calendar crosses into another week the stored index is
+    /// stale, so dates and the today highlight must stay hidden until a reload.
+    private(set) var serverCurrentWeekMonday: Date?
     private let repository: any ScheduleRepository
     private let now: () -> Date
 
@@ -22,12 +26,16 @@ final class ScheduleViewModel: ObservableObject {
         repository: any ScheduleRepository,
         initialWeekIndex: Int? = nil,
         currentWeekIndex: Int? = nil,
+        currentWeekLearnedAt: Date? = nil,
         now: @escaping () -> Date = Date.init
     ) {
         self.repository = repository
         self.requestedWeekIndex = initialWeekIndex
         self.selectedWeekIndex = initialWeekIndex ?? 1
         self.serverCurrentWeekIndex = currentWeekIndex
+        self.serverCurrentWeekMonday = currentWeekIndex == nil
+            ? nil
+            : SchedulePresentation.mondayOfWeek(containing: currentWeekLearnedAt ?? now())
         self.now = now
         self.selectedDayOfWeek = SchedulePresentation.weekdayIndex(for: now())
     }
@@ -39,18 +47,26 @@ final class ScheduleViewModel: ObservableObject {
     var todayCourses: [CourseItem] {
         guard let schedule else { return [] }
         let weekday = SchedulePresentation.weekdayIndex(for: now())
-        return schedule.days.first(where: { $0.dayOfWeek == weekday })?.courses ?? []
+        let courses = schedule.days.first(where: { $0.dayOfWeek == weekday })?.courses ?? []
+        return SchedulePresentation.orderedCourses(courses)
     }
 
     var todayDayOfWeek: Int {
         SchedulePresentation.weekdayIndex(for: now())
     }
 
-    /// Dates and the today highlight are tied to the server's current week; an
-    /// explicitly opened other week keeps them hidden.
+    /// Dates and the today highlight are tied to the server's current week and
+    /// to the Beijing week in which that week number was learned; an explicitly
+    /// opened other week, an unknown server week, or a week boundary keeps them
+    /// hidden.
     var showsCurrentWeekDates: Bool {
-        guard let serverCurrentWeekIndex, let schedule else { return false }
-        return schedule.weekIndex == serverCurrentWeekIndex
+        guard let serverCurrentWeekIndex,
+              let serverCurrentWeekMonday,
+              let schedule,
+              schedule.weekIndex == serverCurrentWeekIndex else {
+            return false
+        }
+        return SchedulePresentation.mondayOfWeek(containing: now()) == serverCurrentWeekMonday
     }
 
     var todayHighlightDayOfWeek: Int? {
@@ -67,7 +83,8 @@ final class ScheduleViewModel: ObservableObject {
 
     var selectedDayCourses: [CourseItem] {
         guard let schedule else { return [] }
-        return schedule.days.first(where: { $0.dayOfWeek == selectedDayOfWeek })?.courses ?? []
+        let courses = schedule.days.first(where: { $0.dayOfWeek == selectedDayOfWeek })?.courses ?? []
+        return SchedulePresentation.orderedCourses(courses)
     }
 
     func selectDay(_ dayOfWeek: Int) {
@@ -88,6 +105,7 @@ final class ScheduleViewModel: ObservableObject {
             selectedWeekIndex = max(1, weekIndex)
         }
         let requestedCurrentWeek = requestedWeekIndex == nil
+        let requestedWeekMonday = SchedulePresentation.mondayOfWeek(containing: now())
         isLoading = true
         errorMessage = nil
 
@@ -100,6 +118,7 @@ final class ScheduleViewModel: ObservableObject {
             selectedWeekIndex = result.weekIndex
             if requestedCurrentWeek {
                 serverCurrentWeekIndex = result.weekIndex
+                serverCurrentWeekMonday = requestedWeekMonday
             }
         } catch {
             guard generation == loadGeneration, !Task.isCancelled else { return }
