@@ -81,6 +81,15 @@ final class ScheduleViewModel: ObservableObject {
         )
     }
 
+    /// Localized month-day for the selected day's section title, e.g. "12月4日".
+    func dayDateText(for dayOfWeek: Int) -> String? {
+        guard showsCurrentWeekDates else { return nil }
+        return SchedulePresentation.monthDay(
+            forWeekday: dayOfWeek,
+            inWeekContaining: now()
+        )
+    }
+
     var selectedDayCourses: [CourseItem] {
         guard let schedule else { return [] }
         let courses = schedule.days.first(where: { $0.dayOfWeek == selectedDayOfWeek })?.courses ?? []

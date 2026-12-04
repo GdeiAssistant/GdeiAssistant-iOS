@@ -54,6 +54,25 @@ enum SchedulePresentation {
         calendar.component(.day, from: date(forWeekday: dayOfWeek, inWeekContaining: containing, calendar: calendar))
     }
 
+    /// Localized month and day ("12月4日", "Dec 4") for a weekday in the week
+    /// containing `date`. The date is always evaluated in Beijing time and
+    /// rendered in the app's selected language, so the section title never
+    /// shows a bare day-of-month that could be mistaken for a course count.
+    static func monthDay(
+        forWeekday dayOfWeek: Int,
+        inWeekContaining containing: Date,
+        locale: Locale = AppLanguage.locale(for: UserPreferences.currentLocale),
+        calendar: Calendar = campusCalendar
+    ) -> String {
+        let target = date(forWeekday: dayOfWeek, inWeekContaining: containing, calendar: calendar)
+        let formatter = DateFormatter()
+        formatter.locale = locale
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        formatter.setLocalizedDateFormatFromTemplate("MMMd")
+        return formatter.string(from: target)
+    }
+
     // MARK: - Headline
 
     /// "今天 2 节课，第一节在教学楼 D202" / "2 classes today, the first in Teaching Building D202".

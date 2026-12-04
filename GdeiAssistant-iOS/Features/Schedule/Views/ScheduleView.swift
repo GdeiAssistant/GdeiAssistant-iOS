@@ -180,11 +180,12 @@ struct ScheduleView: View {
                     .foregroundStyle(design.text1)
                     .accessibilityAddTraits(.isHeader)
 
-                if let number = viewModel.dayDateNumber(for: viewModel.selectedDayOfWeek) {
-                    Text("\(number)")
+                if let dateText = viewModel.dayDateText(for: viewModel.selectedDayOfWeek) {
+                    Text(dateText)
                         .font(design.secondary)
-                        .monospacedDigit()
                         .foregroundStyle(design.text2)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
             }
 

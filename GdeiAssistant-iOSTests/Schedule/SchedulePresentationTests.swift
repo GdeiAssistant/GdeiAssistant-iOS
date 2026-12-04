@@ -112,6 +112,44 @@ final class SchedulePresentationTests: XCTestCase {
         XCTAssertEqual(SchedulePresentation.dayNumber(forWeekday: 7, inWeekContaining: instant), 18)
     }
 
+    func testMonthDayUsesBeijingDateAndSelectedLocale() throws {
+        // 16:30 UTC on Dec 3 is already Dec 4 in Beijing.
+        let instant = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-03T16:30:00Z"))
+
+        XCTAssertEqual(
+            SchedulePresentation.monthDay(
+                forWeekday: 5,
+                inWeekContaining: instant,
+                locale: Locale(identifier: "zh-CN")
+            ),
+            "12月4日"
+        )
+        XCTAssertEqual(
+            SchedulePresentation.monthDay(
+                forWeekday: 5,
+                inWeekContaining: instant,
+                locale: Locale(identifier: "en")
+            ),
+            "Dec 4"
+        )
+    }
+
+    func testMonthDayStaysLocalizedForEveryAppLanguage() throws {
+        let instant = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-03T16:30:00Z"))
+
+        for language in AppLanguage.allCases {
+            let text = SchedulePresentation.monthDay(
+                forWeekday: 5,
+                inWeekContaining: instant,
+                locale: AppLanguage.locale(for: language.rawValue)
+            )
+            XCTAssertFalse(text.isEmpty, language.rawValue)
+            // Never a bare day-of-month that could read like a course count.
+            XCTAssertNotEqual(text, "4", language.rawValue)
+            XCTAssertTrue(text.contains("4"), "\(language.rawValue): \(text)")
+        }
+    }
+
     @MainActor
     func testDayDatesStayHiddenUntilServerWeekIsKnown() async throws {
         let instant = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-10-11T16:30:00Z"))

@@ -58,6 +58,9 @@ final class ScheduleViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.dayDateNumber(for: 1), 12)
         XCTAssertEqual(viewModel.dayDateNumber(for: 7), 18)
         XCTAssertEqual(viewModel.todayHighlightDayOfWeek, 1)
+        let dateText = try XCTUnwrap(viewModel.dayDateText(for: 1))
+        XCTAssertNotEqual(dateText, "12")
+        XCTAssertTrue(dateText.contains("12"), dateText)
     }
 
     func testAnotherWeekHidesDatesAndTodayHighlight() async throws {
@@ -80,6 +83,7 @@ final class ScheduleViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.schedule?.weekIndex, 7)
         XCTAssertFalse(viewModel.showsCurrentWeekDates)
         XCTAssertNil(viewModel.dayDateNumber(for: 1))
+        XCTAssertNil(viewModel.dayDateText(for: 1))
         XCTAssertNil(viewModel.todayHighlightDayOfWeek)
     }
 
