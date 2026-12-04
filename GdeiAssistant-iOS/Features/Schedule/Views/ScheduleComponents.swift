@@ -55,6 +55,9 @@ struct WeekRulerView: View {
     let weekIndex: Int
     private var design = ScheduleDesign()
 
+    /// Room for the largest label; scaled with the same curve as `design.footnote`.
+    @ScaledMetric(relativeTo: .caption2) private var labelHeight: CGFloat = 16
+
     init(weekIndex: Int) {
         self.weekIndex = weekIndex
     }
@@ -64,24 +67,37 @@ struct WeekRulerView: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 4) {
-            ForEach(1...SchedulePresentation.weekCount, id: \.self) { week in
-                VStack(spacing: 4) {
+        VStack(spacing: 4) {
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(1...SchedulePresentation.weekCount, id: \.self) { week in
                     RoundedRectangle(cornerRadius: 2, style: .continuous)
                         .fill(tickColor(week))
+                        .frame(maxWidth: .infinity)
                         .frame(height: 10)
+                        .padding(.horizontal, 2)
+                }
+            }
 
-                    if SchedulePresentation.weekLabelWeeks.contains(week) {
+            GeometryReader { proxy in
+                ZStack(alignment: .topLeading) {
+                    ForEach(SchedulePresentation.weekLabelWeeks, id: \.self) { week in
                         Text("\(week)")
                             .font(design.footnote)
                             .monospacedDigit()
                             .foregroundStyle(DSColor.tertiaryText)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.7)
+                            .fixedSize()
+                            .position(
+                                x: proxy.size.width
+                                    * (CGFloat(week) - 0.5)
+                                    / CGFloat(SchedulePresentation.weekCount),
+                                y: proxy.size.height / 2
+                            )
                     }
                 }
-                .frame(maxWidth: .infinity)
+                .frame(width: proxy.size.width, height: proxy.size.height)
             }
+            .frame(height: labelHeight)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(
@@ -171,13 +187,14 @@ struct CourseSectionView: View {
                 }
             }
             .lineLimit(1)
+            .minimumScaleFactor(0.7)
 
             if showsFirstOfDay {
                 Text(localizedString("schedule.firstOfDay"))
                     .font(design.firstOfDay)
                     .foregroundStyle(design.primary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.5)
             }
         }
     }
@@ -198,6 +215,12 @@ struct TodayCourseRow: View {
     var onTap: (() -> Void)? = nil
 
     private var design = ScheduleDesign()
+
+    /// Section column baseline widths. They scale with Dynamic Type so the
+    /// section number and the "first today" caption always keep a gap to the
+    /// course column instead of running into it.
+    @ScaledMetric(relativeTo: .body) private var compactSectionWidth: CGFloat = 72
+    @ScaledMetric(relativeTo: .body) private var wideSectionWidth: CGFloat = 88
 
     init(
         course: CourseItem,
@@ -237,13 +260,16 @@ struct TodayCourseRow: View {
     }
 
     private var row: some View {
-        HStack(alignment: .top, spacing: 0) {
+        HStack(alignment: .top, spacing: DSSpacing.xs) {
             CourseSectionView(
                 course: course,
                 showsUnit: true,
                 showsFirstOfDay: highlighted
             )
-            .frame(width: layout == .compact ? 72 : 88, alignment: .leading)
+            .frame(
+                width: layout == .compact ? compactSectionWidth : wideSectionWidth,
+                alignment: .leading
+            )
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(course.courseName)
