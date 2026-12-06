@@ -38,6 +38,7 @@ struct PhotographView: View {
                 Section {
                     DSEmptyStateView(
                         icon: "camera",
+                        category: .community,
                         title: localizedString("photograph.noWorks"),
                         message: localizedString("photograph.emptyCategoryMessage")
                     )
@@ -269,7 +270,7 @@ struct PhotographDetailView: View {
 
                     if comments.isEmpty {
                         Section {
-                            DSEmptyStateView(icon: "bubble.left", title: localizedString("photograph.noComments"), message: localizedString("photograph.beFirstComment"))
+                            DSEmptyStateView(icon: "bubble.left", category: .community, title: localizedString("photograph.noComments"), message: localizedString("photograph.beFirstComment"))
                         }
                     } else {
                         Section {
@@ -436,6 +437,7 @@ private struct MyPhotographPostsView: View {
             } else if visiblePosts.isEmpty {
                 DSEmptyStateView(
                     icon: "camera.macro",
+                    category: .community,
                     title: localizedString("photograph.myEmpty"),
                     message: selectedFilter == .all
                         ? localizedString("photograph.myEmptyMsg")

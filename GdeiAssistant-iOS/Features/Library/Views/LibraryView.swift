@@ -49,7 +49,7 @@ struct LibraryView: View {
                 Task { await viewModel.refreshAll() }
             }
         } else if viewModel.books.isEmpty {
-            DSEmptyStateView(icon: "books.vertical", title: localizedString("library.emptyTitle"), message: localizedString("library.emptyMessage"))
+            DSEmptyStateView(icon: "books.vertical", category: .life, title: localizedString("library.emptyTitle"), message: localizedString("library.emptyMessage"))
         } else {
             VStack(spacing: 0) {
                 List(viewModel.books) { book in
@@ -213,11 +213,11 @@ struct MyBorrowView: View {
                 }
             } else if !viewModel.hasLoadedBorrowRecords {
                 Section {
-                    DSEmptyStateView(icon: "book.closed", title: localizedString("library.borrow.notQueried"), message: localizedString("library.borrow.notQueriedMessage"))
+                    DSEmptyStateView(icon: "book.closed", category: .life, title: localizedString("library.borrow.notQueried"), message: localizedString("library.borrow.notQueriedMessage"))
                 }
             } else if viewModel.borrowRecords.isEmpty {
                 Section {
-                    DSEmptyStateView(icon: "book.closed", title: localizedString("library.borrow.emptyTitle"), message: localizedString("library.borrow.emptyMessage"))
+                    DSEmptyStateView(icon: "book.closed", category: .life, title: localizedString("library.borrow.emptyTitle"), message: localizedString("library.borrow.emptyMessage"))
                 }
             } else {
                 Section(localizedString("library.borrow.list")) {

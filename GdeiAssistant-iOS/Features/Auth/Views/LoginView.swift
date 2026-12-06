@@ -133,6 +133,7 @@ struct LoginView: View {
                     }
                 }
             }
+            .background(alignment: .bottom) { DSLoginSkyline() }
             .dsListBackground()
             .scrollDismissesKeyboard(.interactively)
             .navigationBarTitleDisplayMode(.inline)

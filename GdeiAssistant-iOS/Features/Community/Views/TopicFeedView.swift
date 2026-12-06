@@ -39,6 +39,7 @@ struct TopicFeedView: View {
                         if viewModel.posts.isEmpty {
                             DSEmptyStateView(
                                 icon: "number.circle",
+                                category: .community,
                                 title: localizedString("community.topicFeed.emptyTitle"),
                                 message: localizedString("community.topicFeed.emptyMessage")
                             )

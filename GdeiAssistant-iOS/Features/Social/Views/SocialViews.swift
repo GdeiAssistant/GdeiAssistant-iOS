@@ -26,7 +26,7 @@ struct SocialUserSearchView: View {
                 Text(errorMessage)
                     .foregroundStyle(DSColor.danger)
             } else if viewModel.users.isEmpty {
-                DSEmptyStateView(icon: "magnifyingglass", title: localizedString("social.search.empty"), message: localizedString("social.search.emptyHint"))
+                DSEmptyStateView(icon: "magnifyingglass", category: .noResults, title: localizedString("social.search.empty"), message: localizedString("social.search.emptyHint"))
             } else {
                 ForEach(viewModel.users) { user in
                     NavigationLink {
@@ -224,7 +224,7 @@ struct SocialRelationshipListView: View {
             } else if let errorMessage = viewModel.errorMessage, viewModel.users.isEmpty {
                 Text(errorMessage).foregroundStyle(DSColor.danger)
             } else if viewModel.users.isEmpty {
-                DSEmptyStateView(icon: "person.2", title: localizedString("social.list.empty"), message: localizedString("social.list.emptyHint"))
+                DSEmptyStateView(icon: "person.2", category: .community, title: localizedString("social.list.empty"), message: localizedString("social.list.emptyHint"))
             } else {
                 ForEach(viewModel.users) { user in
                     NavigationLink {

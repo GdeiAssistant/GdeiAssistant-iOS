@@ -28,7 +28,7 @@ struct DeliveryView: View {
 
                     if viewModel.orders.isEmpty {
                         Section {
-                            DSEmptyStateView(icon: "shippingbox.circle", title: localizedString("delivery.noOrders"), message: localizedString("delivery.noOrdersMessage"))
+                            DSEmptyStateView(icon: "shippingbox.circle", category: .life, title: localizedString("delivery.noOrders"), message: localizedString("delivery.noOrdersMessage"))
                         }
                     } else {
                         Section {
@@ -498,6 +498,7 @@ private struct MyDeliveryView: View {
                 Section {
                     DSEmptyStateView(
                         icon: selectedTab == .published ? "square.and.arrow.up" : "shippingbox.circle",
+                        category: .life,
                         title: selectedTab == .published ? localizedString("delivery.noPublishedOrders") : localizedString("delivery.noAcceptedOrders"),
                         message: emptyMessage
                     )

@@ -30,7 +30,7 @@ struct ScheduleView: View {
             } else if let schedule = viewModel.schedule {
                 content(schedule)
             } else {
-                DSEmptyStateView(icon: "calendar", title: localizedString("schedule.emptyTitle"), message: localizedString("schedule.emptyMessage"))
+                DSEmptyStateView(icon: "calendar", category: .study, title: localizedString("schedule.emptyTitle"), message: localizedString("schedule.emptyMessage"))
             }
         }
         .navigationTitle(localizedString("schedule.title"))

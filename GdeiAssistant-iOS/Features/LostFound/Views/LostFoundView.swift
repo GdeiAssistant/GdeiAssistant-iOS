@@ -19,7 +19,7 @@ struct LostFoundView: View {
                     Task { await viewModel.refresh() }
                 }
             } else if viewModel.items.isEmpty {
-                DSEmptyStateView(icon: "shippingbox.circle", title: localizedString("lostFound.emptyTitle"), message: localizedString("lostFound.emptyMessage"))
+                DSEmptyStateView(icon: "shippingbox.circle", category: .life, title: localizedString("lostFound.emptyTitle"), message: localizedString("lostFound.emptyMessage"))
             } else {
                 List(viewModel.items) { item in
                     NavigationLink {
@@ -177,7 +177,7 @@ private struct LostFoundProfileView: View {
 
         let items = items(for: summary)
         if items.isEmpty {
-            DSEmptyStateView(icon: "shippingbox.circle", title: selectedTab.emptyTitle, message: selectedTab.emptyMessage)
+            DSEmptyStateView(icon: "shippingbox.circle", category: .life, title: selectedTab.emptyTitle, message: selectedTab.emptyMessage)
         } else {
             VStack(spacing: 0) {
                 ForEach(Array(items.enumerated()), id: \.element.id) { index, item in

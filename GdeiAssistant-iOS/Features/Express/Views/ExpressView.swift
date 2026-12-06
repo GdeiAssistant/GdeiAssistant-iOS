@@ -17,7 +17,7 @@ struct ExpressView: View {
                     Task { await viewModel.refresh() }
                 }
             } else if viewModel.posts.isEmpty {
-                DSEmptyStateView(icon: "heart.text.square", title: localizedString("express.emptyTitle"), message: localizedString("express.emptyMessage"))
+                DSEmptyStateView(icon: "heart.text.square", category: .community, title: localizedString("express.emptyTitle"), message: localizedString("express.emptyMessage"))
             } else {
                 List(viewModel.posts) { post in
                     NavigationLink {
@@ -238,7 +238,7 @@ struct ExpressDetailView: View {
 
                     if comments.isEmpty {
                         Section {
-                            DSEmptyStateView(icon: "bubble.left", title: localizedString("express.detail.noComments"), message: localizedString("express.detail.noCommentsMessage"))
+                            DSEmptyStateView(icon: "bubble.left", category: .community, title: localizedString("express.detail.noComments"), message: localizedString("express.detail.noCommentsMessage"))
                         }
                     } else {
                         Section {
@@ -388,7 +388,7 @@ private struct MyExpressPostsView: View {
                     Task { await loadData() }
                 }
             } else if posts.isEmpty {
-                DSEmptyStateView(icon: "heart.slash", title: localizedString("express.myPosts.emptyTitle"), message: localizedString("express.myPosts.emptyMessage"))
+                DSEmptyStateView(icon: "heart.slash", category: .community, title: localizedString("express.myPosts.emptyTitle"), message: localizedString("express.myPosts.emptyMessage"))
             } else {
                 List {
                     Section {

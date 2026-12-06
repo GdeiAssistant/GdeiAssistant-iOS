@@ -22,7 +22,7 @@ struct CardView: View {
             } else if let dashboard = viewModel.dashboard {
                 content(dashboard)
             } else {
-                DSEmptyStateView(icon: "creditcard", title: localizedString("card.emptyTitle"), message: localizedString("card.emptyMessage"))
+                DSEmptyStateView(icon: "creditcard", category: .life, title: localizedString("card.emptyTitle"), message: localizedString("card.emptyMessage"))
             }
         }
         .navigationTitle(localizedString("card.title"))
