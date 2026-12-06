@@ -18,6 +18,7 @@ struct SystemNoticeListView: View {
             } else if viewModel.items.isEmpty {
                 DSEmptyStateView(
                     icon: "megaphone",
+                    category: .messages,
                     title: localizedString("messages.noSystemNoticeEmpty"),
                     message: localizedString("messages.noSystemNoticeMessage"),
                     actionTitle: viewModel.canLoadMore ? localizedString("common.retry") : nil,

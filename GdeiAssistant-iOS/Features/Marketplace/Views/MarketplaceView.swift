@@ -47,7 +47,7 @@ struct MarketplaceView: View {
                 }
             } else if viewModel.items.isEmpty {
                 Section {
-                    DSEmptyStateView(icon: "bag", title: localizedString("marketplace.emptyTitle"), message: localizedString("marketplace.emptyMessage"))
+                    DSEmptyStateView(icon: "bag", category: .life, title: localizedString("marketplace.emptyTitle"), message: localizedString("marketplace.emptyMessage"))
                 }
             } else {
                 Section {

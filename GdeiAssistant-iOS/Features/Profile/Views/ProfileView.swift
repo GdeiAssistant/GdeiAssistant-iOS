@@ -25,6 +25,7 @@ struct ProfileView: View {
                 } else {
                     DSEmptyStateView(
                         icon: "person.crop.circle",
+                        category: .life,
                         title: localizedString("profile.emptyTitle"),
                         message: localizedString("profile.emptyMsg")
                     )
@@ -600,7 +601,7 @@ private struct ProfileLocationPickerSheet: View {
         NavigationStack {
             Group {
                 if localizedRegions.isEmpty {
-                    DSEmptyStateView(icon: "globe.asia.australia", title: localizedString("profile.noLocationData"), message: localizedString("profile.emptyMsg"))
+                    DSEmptyStateView(icon: "globe.asia.australia", category: .life, title: localizedString("profile.noLocationData"), message: localizedString("profile.emptyMsg"))
                 } else {
                     Form {
                         Picker(localizedString("profile.regionPicker"), selection: $selectedRegionCode) {

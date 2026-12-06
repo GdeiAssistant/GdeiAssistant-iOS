@@ -33,7 +33,7 @@ struct DatingView: View {
                 }
             } else if viewModel.profiles.isEmpty {
                 Section {
-                    DSEmptyStateView(icon: "person.3", title: localizedString("dating.noProfiles"), message: localizedString("dating.noProfilesMessage"))
+                    DSEmptyStateView(icon: "person.3", category: .community, title: localizedString("dating.noProfiles"), message: localizedString("dating.noProfilesMessage"))
                 }
             } else {
                 Section {
@@ -183,7 +183,7 @@ private struct DatingCenterContent: View {
             if viewModel.isLoading && viewModel.receivedItems.isEmpty {
                 Section { DSLoadingView(text: localizedString("dating.loadingGeneric")) }
             } else if viewModel.receivedItems.isEmpty {
-                Section { DSEmptyStateView(icon: "tray", title: localizedString("dating.noReceived"), message: localizedString("dating.noReceivedMessage")) }
+                Section { DSEmptyStateView(icon: "tray", category: .community, title: localizedString("dating.noReceived"), message: localizedString("dating.noReceivedMessage")) }
             } else {
                 Section {
                     ForEach(viewModel.receivedItems) { item in
@@ -228,7 +228,7 @@ private struct DatingCenterContent: View {
             if viewModel.isLoading && viewModel.sentItems.isEmpty {
                 Section { DSLoadingView(text: localizedString("dating.loadingGeneric")) }
             } else if viewModel.sentItems.isEmpty {
-                Section { DSEmptyStateView(icon: "paperplane", title: localizedString("dating.noSent"), message: localizedString("dating.noSentMessage")) }
+                Section { DSEmptyStateView(icon: "paperplane", category: .community, title: localizedString("dating.noSent"), message: localizedString("dating.noSentMessage")) }
             } else {
                 Section {
                     ForEach(viewModel.sentItems) { item in
@@ -269,7 +269,7 @@ private struct DatingCenterContent: View {
             if viewModel.isLoading && viewModel.myPosts.isEmpty {
                 Section { DSLoadingView(text: localizedString("dating.loadingGeneric")) }
             } else if viewModel.myPosts.isEmpty {
-                Section { DSEmptyStateView(icon: "person.crop.square", title: localizedString("dating.noPosts"), message: localizedString("dating.noPostsMessage")) }
+                Section { DSEmptyStateView(icon: "person.crop.square", category: .community, title: localizedString("dating.noPosts"), message: localizedString("dating.noPostsMessage")) }
             } else {
                 Section {
                     ForEach(viewModel.myPosts) { item in

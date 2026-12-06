@@ -17,7 +17,7 @@ struct LoginRecordView: View {
                     Task { await viewModel.load() }
                 }
             } else if viewModel.records.isEmpty {
-                DSEmptyStateView(icon: "clock.arrow.circlepath", title: localizedString("loginRecord.emptyTitle"), message: localizedString("loginRecord.emptyMsg"))
+                DSEmptyStateView(icon: "clock.arrow.circlepath", category: .messages, title: localizedString("loginRecord.emptyTitle"), message: localizedString("loginRecord.emptyMsg"))
             } else {
                 List(viewModel.records) { record in
                     VStack(alignment: .leading, spacing: DSSpacing.xs) {

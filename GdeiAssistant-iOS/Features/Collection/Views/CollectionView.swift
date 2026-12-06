@@ -46,7 +46,7 @@ struct CollectionView: View {
                 }
             } else if viewModel.searchPage.items.isEmpty {
                 Section {
-                    DSEmptyStateView(icon: "magnifyingglass", title: localizedString("collection.noResult"), message: localizedString("collection.searchHint"))
+                    DSEmptyStateView(icon: "magnifyingglass", category: .noResults, title: localizedString("collection.noResult"), message: localizedString("collection.searchHint"))
                 }
             } else {
                 Section {
@@ -113,11 +113,11 @@ struct CollectionView: View {
                         }
                     } else if !viewModel.hasLoadedBorrowedBooks {
                         Section {
-                            DSEmptyStateView(icon: "books.vertical", title: localizedString("collection.notQueried"), message: localizedString("collection.borrowEmptyHint"))
+                            DSEmptyStateView(icon: "books.vertical", category: .life, title: localizedString("collection.notQueried"), message: localizedString("collection.borrowEmptyHint"))
                         }
                     } else if viewModel.borrowedBooks.isEmpty {
                         Section {
-                            DSEmptyStateView(icon: "books.vertical", title: localizedString("collection.noBorrow"), message: localizedString("collection.noBorrowMsg"))
+                            DSEmptyStateView(icon: "books.vertical", category: .life, title: localizedString("collection.noBorrow"), message: localizedString("collection.noBorrowMsg"))
                         }
                     } else {
                         Section {

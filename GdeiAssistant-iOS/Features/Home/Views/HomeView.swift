@@ -210,6 +210,10 @@ struct HomeView: View {
         }
         .padding(.horizontal, 12)
         .background(design.surface, in: RoundedRectangle(cornerRadius: design.cardRadius, style: .continuous))
+        .overlay(alignment: .topTrailing) {
+            DSSeasonalAccent(now: viewModel.todayDate, calendar: HomeViewModel.campusCalendar)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: design.cardRadius, style: .continuous))
         .dsHairlineBorder(design.cardRadius, color: DSColor.border)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.todayCourses")

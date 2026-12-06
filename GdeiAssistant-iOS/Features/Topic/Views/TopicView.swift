@@ -36,7 +36,7 @@ struct TopicView: View {
                     Task { await viewModel.refresh() }
                 }
             } else if viewModel.posts.isEmpty {
-                DSEmptyStateView(icon: "number", title: localizedString("topic.emptyTitle"), message: localizedString("topic.emptyMessage"))
+                DSEmptyStateView(icon: "number", category: .community, title: localizedString("topic.emptyTitle"), message: localizedString("topic.emptyMessage"))
             } else {
                 List(viewModel.posts) { post in
                     NavigationLink {
@@ -326,7 +326,7 @@ private struct MyTopicPostsView: View {
                     Task { await loadData() }
                 }
             } else if posts.isEmpty {
-                DSEmptyStateView(icon: "square.and.pencil", title: localizedString("topic.myTopicsEmptyTitle"), message: localizedString("topic.myTopicsEmptyMessage"))
+                DSEmptyStateView(icon: "square.and.pencil", category: .community, title: localizedString("topic.myTopicsEmptyTitle"), message: localizedString("topic.myTopicsEmptyMessage"))
             } else {
                 List {
                     Section {

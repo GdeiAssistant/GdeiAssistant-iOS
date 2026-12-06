@@ -16,7 +16,7 @@ struct NewsView: View {
                     Task { await viewModel.refresh() }
                 }
             } else if viewModel.items.isEmpty {
-                DSEmptyStateView(icon: "newspaper", title: localizedString("news.emptyTitle"), message: localizedString("news.emptyMsg"))
+                DSEmptyStateView(icon: "newspaper", category: .messages, title: localizedString("news.emptyTitle"), message: localizedString("news.emptyMsg"))
             } else {
                 List {
                     ForEach(viewModel.items) { item in

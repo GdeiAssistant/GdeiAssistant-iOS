@@ -18,6 +18,7 @@ struct InteractionMessagesListView: View {
             } else if viewModel.items.isEmpty {
                 DSEmptyStateView(
                     icon: "bubble.left.and.bubble.right",
+                    category: .messages,
                     title: localizedString("messages.noInteractionEmpty"),
                     message: localizedString("messages.noInteractionMessage"),
                     actionTitle: viewModel.canLoadMore ? localizedString("common.retry") : nil,

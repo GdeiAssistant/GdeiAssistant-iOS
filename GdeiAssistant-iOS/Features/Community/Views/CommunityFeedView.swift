@@ -66,6 +66,7 @@ struct CommunityFeedView: View {
                 Section {
                     DSEmptyStateView(
                         icon: "bubble.left.and.bubble.right",
+                        category: .community,
                         title: localizedString("community.feed.emptyTitle"),
                         message: localizedString("community.feed.emptyMessage")
                     )

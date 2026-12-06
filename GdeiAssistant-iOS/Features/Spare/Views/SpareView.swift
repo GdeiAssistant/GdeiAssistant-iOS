@@ -49,7 +49,7 @@ struct SpareView: View {
                 }
             } else if viewModel.items.isEmpty {
                 Section {
-                    DSEmptyStateView(icon: "building.2", title: localizedString("spare.emptyTitle"), message: localizedString("spare.emptyMessage"))
+                    DSEmptyStateView(icon: "building.2", category: .study, title: localizedString("spare.emptyTitle"), message: localizedString("spare.emptyMessage"))
                 }
             } else {
                 Section {

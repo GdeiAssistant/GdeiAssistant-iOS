@@ -19,7 +19,7 @@ struct SecretView: View {
                     Task { await viewModel.refresh() }
                 }
             } else if viewModel.posts.isEmpty {
-                DSEmptyStateView(icon: "moon.stars", title: localizedString("secret.emptyTitle"), message: localizedString("secret.emptyMessage"))
+                DSEmptyStateView(icon: "moon.stars", category: .community, title: localizedString("secret.emptyTitle"), message: localizedString("secret.emptyMessage"))
             } else {
                 List {
                     Section {
@@ -382,7 +382,7 @@ private struct MySecretPostsView: View {
     var body: some View {
         Group {
             if viewModel.myPosts.isEmpty && !viewModel.isLoading {
-                DSEmptyStateView(icon: "moon.stars", title: localizedString("secret.myEmpty"), message: localizedString("secret.myEmptyMsg"))
+                DSEmptyStateView(icon: "moon.stars", category: .community, title: localizedString("secret.myEmpty"), message: localizedString("secret.myEmptyMsg"))
             } else {
                 List {
                     ForEach(viewModel.myPosts) { post in

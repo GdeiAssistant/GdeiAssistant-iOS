@@ -158,7 +158,7 @@ struct MarketplaceProfileSummaryView: View {
                 }
 
                 if currentItems.isEmpty {
-                    DSEmptyStateView(icon: "bag", title: selectedTab.emptyTitle, message: selectedTab.emptyMessage)
+                    DSEmptyStateView(icon: "bag", category: .life, title: selectedTab.emptyTitle, message: selectedTab.emptyMessage)
                 } else {
                     VStack(spacing: 0) {
                         ForEach(Array(currentItems.enumerated()), id: \.element.id) { index, item in

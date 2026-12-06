@@ -18,7 +18,7 @@ struct GradeView: View {
             } else if let report = viewModel.report {
                 content(report)
             } else {
-                DSEmptyStateView(icon: "chart.bar", title: localizedString("grade.emptyTitle"), message: localizedString("grade.emptyMsg"))
+                DSEmptyStateView(icon: "chart.bar", category: .study, title: localizedString("grade.emptyTitle"), message: localizedString("grade.emptyMsg"))
             }
         }
         .navigationTitle(localizedString("grade.title"))

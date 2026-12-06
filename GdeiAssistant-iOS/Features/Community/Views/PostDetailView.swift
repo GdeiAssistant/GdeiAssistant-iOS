@@ -19,7 +19,7 @@ struct PostDetailView: View {
             } else if let detail = viewModel.detail {
                 content(detail)
             } else {
-                DSEmptyStateView(icon: "doc.text", title: localizedString("community.postDetail.emptyTitle"), message: localizedString("community.postDetail.emptyMessage"))
+                DSEmptyStateView(icon: "doc.text", category: .community, title: localizedString("community.postDetail.emptyTitle"), message: localizedString("community.postDetail.emptyMessage"))
             }
         }
         .navigationTitle(LocalizedStringKey("community.postDetail.title"))
