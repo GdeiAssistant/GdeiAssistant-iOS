@@ -58,7 +58,6 @@ struct ExpressView: View {
 }
 
 private struct ExpressPostRow: View {
-    @Environment(\.dsCampusAccent) private var campusAccent
     let post: ExpressPost
 
     var body: some View {
@@ -81,7 +80,7 @@ private struct ExpressPostRow: View {
 
             HStack(alignment: .top, spacing: DSSpacing.sm) {
                 RoundedRectangle(cornerRadius: 1.5)
-                    .fill(campusAccent.primary)
+                    .fill(DSColor.primary)
                     .frame(width: 2.5)
 
                 Text(post.contentPreview)

@@ -75,7 +75,6 @@ struct DeliveryView: View {
 }
 
 private struct DeliveryOrderRow: View {
-    @Environment(\.dsCampusAccent) private var campusAccent
     let order: DeliveryOrder
 
     var body: some View {
@@ -87,7 +86,7 @@ private struct DeliveryOrderRow: View {
                 Spacer()
                 Text("¥\(order.price, specifier: "%.2f")")
                     .font(DSTypography.headlineSerif.monospacedDigit())
-                    .foregroundStyle(campusAccent.primary)
+                    .foregroundStyle(DSColor.primary)
             }
 
             routeRow(icon: "tray.and.arrow.down", title: localizedString("delivery.pickup"), value: "\(order.company) \(localizedString("delivery.pickupSuffix"))")
@@ -113,9 +112,9 @@ private struct DeliveryOrderRow: View {
         HStack(spacing: DSSpacing.xs) {
             Text(title)
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(campusAccent.onPrimary)
+                .foregroundStyle(DSColor.onPrimary)
                 .frame(width: 20, height: 20)
-                .background(title == localizedString("delivery.pickup") ? campusAccent.primary : DSColor.subtitle)
+                .background(title == localizedString("delivery.pickup") ? DSColor.primary : DSColor.subtitle)
                 .clipShape(Circle())
             Image(systemName: icon)
                 .font(.caption)
@@ -131,7 +130,7 @@ private struct DeliveryOrderRow: View {
         case .pending:
             return DSColor.warning
         case .delivering:
-            return campusAccent.primary
+            return DSColor.primary
         case .unknown:
             return DSColor.tertiaryText
         case .completed:

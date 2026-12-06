@@ -2,7 +2,6 @@ import SwiftUI
 
 struct GradeView: View {
     @StateObject private var viewModel: GradeViewModel
-    @Environment(\.dsCampusAccent) private var campusAccent
 
     init(viewModel: GradeViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -55,7 +54,7 @@ struct GradeView: View {
                     LabeledContent(localizedString("grade.gpa")) {
                         Text(String(format: "%.2f", term.gpa))
                             .font(DSTypography.headlineSerif.monospacedDigit())
-                            .foregroundStyle(campusAccent.primary)
+                            .foregroundStyle(DSColor.primary)
                     }
                     LabeledContent(localizedString("grade.courseCount")) {
                         Text("\(term.items.count)")

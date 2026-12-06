@@ -255,7 +255,6 @@ struct ScheduleView: View {
 }
 
 private struct ScheduleGridView: View {
-    @Environment(\.dsCampusAccent) private var campusAccent
     let schedule: WeeklySchedule
     let backgroundImage: UIImage?
     let dayDateNumber: (Int) -> Int?
@@ -284,7 +283,7 @@ private struct ScheduleGridView: View {
                         VStack(spacing: 2) {
                             Text(day.dayTitle)
                                 .font(.caption2.weight(.semibold))
-                                .foregroundStyle(isToday(day.dayOfWeek) ? campusAccent.primary : DSColor.title)
+                                .foregroundStyle(isToday(day.dayOfWeek) ? DSColor.primary : DSColor.title)
                             if let number = dayDateNumber(day.dayOfWeek) {
                                 Text("\(number)")
                                     .font(.caption2)
@@ -293,7 +292,7 @@ private struct ScheduleGridView: View {
                             }
                         }
                         .frame(width: dayColumnWidth, height: headerHeight)
-                        .background(isToday(day.dayOfWeek) ? campusAccent.primarySoft : Color.clear)
+                        .background(isToday(day.dayOfWeek) ? DSColor.primarySoft : Color.clear)
                         .accessibilityElement(children: .combine)
                     }
                 }
@@ -392,7 +391,6 @@ private struct ScheduleGridView: View {
 }
 
 private struct ScheduleCourseBlock: View {
-    @Environment(\.dsCampusAccent) private var campusAccent
     let course: CourseItem
     let width: CGFloat
     let cellHeight: CGFloat
@@ -439,7 +437,7 @@ private struct ScheduleCourseBlock: View {
             .frame(width: width, height: height, alignment: .topLeading)
             .background(DSColor.surfaceSubtle)
             .overlay(alignment: .leading) {
-                campusAccent.primary.frame(width: 3)
+                DSColor.primary.frame(width: 3)
             }
             .clipShape(RoundedRectangle(cornerRadius: DSRadius.compact, style: .continuous))
         }

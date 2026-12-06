@@ -4,7 +4,6 @@ struct LoginView: View {
     @StateObject private var viewModel: LoginViewModel
     @EnvironmentObject private var preferences: UserPreferences
     @EnvironmentObject private var environment: AppEnvironment
-    @Environment(\.dsCampusAccent) private var campusAccent
 
     init(viewModel: LoginViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -20,10 +19,10 @@ struct LoginView: View {
                         DSIconTile(
                             systemName: "graduationcap.fill",
                             size: 52,
-                            tint: campusAccent.primary,
-                            background: campusAccent.primarySoft
+                            tint: DSColor.primary,
+                            background: DSColor.primarySoft
                         )
-                        .dsHairlineBorder(12, color: campusAccent.primary.opacity(0.24))
+                        .dsHairlineBorder(12, color: DSColor.primary.opacity(0.24))
 
                         Text(AppConstants.Brand.shortDisplayName)
                             .dsEditorialTitle()

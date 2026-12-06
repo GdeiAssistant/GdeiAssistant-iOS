@@ -7,7 +7,6 @@ struct MarketplaceView: View {
     @StateObject private var viewModel: MarketplaceViewModel
     @EnvironmentObject private var container: AppContainer
     @Environment(\.locale) private var locale
-    @Environment(\.dsCampusAccent) private var campusAccent
 
     init(viewModel: MarketplaceViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -70,7 +69,7 @@ struct MarketplaceView: View {
                                         Spacer()
                                         Text("¥\(item.price, specifier: "%.2f")")
                                             .font(DSTypography.headlineSerif.monospacedDigit())
-                                            .foregroundStyle(campusAccent.primary)
+                                            .foregroundStyle(DSColor.primary)
                                     }
 
                                     if let category = item.typeDisplayName(localeIdentifier: locale.identifier) {
@@ -89,7 +88,7 @@ struct MarketplaceView: View {
                                                 SocialPublicProfileRoute(userID: authorId)
                                             } label: {
                                                 Text(item.sellerName)
-                                                    .foregroundStyle(campusAccent.primary)
+                                                    .foregroundStyle(DSColor.primary)
                                             }
                                             .buttonStyle(.plain)
                                         } else {
@@ -170,14 +169,14 @@ struct MarketplaceView: View {
         Button(action: action) {
             Text(title)
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(isSelected ? campusAccent.onPrimary : DSColor.title)
+                .foregroundStyle(isSelected ? DSColor.onPrimary : DSColor.title)
                 .padding(.horizontal, DSSpacing.sm)
                 .padding(.vertical, DSSpacing.xs)
-                .background(isSelected ? campusAccent.primary : DSColor.surface)
+                .background(isSelected ? DSColor.primary : DSColor.surface)
                 .clipShape(Capsule())
                 .overlay(
                     Capsule()
-                        .stroke(isSelected ? campusAccent.primary : DSColor.border, lineWidth: 1)
+                        .stroke(isSelected ? DSColor.primary : DSColor.border, lineWidth: 1)
                 )
         }
         .buttonStyle(.plain)

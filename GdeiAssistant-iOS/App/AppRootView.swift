@@ -56,8 +56,7 @@ struct AppRootView: View {
         }
         .environment(\.locale, Locale(identifier: preferences.selectedLocale))
         .environment(\.sizeCategory, preferences.effectiveSizeCategory(system: systemSizeCategory))
-        .environment(\.dsCampusAccent, preferences.selectedAccent)
-        .tint(preferences.selectedAccent.primary)
+        .tint(DSColor.primary)
         .alert(Text(LocalizedStringKey("startup.alert.title")), isPresented: $showAuthAlert) {
             Button(localizedString("startup.alert.dismiss")) {
                 sessionState.authErrorMessage = nil

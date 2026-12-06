@@ -18,7 +18,6 @@ struct MessagesView: View {
 
     @StateObject private var viewModel: MessagesViewModel
     @EnvironmentObject private var container: AppContainer
-    @Environment(\.dsCampusAccent) private var campusAccent
 
     init(viewModel: MessagesViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -369,7 +368,7 @@ struct MessagesView: View {
         VStack(alignment: .leading, spacing: DSSpacing.xs) {
             Text(item.sourceTitle)
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(campusAccent.primary)
+                .foregroundStyle(DSColor.primary)
             Text(item.title)
                 .font(.headline)
                 .foregroundStyle(DSColor.title)
@@ -429,7 +428,7 @@ struct MessagesView: View {
                 HStack(alignment: .top, spacing: DSSpacing.xs) {
                     if item.isInteractionItem && !item.isRead {
                         Circle()
-                            .fill(campusAccent.primary)
+                            .fill(DSColor.primary)
                             .frame(width: 8, height: 8)
                             .padding(.top, DSSpacing.xs)
                     }

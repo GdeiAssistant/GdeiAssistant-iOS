@@ -7,7 +7,6 @@ enum DSButtonVariant {
 }
 
 struct DSButton: View {
-    @Environment(\.dsCampusAccent) private var campusAccent
     let title: String
     var icon: String?
     var variant: DSButtonVariant = .primary
@@ -22,13 +21,13 @@ struct DSButton: View {
             case .primary:
                 rawButton
                     .buttonStyle(.borderedProminent)
-                    .tint(campusAccent.primary)
-                    .foregroundStyle(campusAccent.onPrimary)
+                    .tint(DSColor.primary)
+                    .foregroundStyle(DSColor.onPrimary)
             case .secondary:
                 rawButton
                     .buttonStyle(.bordered)
-                    .tint(campusAccent.primary)
-                    .foregroundStyle(campusAccent.primary)
+                    .tint(DSColor.primary)
+                    .foregroundStyle(DSColor.primary)
             case .destructive:
                 rawButton
                     .buttonStyle(.borderedProminent)

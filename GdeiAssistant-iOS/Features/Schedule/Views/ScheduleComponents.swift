@@ -3,8 +3,6 @@ import SwiftUI
 /// Reference sizes from the approved design, mapped to native points and scaled
 /// with the matching Dynamic Type curves.
 struct ScheduleDesign: DynamicProperty {
-    @Environment(\.dsCampusAccent) private var campusAccent
-
     @ScaledMetric(relativeTo: .largeTitle) private var size28: CGFloat = 28
     @ScaledMetric(relativeTo: .title) private var size24: CGFloat = 24
     @ScaledMetric(relativeTo: .title2) private var size22: CGFloat = 22
@@ -17,9 +15,9 @@ struct ScheduleDesign: DynamicProperty {
     @ScaledMetric(relativeTo: .caption2) private var size12: CGFloat = 12
     @ScaledMetric(relativeTo: .body) private var innerIconSide: CGFloat = 28
 
-    var primary: Color { campusAccent.primary }
-    var primarySoft: Color { campusAccent.primarySoft }
-    var onPrimary: Color { campusAccent.onPrimary }
+    var primary: Color { DSColor.primary }
+    var primarySoft: Color { DSColor.primarySoft }
+    var onPrimary: Color { DSColor.onPrimary }
 
     var homeTitle: Font { .system(size: size28, weight: .semibold) }
     var homeTitleCompact: Font { .system(size: size24, weight: .semibold) }

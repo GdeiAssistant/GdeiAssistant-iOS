@@ -3,7 +3,6 @@ import SwiftUI
 struct CommunityFeedView: View {
     @StateObject private var viewModel: CommunityFeedViewModel
     @EnvironmentObject private var container: AppContainer
-    @Environment(\.dsCampusAccent) private var campusAccent
 
     init(viewModel: CommunityFeedViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -127,7 +126,7 @@ struct CommunityFeedView: View {
             if !post.tags.isEmpty {
                 Text(post.tags.joined(separator: " · "))
                     .font(.caption)
-                    .foregroundStyle(campusAccent.primary)
+                    .foregroundStyle(DSColor.primary)
                     .lineLimit(1)
             }
         }

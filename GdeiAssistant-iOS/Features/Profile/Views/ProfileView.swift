@@ -4,7 +4,6 @@ struct ProfileView: View {
     @StateObject private var viewModel: ProfileViewModel
     @EnvironmentObject private var container: AppContainer
     @Environment(\.locale) private var locale
-    @Environment(\.dsCampusAccent) private var campusAccent
     @State private var activeEditor: ProfileEditorField?
     @State private var activeLocationPicker: ProfileLocationPickerField?
 
@@ -315,8 +314,8 @@ struct ProfileView: View {
             HStack(spacing: DSSpacing.sm) {
                 DSIconTile(
                     systemName: systemImage,
-                    tint: campusAccent.primary,
-                    background: campusAccent.primarySoft
+                    tint: DSColor.primary,
+                    background: DSColor.primarySoft
                 )
 
                 Text(title)

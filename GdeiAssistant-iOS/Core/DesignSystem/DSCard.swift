@@ -6,7 +6,6 @@ enum DSCardSurfaceStyle {
 }
 
 struct DSCard<Content: View>: View {
-    @Environment(\.dsCampusAccent) private var campusAccent
     var padding: CGFloat
     var surfaceStyle: DSCardSurfaceStyle
     private let content: Content
@@ -22,7 +21,6 @@ struct DSCard<Content: View>: View {
     }
 
     private var fillColor: Color {
-        let _ = campusAccent
         switch surfaceStyle {
         case .elevated:
             return DSColor.surface
@@ -69,17 +67,16 @@ struct DSSectionHeader: View {
 }
 
 struct DSTag: View {
-    @Environment(\.dsCampusAccent) private var campusAccent
     let text: String
     var tint: Color? = nil
     var background: Color? = nil
 
     private var resolvedTint: Color {
-        tint ?? campusAccent.primary
+        tint ?? DSColor.primary
     }
 
     private var resolvedBackground: Color {
-        background ?? campusAccent.primarySoft
+        background ?? DSColor.primarySoft
     }
 
     var body: some View {
@@ -98,7 +95,6 @@ struct DSTag: View {
 }
 
 struct DSIconTile: View {
-    @Environment(\.dsCampusAccent) private var campusAccent
     let systemName: String
     var size: CGFloat = 28
     var tint: Color? = nil
@@ -107,10 +103,10 @@ struct DSIconTile: View {
     var body: some View {
         Image(systemName: systemName)
             .font(.body.weight(.semibold))
-            .foregroundStyle(tint ?? campusAccent.primary)
+            .foregroundStyle(tint ?? DSColor.primary)
             .frame(width: size, height: size)
             .background(
-                background ?? campusAccent.primarySoft,
+                background ?? DSColor.primarySoft,
                 in: RoundedRectangle(cornerRadius: 7, style: .continuous)
             )
             .accessibilityHidden(true)
