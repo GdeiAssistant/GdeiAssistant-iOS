@@ -27,9 +27,8 @@ struct GdeiAssistant_iOSApp: App {
                 .environmentObject(container.sessionState)
                 .environmentObject(container.router)
                 .environment(\.locale, Locale(identifier: container.userPreferences.selectedLocale))
-                .environment(\.dsCampusAccent, container.userPreferences.selectedAccent)
                 .preferredColorScheme(UITestRuntimeOverrides.colorScheme ?? colorSchemeFor(container.userPreferences.selectedTheme))
-                .tint(container.userPreferences.selectedAccent.primary)
+                .tint(DSColor.primary)
         }
     }
 

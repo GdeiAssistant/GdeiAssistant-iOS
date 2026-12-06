@@ -50,10 +50,9 @@ struct MainTabView: View {
                 container.profileAssembly.profileRepository(for: mode)
             )
         }
-        .tint(preferences.selectedAccent.primary)
+        .tint(DSColor.primary)
         .toolbarBackground(DSColor.surface, for: .tabBar)
         .toolbarBackground(.visible, for: .tabBar)
-        .environment(\.dsCampusAccent, preferences.selectedAccent)
     }
 }
 

@@ -1,6 +1,6 @@
 # 首页与课表设计
 
-本文记录首页与课表在 iOS 客户端上的落地方式。尺寸按平台映射：Web 的 px 对应 iOS 的 pt，字号使用 Dynamic Type 曲线缩放；颜色全部取自 `DSColor` 与 `DSCampusAccent`，不硬编码色值。
+本文记录首页与课表在 iOS 客户端上的落地方式。尺寸按平台映射：Web 的 px 对应 iOS 的 pt，字号使用 Dynamic Type 曲线缩放；颜色全部取自 `DSColor`，不硬编码色值。
 
 ## 教学周主线
 

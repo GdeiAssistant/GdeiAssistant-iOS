@@ -3,7 +3,6 @@ import SwiftUI
 struct PostDetailView: View {
     @StateObject private var viewModel: PostDetailViewModel
     @EnvironmentObject private var container: AppContainer
-    @Environment(\.dsCampusAccent) private var campusAccent
 
     init(viewModel: PostDetailViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -91,7 +90,7 @@ struct PostDetailView: View {
                         systemImage: detail.isLiked ? "hand.thumbsup.fill" : "hand.thumbsup"
                     )
                     .monospacedDigit()
-                    .foregroundStyle(detail.isLiked ? campusAccent.primary : DSColor.title)
+                    .foregroundStyle(detail.isLiked ? DSColor.primary : DSColor.title)
                 }
                 .accessibilityAddTraits(detail.isLiked ? .isSelected : [])
 

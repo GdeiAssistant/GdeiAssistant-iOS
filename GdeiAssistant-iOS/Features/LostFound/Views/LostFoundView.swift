@@ -5,7 +5,6 @@ import UIKit
 struct LostFoundView: View {
     @StateObject private var viewModel: LostFoundViewModel
     @EnvironmentObject private var container: AppContainer
-    @Environment(\.dsCampusAccent) private var campusAccent
 
     init(viewModel: LostFoundViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -40,8 +39,8 @@ struct LostFoundView: View {
                                     Spacer()
                                     DSTag(
                                         text: item.type.displayName,
-                                        tint: item.type == .lost ? DSColor.warning : campusAccent.primary,
-                                        background: (item.type == .lost ? DSColor.warning : campusAccent.primary).opacity(0.12)
+                                        tint: item.type == .lost ? DSColor.warning : DSColor.primary,
+                                        background: (item.type == .lost ? DSColor.warning : DSColor.primary).opacity(0.12)
                                     )
                                 }
 

@@ -3,7 +3,6 @@ import SwiftUI
 struct CardView: View {
     @StateObject private var viewModel: CardViewModel
     @EnvironmentObject private var container: AppContainer
-    @Environment(\.dsCampusAccent) private var campusAccent
     @State private var showLossConfirm = false
     @State private var showPasswordSheet = false
     @State private var cardPassword = ""
@@ -99,8 +98,8 @@ struct CardView: View {
                         Spacer()
                         DSTag(
                             text: String(format: localizedString("card.status"), dashboard.info.status.displayName),
-                            tint: campusAccent.primary,
-                            background: campusAccent.primarySoft
+                            tint: DSColor.primary,
+                            background: DSColor.primarySoft
                         )
                     }
                     .font(.footnote)
@@ -112,7 +111,7 @@ struct CardView: View {
                     ChargeView(viewModel: container.makeChargeViewModel())
                 } label: {
                     Label(localizedString("charge.title"), systemImage: "plus.circle.fill")
-                        .foregroundStyle(campusAccent.primary)
+                        .foregroundStyle(DSColor.primary)
                 }
             }
 
@@ -124,13 +123,13 @@ struct CardView: View {
                     displayedComponents: .date
                 )
                 .datePickerStyle(.compact)
-                .tint(campusAccent.primary)
+                .tint(DSColor.primary)
 
                 Button {
                     Task { await viewModel.loadDashboard(for: viewModel.selectedDate) }
                 } label: {
                     Label(localizedString("card.queryButton"), systemImage: "calendar")
-                        .foregroundStyle(campusAccent.primary)
+                        .foregroundStyle(DSColor.primary)
                 }
                 .disabled(viewModel.isLoading)
             } header: {

@@ -160,18 +160,35 @@ final class SettingsViewModelTests: XCTestCase {
         )
     }
 
-    func testSelectedAccentDefaultsToBanyanAndPersistsAcrossRestoredPreferences() {
+    func testLegacySavedAccentIsClearedOnStartAndThemeIsUnaffected() {
+        let defaults = makeDefaults(testName: #function)
+        defaults.set("kapok", forKey: AppConstants.UserDefaultsKeys.legacySelectedAccent)
+        defaults.set(UserPreferences.ThemeMode.dark.rawValue, forKey: AppConstants.UserDefaultsKeys.selectedTheme)
+
+        let preferences = UserPreferences(defaults: defaults)
+
+        XCTAssertNil(defaults.object(forKey: AppConstants.UserDefaultsKeys.legacySelectedAccent))
+        XCTAssertEqual(preferences.selectedTheme, .dark)
+    }
+
+    func testUnknownLegacyAccentValueIsClearedWithoutAffectingDefaults() {
+        let defaults = makeDefaults(testName: #function)
+        defaults.set("not-an-accent", forKey: AppConstants.UserDefaultsKeys.legacySelectedAccent)
+
+        let preferences = UserPreferences(defaults: defaults)
+
+        XCTAssertNil(defaults.object(forKey: AppConstants.UserDefaultsKeys.legacySelectedAccent))
+        XCTAssertEqual(preferences.selectedTheme, .system)
+    }
+
+    func testSelectedThemePersistsAcrossRestoredPreferences() {
         let defaults = makeDefaults(testName: #function)
         let initial = UserPreferences(defaults: defaults)
-        XCTAssertEqual(initial.selectedAccent, .banyan)
-        XCTAssertEqual(defaults.string(forKey: AppConstants.UserDefaultsKeys.selectedAccent), "banyan")
+        XCTAssertEqual(initial.selectedTheme, .system)
 
-        initial.selectedAccent = .kapok
-        XCTAssertEqual(defaults.string(forKey: AppConstants.UserDefaultsKeys.selectedAccent), "kapok")
-
+        initial.selectedTheme = .light
         let restored = UserPreferences(defaults: defaults)
-        XCTAssertEqual(restored.selectedAccent, .kapok)
-        XCTAssertEqual(DSCampusAccent.allCases.count, 4)
+        XCTAssertEqual(restored.selectedTheme, .light)
     }
 
     private func makeDefaults(testName: String) -> UserDefaults {

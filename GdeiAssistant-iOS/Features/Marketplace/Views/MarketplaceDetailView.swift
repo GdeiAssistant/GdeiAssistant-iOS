@@ -9,7 +9,6 @@ struct MarketplaceDetailView: View {
     @EnvironmentObject private var container: AppContainer
     @Environment(\.locale) private var locale
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.dsCampusAccent) private var campusAccent
 
     @State private var detail: MarketplaceDetail?
     @State private var isLoading = true
@@ -46,7 +45,7 @@ struct MarketplaceDetailView: View {
                         VStack(alignment: .leading, spacing: DSSpacing.xs) {
                             Text("¥\(detail.item.price, specifier: "%.2f")")
                                 .font(DSTypography.displaySerif.monospacedDigit())
-                                .foregroundStyle(campusAccent.primary)
+                                .foregroundStyle(DSColor.primary)
                             Text(detail.item.title)
                                 .font(DSTypography.title2Serif)
                                 .foregroundStyle(DSColor.title)
