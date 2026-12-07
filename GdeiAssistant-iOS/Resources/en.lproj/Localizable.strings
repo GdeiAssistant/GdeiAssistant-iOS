@@ -1936,3 +1936,24 @@
 "pe.copyLink" = "Copy Link";
 "pe.copiedToast" = "Link copied";
 "pe.footnote" = "This page is provided by a third-party system and requires WeChat authorization to sign in.";
+
+/* Mobile design v4 — All Features & Life Services */
+"home.allFunctions.eyebrow" = "Study · Life Services · Campus Social";
+"home.allFunctions.searchPlaceholder" = "Search features";
+"home.allFunctions.emptyTitle" = "No results for \"%@\"";
+"home.allFunctions.emptyMessage" = "Try another keyword or clear the search to see all features.";
+"home.allFunctions.clearSearch" = "Clear Search";
+"home.section.study" = "Study";
+"home.section.lifeServices" = "Life Services";
+"home.section.campusSocial" = "Campus Social";
+"card.eyebrow" = "Balance · Records · Loss Report";
+"dataCenter.eyebrow" = "Electricity Fees · Yellow Pages";
+"dataCenter.electric.eyebrow" = "Dormitory Electricity";
+"dataCenter.yellowPage.eyebrow" = "Campus Department Directory";
+"dataCenter.yellowPage.searchPlaceholder" = "Search department, campus or phone";
+"dataCenter.yellowPage.allCategories" = "All";
+"dataCenter.yellowPage.emptyTitle" = "No matching directory entries";
+"dataCenter.yellowPage.emptyMessage" = "Try another keyword or switch categories.";
+"dataCenter.copy" = "Copy";
+"dataCenter.copiedToast" = "Copied to clipboard";
+"delivery.eyebrow" = "Pickup · Accept · Post";
