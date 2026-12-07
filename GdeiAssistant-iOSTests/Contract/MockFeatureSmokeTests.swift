@@ -8,15 +8,22 @@ final class MockFeatureSmokeTests: XCTestCase {
         XCTAssertFalse(HomeEntryConfig.commonEntries.contains { $0.destination == .express })
     }
 
-    func testHomeAllFunctionsRetainsOriginalSeventeenDestinationsAndGroups() {
-        XCTAssertEqual(HomeEntryConfig.allSections.map(\.section), [.campusServices, .campusLife])
-        XCTAssertEqual(HomeEntryConfig.campusServices.map(\.destination), [
-            .grade, .schedule, .cet, .graduateExam, .spare, .library, .card, .dataCenter, .evaluate, .pe
+    func testHomeAllFunctionsRetainsAllEighteenDestinationsInThreeV4Groups() {
+        XCTAssertEqual(HomeEntryConfig.allSections.map(\.section), [.study, .lifeServices, .campusSocial])
+        XCTAssertEqual(HomeEntryConfig.study.map(\.destination), [
+            .schedule, .grade, .cet, .graduateExam, .pe, .evaluate, .spare, .library
         ])
+        XCTAssertEqual(HomeEntryConfig.lifeServices.map(\.destination), [
+            .card, .dataCenter, .delivery, .marketplace, .lostFound
+        ])
+        XCTAssertEqual(HomeEntryConfig.campusSocial.map(\.destination), [
+            .topic, .express, .secret, .dating, .photograph
+        ])
+        XCTAssertEqual(HomeEntryConfig.allEntries.count, 18)
+        XCTAssertEqual(Set(HomeEntryConfig.allEntries.map(\.destination)).count, 18)
         XCTAssertEqual(HomeEntryConfig.campusLife.map(\.destination), [
             .marketplace, .delivery, .lostFound, .secret, .dating, .express, .topic, .photograph
         ])
-        XCTAssertEqual(Set(HomeEntryConfig.allEntries.map(\.destination)).count, 18)
     }
 
     func testHomeDateLabelUsesCampusDayAndWeekdayWithoutYear() throws {

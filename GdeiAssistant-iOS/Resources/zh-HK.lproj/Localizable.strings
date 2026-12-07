@@ -1936,3 +1936,24 @@
 "pe.copyLink" = "複製連結";
 "pe.copiedToast" = "已複製連結";
 "pe.footnote" = "呢個頁面由第三方系統提供，登入時需要微信授權。";
+
+/* Mobile design v4 — All Features & Life Services */
+"home.allFunctions.eyebrow" = "學業 · 生活服務 · 校園社交";
+"home.allFunctions.searchPlaceholder" = "搵功能";
+"home.allFunctions.emptyTitle" = "搵唔到「%@」";
+"home.allFunctions.emptyMessage" = "試下換個關鍵字，或者清走搜尋條件睇返全部功能。";
+"home.allFunctions.clearSearch" = "清除搜尋條件";
+"home.section.study" = "學業";
+"home.section.lifeServices" = "生活服務";
+"home.section.campusSocial" = "校園社交";
+"card.eyebrow" = "餘額 · 消費 · 掛失";
+"dataCenter.eyebrow" = "宿舍電費 · 校園黃頁";
+"dataCenter.electric.eyebrow" = "宿舍用電";
+"dataCenter.yellowPage.eyebrow" = "校園常用部門電話";
+"dataCenter.yellowPage.searchPlaceholder" = "搵部門、校區或者電話";
+"dataCenter.yellowPage.allCategories" = "全部";
+"dataCenter.yellowPage.emptyTitle" = "搵唔到啱嘅黃頁紀錄";
+"dataCenter.yellowPage.emptyMessage" = "試下換個關鍵字或者轉下分類。";
+"dataCenter.copy" = "複製";
+"dataCenter.copiedToast" = "已經複製咗";
+"delivery.eyebrow" = "代取 · 接單 · 發佈";

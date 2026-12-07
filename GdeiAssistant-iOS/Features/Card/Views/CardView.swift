@@ -7,6 +7,8 @@ struct CardView: View {
     @State private var showPasswordSheet = false
     @State private var cardPassword = ""
 
+    @ScaledMetric(relativeTo: .largeTitle) private var balanceSize: CGFloat = 44
+
     init(viewModel: CardViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
     }
@@ -22,10 +24,16 @@ struct CardView: View {
             } else if let dashboard = viewModel.dashboard {
                 content(dashboard)
             } else {
-                DSEmptyStateView(icon: "creditcard", category: .life, title: localizedString("card.emptyTitle"), message: localizedString("card.emptyMessage"))
+                DSEmptyStateView(
+                    icon: "creditcard",
+                    category: .life,
+                    title: localizedString("card.emptyTitle"),
+                    message: localizedString("card.emptyMessage")
+                )
             }
         }
         .navigationTitle(localizedString("card.title"))
+        .navigationBarTitleDisplayMode(.inline)
         .task {
             await viewModel.loadIfNeeded()
         }
@@ -81,41 +89,91 @@ struct CardView: View {
     }
 
     private func content(_ dashboard: CampusCardDashboard) -> some View {
-        List {
-            Section {
-                VStack(alignment: .leading, spacing: DSSpacing.xs) {
-                    Text(LocalizedStringKey("card.balance"))
-                        .font(.subheadline)
-                        .foregroundStyle(DSColor.subtitle)
+        ScrollView {
+            VStack(alignment: .leading, spacing: DSSpacing.md) {
+                DSPageHeader(
+                    eyebrow: localizedString("card.eyebrow"),
+                    title: localizedString("card.title")
+                )
 
-                    Text("\u{00A5}\(dashboard.info.balance, specifier: "%.2f")")
-                        .font(DSTypography.displaySerif.monospacedDigit())
-                        .foregroundStyle(DSColor.title)
+                balanceCard(dashboard.info)
+                rechargeLink
+                dateQuerySection
+                transactionsSection(dashboard.transactions)
+                securitySection(dashboard.info)
+            }
+            .padding(.horizontal, DSSpacing.lg)
+            .padding(.vertical, DSSpacing.sm)
+        }
+        .background(DSColor.background.ignoresSafeArea())
+        .refreshable {
+            await viewModel.loadDashboard()
+        }
+    }
 
-                    HStack {
-                        Text(String(format: localizedString("card.number"), dashboard.info.cardNumber))
-                            .monospacedDigit()
-                        Spacer()
-                        DSTag(
-                            text: String(format: localizedString("card.status"), dashboard.info.status.displayName),
-                            tint: DSColor.primary,
-                            background: DSColor.primarySoft
-                        )
-                    }
+    private func balanceCard(_ info: CampusCardInfo) -> some View {
+        DSFlatCard(horizontalPadding: 18, verticalPadding: 16, spacing: 6) {
+            Text(localizedString("card.balance"))
+                .font(.footnote)
+                .foregroundStyle(DSColor.subtitle)
+
+            Text("\u{00A5}\(info.balance, specifier: "%.2f")")
+                .font(DSTypography.keyNumberSerif(balanceSize, weight: .semibold))
+                .foregroundStyle(DSColor.title)
+
+            HStack(spacing: DSSpacing.xs) {
+                Text(String(format: localizedString("card.number"), info.cardNumber))
+                    .font(.footnote)
+                    .monospacedDigit()
+                    .foregroundStyle(DSColor.subtitle)
+
+                Text("·")
                     .font(.footnote)
                     .foregroundStyle(DSColor.subtitle)
-                }
-                .padding(.vertical, DSSpacing.xs)
 
-                NavigationLink {
-                    ChargeView(viewModel: container.makeChargeViewModel())
-                } label: {
-                    Label(localizedString("charge.title"), systemImage: "plus.circle.fill")
+                Text(String(format: localizedString("card.status"), info.status.displayName))
+                    .font(.footnote.weight(info.status == .normal ? .regular : .medium))
+                    .foregroundStyle(statusColor(for: info.status))
+            }
+        }
+    }
+
+    private var rechargeLink: some View {
+        NavigationLink {
+            ChargeView(viewModel: container.makeChargeViewModel())
+        } label: {
+            DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 13, cornerRadius: DSRadius.tile) {
+                HStack(spacing: DSSpacing.sm) {
+                    Image(systemName: "plus.circle.fill")
+                        .font(.body)
                         .foregroundStyle(DSColor.primary)
+                        .accessibilityHidden(true)
+
+                    Text(localizedString("charge.title"))
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(DSColor.primary)
+
+                    Spacer(minLength: DSSpacing.xs)
+
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(DSColor.subtitle)
+                        .accessibilityHidden(true)
                 }
             }
+        }
+        .buttonStyle(DSPressableButtonStyle())
+    }
 
-            Section {
+    private var dateQuerySection: some View {
+        VStack(alignment: .leading, spacing: DSSpacing.xs) {
+            DSSectionTitle(
+                title: localizedString("card.transactions"),
+                detail: viewModel.selectedDateText
+            )
+            .padding(.top, 4)
+
+            DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 4, spacing: 0) {
                 DatePicker(
                     LocalizedStringKey("card.queryDate"),
                     selection: $viewModel.selectedDate,
@@ -124,73 +182,116 @@ struct CardView: View {
                 )
                 .datePickerStyle(.compact)
                 .tint(DSColor.primary)
+                .padding(.vertical, 8)
+
+                DSHairlineDivider()
 
                 Button {
                     Task { await viewModel.loadDashboard(for: viewModel.selectedDate) }
                 } label: {
-                    Label(localizedString("card.queryButton"), systemImage: "calendar")
-                        .foregroundStyle(DSColor.primary)
+                    HStack(spacing: DSSpacing.xs) {
+                        Image(systemName: "calendar")
+                            .font(.subheadline)
+                            .accessibilityHidden(true)
+                        Text(localizedString("card.queryButton"))
+                            .font(.subheadline.weight(.medium))
+                        Spacer()
+                    }
+                    .foregroundStyle(DSColor.primary)
+                    .padding(.vertical, 12)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(DSPressableButtonStyle())
                 .disabled(viewModel.isLoading)
-            } header: {
-                Text(LocalizedStringKey("card.transactions"))
-            } footer: {
-                Text(String(format: localizedString("card.currentDate"), viewModel.selectedDateText))
-                    .monospacedDigit()
             }
 
-            Section {
-                if dashboard.transactions.isEmpty {
+            Text(String(format: localizedString("card.currentDate"), viewModel.selectedDateText))
+                .font(.caption)
+                .monospacedDigit()
+                .foregroundStyle(DSColor.subtitle)
+        }
+    }
+
+    private func transactionsSection(_ transactions: [CardTransaction]) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            DSSectionTitle(
+                title: String(format: localizedString("card.dateTransactions"), viewModel.selectedDateText),
+                detail: transactions.isEmpty ? nil : "\(transactions.count)"
+            )
+            .padding(.top, 4)
+
+            if transactions.isEmpty {
+                DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: DSSpacing.lg) {
                     Text(LocalizedStringKey("card.noTransactions"))
                         .font(.subheadline)
                         .foregroundStyle(DSColor.subtitle)
-                } else {
-                    ForEach(dashboard.transactions) { transaction in
-                        HStack(spacing: DSSpacing.sm) {
-                            VStack(alignment: .leading, spacing: DSSpacing.xxs) {
+                        .frame(maxWidth: .infinity, alignment: .center)
+                }
+            } else {
+                DSHairlineList(transactions, showsBottomDivider: true) { transaction in
+                    DSHairlineRow(verticalPadding: 11) {
+                        HStack(alignment: .firstTextBaseline, spacing: DSSpacing.sm) {
+                            VStack(alignment: .leading, spacing: 2) {
                                 Text(transaction.merchantName)
-                                    .font(.body)
+                                    .font(.subheadline.weight(.medium))
                                     .foregroundStyle(DSColor.title)
-                                Text("\(transaction.timeText) \u{00B7} \(transaction.category)")
-                                    .font(.footnote)
-                                    .monospacedDigit()
+
+                                Text(transaction.category)
+                                    .font(.caption)
                                     .foregroundStyle(DSColor.subtitle)
                             }
-                            Spacer()
+                            .frame(maxWidth: .infinity, alignment: .leading)
+
+                            Text(transaction.timeText)
+                                .font(.caption)
+                                .monospacedDigit()
+                                .foregroundStyle(DSColor.subtitle)
+
                             Text(String(format: "-\u{00A5}%.2f", transaction.amount))
-                                .font(.body.weight(.semibold))
+                                .font(.subheadline.weight(.semibold))
                                 .monospacedDigit()
                                 .foregroundStyle(DSColor.title)
+                                .frame(minWidth: 70, alignment: .trailing)
                         }
-                        .padding(.vertical, DSSpacing.xxs)
                         .accessibilityElement(children: .combine)
                     }
                 }
-            } header: {
-                Text(String(format: localizedString("card.dateTransactions"), viewModel.selectedDateText))
-            }
-
-            Section {
-                DSButton(
-                    title: dashboard.info.status == .lost ? localizedString("card.alreadyLost") : localizedString("card.reportLoss"),
-                    icon: "lock.shield",
-                    variant: .destructive,
-                    isLoading: viewModel.submitState.isSubmitting,
-                    isDisabled: dashboard.info.status == .lost
-                ) {
-                    showLossConfirm = true
-                }
-                .dsActionRow()
-            } header: {
-                Text(LocalizedStringKey("card.security"))
-            } footer: {
-                Text(LocalizedStringKey("card.securityNote"))
             }
         }
-        .listStyle(.insetGrouped)
-        .dsListBackground()
-        .refreshable {
-            await viewModel.loadDashboard()
+    }
+
+    private func securitySection(_ info: CampusCardInfo) -> some View {
+        VStack(alignment: .leading, spacing: DSSpacing.xs) {
+            DSSectionTitle(title: localizedString("card.security"))
+                .padding(.top, 4)
+
+            DSButton(
+                title: info.status == .lost
+                    ? localizedString("card.alreadyLost")
+                    : localizedString("card.reportLoss"),
+                icon: "lock.shield",
+                variant: .destructive,
+                isLoading: viewModel.submitState.isSubmitting,
+                isDisabled: info.status == .lost,
+                cornerRadius: DSRadius.tile
+            ) {
+                showLossConfirm = true
+            }
+
+            Text(LocalizedStringKey("card.securityNote"))
+                .font(.caption)
+                .foregroundStyle(DSColor.subtitle)
+        }
+    }
+
+    private func statusColor(for status: CardStatus) -> Color {
+        switch status {
+        case .normal:
+            return DSColor.subtitle
+        case .lost:
+            return DSColor.danger
+        case .frozen:
+            return DSColor.warning
         }
     }
 
