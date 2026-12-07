@@ -12,6 +12,7 @@ private enum AppBuildSettings {
         static let certificatePinsDevelopment = "GDEICertificatePinsDevelopment"
         static let certificatePinsStaging = "GDEICertificatePinsStaging"
         static let certificatePinsProduction = "GDEICertificatePinsProduction"
+        static let peExternalURL = "GDEIPEExternalURL"
     }
 
     private static let configurationBundle: Bundle = {
@@ -52,6 +53,10 @@ private enum AppBuildSettings {
 
     static func certificatePinsProduction(default defaultValue: String) -> String {
         string(for: Keys.certificatePinsProduction, default: defaultValue)
+    }
+
+    static func peExternalURL(default defaultValue: String) -> String {
+        string(for: Keys.peExternalURL, default: defaultValue)
     }
 
     private static func string(for key: String, default defaultValue: String) -> String {
@@ -95,6 +100,11 @@ enum AppConstants {
     enum Delivery {
         nonisolated static var defaultTaskName: String { localizedString("delivery.fallback.taskName") }
         nonisolated static let defaultPickupCode = "00000000000"
+    }
+
+    enum PE {
+        nonisolated static let defaultExternalURLString = "https://open.weixin.qq.com/connect/oauth2/authorize?appid=wxa2d196aa4b8a7600&redirect_uri=http%3A%2F%2F5itsn.com%2FWeixin%2FOAuth2%2FUserInfoCallback&response_type=code&scope=snsapi_userinfo&state=TestUrlTestResult&connect_redirect=1#wechat_redirect"
+        static let externalURLString = AppBuildSettings.peExternalURL(default: defaultExternalURLString)
     }
 
     enum API {

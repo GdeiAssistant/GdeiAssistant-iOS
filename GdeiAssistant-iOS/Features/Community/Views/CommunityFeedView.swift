@@ -168,6 +168,8 @@ struct CommunityFeedView: View {
             CETView(viewModel: container.makeCETViewModel())
         case .evaluate:
             EvaluateView(viewModel: container.makeEvaluateViewModel())
+        case .pe:
+            PEGuideView()
         case .spare:
             SpareView(viewModel: container.makeSpareViewModel())
         case .graduateExam:

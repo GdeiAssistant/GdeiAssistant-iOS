@@ -58,7 +58,8 @@ extension HomeEntryConfig {
         HomeEntryConfig(destination: .library, subtitleKey: "homeEntry.library.subtitle"),
         HomeEntryConfig(destination: .card, subtitleKey: "homeEntry.card.subtitle"),
         HomeEntryConfig(destination: .dataCenter, subtitleKey: "homeEntry.dataCenter.subtitle"),
-        HomeEntryConfig(destination: .evaluate, subtitleKey: "homeEntry.evaluate.subtitle")
+        HomeEntryConfig(destination: .evaluate, subtitleKey: "homeEntry.evaluate.subtitle"),
+        HomeEntryConfig(destination: .pe, subtitleKey: "homeEntry.pe.subtitle")
     ]
 
     static let campusLife: [HomeEntryConfig] = [

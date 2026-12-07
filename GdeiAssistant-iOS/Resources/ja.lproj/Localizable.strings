@@ -1867,7 +1867,7 @@
 "home.schedule.headline.manyNoRoom" = "今日は%dコマ";
 "schedule.section.unit" = "時限";
 "schedule.room.fallback" = "教室";
-"schedule.firstOfDay" = "今日の1コマ目";
+"schedule.firstOfDay" = "今日の最初の授業";
 "schedule.weekRuler.accessibility" = "第%d週、全20週";
 "schedule.teachingWeek" = "授業週";
 
@@ -1901,3 +1901,38 @@
 "home.todoLoading" = "やることを読み込み中";
 "login.brandName" = "広東二師アシスタント";
 "login.brandSubtitle" = "キャンパスサービス · 時間割 · 成績 · 生活";
+
+/* Mobile design v4 — Study, PE guide & Next Class */
+"feature.pe" = "体力測定";
+"homeEntry.pe.subtitle" = "WeChatで学校の体力測定システムを開いて確認";
+"home.nextClassTitle" = "次の授業";
+"home.nextClassWithTime" = "次の授業 · %@";
+"home.coursesEndedTitle" = "本日の授業は終了しました";
+"schedule.weekView" = "週表示";
+"schedule.dayView" = "日表示";
+"schedule.previousWeek" = "前の週";
+"schedule.nextWeek" = "次の週";
+"schedule.courseCount.one" = "%dコマ";
+"schedule.courseCount" = "%dコマ";
+"schedule.tomorrow" = "明日";
+"schedule.firstPeriodAt" = "最初の授業 %@";
+"grade.coursesSection" = "科目";
+"grade.summaryMeta" = "%@単位 · %d科目";
+"cet.eyebrow" = "全国大学英語四・六級試験";
+"graduateExam.eyebrow" = "全国修士課程入学試験";
+"evaluate.eyebrow" = "教務システム授業評価";
+"spare.eyebrow" = "キャンパス・教室タイプ・時間で絞り込み";
+"spare.resultCount" = "全%d室";
+"spare.statusFree" = "空き";
+"library.eyebrow" = "蔵書検索 · 貸出一覧";
+"library.searchResults" = "検索結果";
+"library.resultCount" = "%d件";
+"pe.eyebrow" = "学校体力測定システム";
+"pe.title" = "体力測定成績";
+"pe.headline" = "体力測定の成績は学校の体力測定システムから提供されており、WeChatで開く必要があります。";
+"pe.instructions" = "下のQRコードをWeChatでスキャンするか、リンクをコピーしてWeChatで開いてください。";
+"pe.qrCaption" = "WeChatのスキャンで開く";
+"pe.qrAccessibility" = "学校体力測定システムのQRコード";
+"pe.copyLink" = "リンクをコピー";
+"pe.copiedToast" = "リンクをコピーしました";
+"pe.footnote" = "このページは外部システムによって提供されており、ログインにはWeChat認証が必要です。";

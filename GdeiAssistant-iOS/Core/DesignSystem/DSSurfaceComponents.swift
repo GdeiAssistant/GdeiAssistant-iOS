@@ -38,6 +38,78 @@ struct DSFlatCard<Content: View>: View {
     }
 }
 
+/// Editorial page header (v4 plaque): optional muted eyebrow over a semibold serif title.
+struct DSPageHeader<Eyebrow: View>: View {
+    let title: String
+    private let eyebrow: Eyebrow
+
+    @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 28
+
+    init(title: String, @ViewBuilder eyebrow: () -> Eyebrow) {
+        self.title = title
+        self.eyebrow = eyebrow()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            eyebrow
+                .font(.footnote)
+                .foregroundStyle(DSColor.subtitle)
+
+            Text(title)
+                .font(DSTypography.serif(titleSize, weight: .semibold))
+                .foregroundStyle(DSColor.title)
+                .accessibilityAddTraits(.isHeader)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 4)
+        .padding(.bottom, 8)
+    }
+}
+
+extension DSPageHeader where Eyebrow == Text? {
+    init(eyebrow: String? = nil, title: String) {
+        self.title = title
+        if let eyebrow, !eyebrow.isEmpty {
+            self.eyebrow = Text(eyebrow)
+        } else {
+            self.eyebrow = nil
+        }
+    }
+}
+
+/// Labeled v4 input surface container: muted caption above a flat 12pt rounded field.
+struct DSFieldBlock<Content: View>: View {
+    let label: String
+    private let content: Content
+
+    init(label: String, @ViewBuilder content: () -> Content) {
+        self.label = label
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(label)
+                .font(.footnote)
+                .foregroundStyle(DSColor.subtitle)
+
+            content
+                .padding(.horizontal, 14)
+                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(
+                    DSColor.surface,
+                    in: RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+                        .strokeBorder(DSColor.border, lineWidth: 1)
+                )
+        }
+    }
+}
+
 /// Editorial section title: 17pt semibold serif with optional muted baseline detail.
 struct DSSectionTitle: View {
     let title: String

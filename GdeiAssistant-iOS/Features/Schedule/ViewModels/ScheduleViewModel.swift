@@ -6,6 +6,7 @@ final class ScheduleViewModel: ObservableObject {
     @Published var selectedWeekIndex: Int
     @Published var selectedDayOfWeek: Int
     @Published var schedule: WeeklySchedule?
+    @Published private(set) var sectionTimes: SectionTimes?
     @Published var isLoading = false
     @Published var errorMessage: String?
 
@@ -27,6 +28,7 @@ final class ScheduleViewModel: ObservableObject {
         initialWeekIndex: Int? = nil,
         currentWeekIndex: Int? = nil,
         currentWeekLearnedAt: Date? = nil,
+        initialSectionTimes: SectionTimes? = nil,
         now: @escaping () -> Date = Date.init
     ) {
         self.repository = repository
@@ -36,6 +38,7 @@ final class ScheduleViewModel: ObservableObject {
         self.serverCurrentWeekMonday = currentWeekIndex == nil
             ? nil
             : SchedulePresentation.mondayOfWeek(containing: currentWeekLearnedAt ?? now())
+        self.sectionTimes = initialSectionTimes ?? repository.cachedSectionTimes
         self.now = now
         self.selectedDayOfWeek = SchedulePresentation.weekdayIndex(for: now())
     }
@@ -96,13 +99,70 @@ final class ScheduleViewModel: ObservableObject {
         return SchedulePresentation.orderedCourses(courses)
     }
 
+    func startTimeText(for course: CourseItem) -> String? {
+        SectionTimesSelection.startTimeText(for: course, in: sectionTimes)
+    }
+
+    func firstCourseIDOfToday(for dayOfWeek: Int) -> String? {
+        guard todayHighlightDayOfWeek == dayOfWeek, let schedule else { return nil }
+        return SchedulePresentation.orderedCourses(coursesThisWeek(in: schedule, on: dayOfWeek)).first?.id
+    }
+
+    func highlightedCourseID(for dayOfWeek: Int) -> String? {
+        guard todayHighlightDayOfWeek == dayOfWeek, let schedule else { return nil }
+        let courses = coursesThisWeek(in: schedule, on: dayOfWeek)
+        let selection = SectionTimesSelection.selectNextClass(
+            courses: courses,
+            sectionTimes: sectionTimes,
+            now: now()
+        )
+        switch selection {
+        case .next(let course, _, _, _), .fallbackFirst(let course, _):
+            return course.id
+        case .allEnded, .noCourses:
+            return nil
+        }
+    }
+
+    private func coursesThisWeek(in schedule: WeeklySchedule, on dayOfWeek: Int) -> [CourseItem] {
+        let courses = schedule.days.first(where: { $0.dayOfWeek == dayOfWeek })?.courses ?? []
+        return courses.filter { $0.weekIndices.isEmpty || $0.weekIndices.contains(schedule.weekIndex) }
+    }
+
+    func tomorrowSummary() -> (count: Int, firstStartTime: String?)? {
+        guard let schedule,
+              todayHighlightDayOfWeek == selectedDayOfWeek,
+              selectedDayOfWeek < 7 else {
+            return nil
+        }
+        let tomorrowDay = selectedDayOfWeek + 1
+        let courses = SchedulePresentation.orderedCourses(
+            schedule.days.first(where: { $0.dayOfWeek == tomorrowDay })?.courses ?? []
+        )
+        guard let first = courses.first else { return nil }
+        return (count: courses.count, firstStartTime: startTimeText(for: first))
+    }
+
     func selectDay(_ dayOfWeek: Int) {
         selectedDayOfWeek = min(max(dayOfWeek, 1), 7)
     }
 
     func loadIfNeeded() async {
-        guard schedule == nil else { return }
-        await loadSchedule()
+        if schedule == nil {
+            await loadSchedule()
+        }
+        await loadSectionTimesIfNeeded()
+    }
+
+    private func loadSectionTimesIfNeeded() async {
+        if let cached = repository.cachedSectionTimes {
+            sectionTimes = cached
+            return
+        }
+        guard sectionTimes == nil else { return }
+        if let fetched = try? await repository.fetchSectionTimes() {
+            sectionTimes = fetched
+        }
     }
 
     /// Without a week it repeats the last request, so a retry still opens the current week.

@@ -8,35 +8,60 @@ struct EvaluateView: View {
     }
 
     var body: some View {
-        List {
-            Section {
-                Toggle(localizedString("evaluate.description"), isOn: $viewModel.submission.directSubmit)
-                    .tint(DSColor.primary)
-            } header: {
-                Text(localizedString("evaluate.title"))
-            } footer: {
-                Label(localizedString("evaluate.warning"), systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(DSColor.warning)
-            }
+        ScrollView {
+            VStack(alignment: .leading, spacing: DSSpacing.md) {
+                DSPageHeader(
+                    eyebrow: localizedString("evaluate.eyebrow"),
+                    title: localizedString("evaluate.title")
+                )
 
-            Section {
+                DSFlatCard(horizontalPadding: 18, verticalPadding: 16, spacing: DSSpacing.sm) {
+                    Toggle(isOn: $viewModel.submission.directSubmit) {
+                        Text(localizedString("evaluate.description"))
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(DSColor.title)
+                    }
+                    .tint(DSColor.primary)
+
+                    DSHairlineDivider()
+
+                    HStack(alignment: .top, spacing: DSSpacing.xs) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.footnote)
+                            .foregroundStyle(DSColor.warning)
+                            .padding(.top, 2)
+                            .accessibilityHidden(true)
+
+                        Text(localizedString("evaluate.warning"))
+                            .font(.footnote)
+                            .foregroundStyle(DSColor.subtitle)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+
                 DSButton(
                     title: viewModel.submitState.isSubmitting
                         ? localizedString("evaluate.submitting")
                         : localizedString("evaluate.oneClick"),
-                    icon: "checkmark.seal",
                     isLoading: viewModel.submitState.isSubmitting,
-                    isDisabled: viewModel.submitState.isSubmitting
+                    isDisabled: viewModel.submitState.isSubmitting,
+                    cornerRadius: DSRadius.tile
                 ) {
                     viewModel.requestSubmit()
                 }
-                .dsActionRow()
+                .padding(.top, 4)
             }
+            .padding(.horizontal, DSSpacing.lg)
+            .padding(.vertical, DSSpacing.sm)
         }
-        .listStyle(.insetGrouped)
-        .dsListBackground()
+        .background(DSColor.background.ignoresSafeArea())
         .navigationTitle(localizedString("evaluate.title"))
-        .confirmationDialog(localizedString("evaluate.confirmTitle"), isPresented: $viewModel.showConfirm, titleVisibility: .visible) {
+        .navigationBarTitleDisplayMode(.inline)
+        .confirmationDialog(
+            localizedString("evaluate.confirmTitle"),
+            isPresented: $viewModel.showConfirm,
+            titleVisibility: .visible
+        ) {
             Button(localizedString("evaluate.confirmSubmit"), role: .destructive) {
                 Task { await viewModel.submit() }
             }

@@ -8,15 +8,37 @@ struct LibraryView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            searchBar
-            content
-        }
-        .navigationTitle(LocalizedStringKey("library.title"))
-        .toolbar {
-            NavigationLink(LocalizedStringKey("library.myBorrow")) {
-                MyBorrowView(viewModel: viewModel)
+        ScrollView {
+            VStack(alignment: .leading, spacing: DSSpacing.md) {
+                DSPageHeader(
+                    eyebrow: localizedString("library.eyebrow"),
+                    title: localizedString("library.title")
+                )
+
+                searchBar
+                content
+
+                if viewModel.hasLoadedBorrowRecords && !viewModel.borrowRecords.isEmpty {
+                    loadedLoansPreview
+                }
             }
+            .padding(.horizontal, DSSpacing.lg)
+            .padding(.vertical, DSSpacing.sm)
+        }
+        .background(DSColor.background.ignoresSafeArea())
+        .scrollDismissesKeyboard(.interactively)
+        .navigationTitle(LocalizedStringKey("library.title"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink(LocalizedStringKey("library.myBorrow")) {
+                    MyBorrowView(viewModel: viewModel)
+                }
+                .foregroundStyle(DSColor.primary)
+            }
+        }
+        .refreshable {
+            await viewModel.refreshAll()
         }
         .task {
             await viewModel.loadIfNeeded()
@@ -24,76 +46,154 @@ struct LibraryView: View {
     }
 
     private var searchBar: some View {
-        HStack(spacing: DSSpacing.sm) {
-            TextField(LocalizedStringKey("library.searchPlaceholder"), text: $viewModel.keyword)
-                .textFieldStyle(.roundedBorder)
+        HStack(spacing: DSSpacing.xs) {
+            HStack(spacing: DSSpacing.xs) {
+                Image(systemName: "magnifyingglass")
+                    .font(.subheadline)
+                    .foregroundStyle(DSColor.subtitle)
+                    .accessibilityHidden(true)
+
+                TextField(LocalizedStringKey("library.searchPlaceholder"), text: $viewModel.keyword)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .submitLabel(.search)
+                    .onSubmit {
+                        Task { await viewModel.searchBooks() }
+                    }
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity)
+            .background(
+                DSColor.surface,
+                in: RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+                    .strokeBorder(DSColor.border, lineWidth: 1)
+            )
 
             Button(LocalizedStringKey("library.search")) {
                 Task { await viewModel.searchBooks() }
             }
             .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.roundedRectangle(radius: DSRadius.control))
+            .buttonBorderShape(.roundedRectangle(radius: DSRadius.field))
             .tint(DSColor.primary)
+            .foregroundStyle(DSColor.onPrimary)
         }
-        .padding(.horizontal, DSSpacing.md)
-        .padding(.vertical, DSSpacing.sm)
-        .dsScreenBackground()
     }
 
     @ViewBuilder
     private var content: some View {
         if viewModel.isLoading && viewModel.books.isEmpty {
             DSLoadingView(text: localizedString("library.loading"))
+                .frame(maxWidth: .infinity, minHeight: 160)
         } else if let errorMessage = viewModel.errorMessage, viewModel.books.isEmpty {
             DSErrorStateView(message: errorMessage) {
                 Task { await viewModel.refreshAll() }
             }
+            .frame(maxWidth: .infinity, minHeight: 200)
         } else if viewModel.books.isEmpty {
-            DSEmptyStateView(icon: "books.vertical", category: .life, title: localizedString("library.emptyTitle"), message: localizedString("library.emptyMessage"))
+            DSEmptyStateView(
+                icon: "books.vertical",
+                category: .study,
+                title: localizedString("library.emptyTitle"),
+                message: localizedString("library.emptyMessage")
+            )
+            .frame(maxWidth: .infinity, minHeight: 220)
         } else {
-            VStack(spacing: 0) {
-                List(viewModel.books) { book in
+            VStack(alignment: .leading, spacing: 6) {
+                DSSectionTitle(
+                    title: localizedString("library.searchResults"),
+                    detail: String(format: localizedString("library.resultCount"), viewModel.books.count)
+                )
+
+                DSHairlineList(viewModel.books, showsBottomDivider: true) { book in
                     NavigationLink {
                         LibraryBookDetailView(viewModel: viewModel, bookID: book.id)
                     } label: {
-                        VStack(alignment: .leading, spacing: DSSpacing.xs) {
-                            Text(book.title)
-                                .font(.body.weight(.semibold))
-                                .foregroundStyle(DSColor.title)
-                            Text("\(book.author) · \(book.location)")
-                                .font(.caption)
-                                .foregroundStyle(DSColor.subtitle)
-                            Text(localizedString("library.availableCount") + "\(book.availableCount)")
-                                .font(.caption)
-                                .foregroundStyle(book.availableCount > 0 ? DSColor.primary : DSColor.danger)
-                        }
-                        .padding(.vertical, DSSpacing.xxs)
+                        bookRow(book)
                     }
-                }
-                .listStyle(.insetGrouped)
-                .dsListBackground()
-                .refreshable {
-                    await viewModel.refreshAll()
+                    .buttonStyle(DSPressableButtonStyle())
                 }
 
-                HStack(spacing: DSSpacing.md) {
-                    Button(LocalizedStringKey("library.previousPage")) {
-                        Task { await viewModel.goToPreviousPage() }
-                    }
-                    .disabled(viewModel.currentPage <= 1)
+                paginationBar
+                    .padding(.top, DSSpacing.xs)
+            }
+        }
+    }
 
-                    Text(localizedString("library.pageIndicator") + "\(viewModel.currentPage)")
-                        .font(.subheadline)
+    private func bookRow(_ book: LibraryBook) -> some View {
+        DSHairlineRow(verticalPadding: 11) {
+            HStack(alignment: .center, spacing: DSSpacing.sm) {
+                LibraryBookSpineBar()
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(book.title)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(DSColor.title)
+                        .multilineTextAlignment(.leading)
+
+                    Text("\(book.author) · \(book.location)")
+                        .font(.caption)
                         .foregroundStyle(DSColor.subtitle)
-
-                    Button(LocalizedStringKey("library.nextPage")) {
-                        Task { await viewModel.goToNextPage() }
-                    }
+                        .lineLimit(2)
                 }
-                .tint(DSColor.primary)
-                .padding(.vertical, DSSpacing.sm)
-                .frame(maxWidth: .infinity)
-                .dsScreenBackground()
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                Text(localizedString("library.availableCount") + "\(book.availableCount)")
+                    .font(.footnote)
+                    .monospacedDigit()
+                    .foregroundStyle(book.availableCount > 0 ? DSColor.primary : DSColor.danger)
+
+                Image(systemName: "chevron.right")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(DSColor.subtitle)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+
+    private var paginationBar: some View {
+        HStack(spacing: DSSpacing.md) {
+            Button(LocalizedStringKey("library.previousPage")) {
+                Task { await viewModel.goToPreviousPage() }
+            }
+            .disabled(viewModel.currentPage <= 1)
+
+            Spacer()
+
+            Text(localizedString("library.pageIndicator") + "\(viewModel.currentPage)")
+                .font(.footnote)
+                .monospacedDigit()
+                .foregroundStyle(DSColor.subtitle)
+
+            Spacer()
+
+            Button(LocalizedStringKey("library.nextPage")) {
+                Task { await viewModel.goToNextPage() }
+            }
+        }
+        .font(.subheadline)
+        .tint(DSColor.primary)
+        .padding(.vertical, DSSpacing.xs)
+    }
+
+    private var loadedLoansPreview: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            DSSectionTitle(
+                title: localizedString("library.myBorrow"),
+                detail: "\(viewModel.borrowRecords.count)"
+            )
+            .padding(.top, 4)
+
+            DSHairlineList(viewModel.borrowRecords, showsBottomDivider: true) { record in
+                NavigationLink {
+                    BorrowRecordDetailView(viewModel: viewModel, record: record)
+                } label: {
+                    LibraryBorrowRowContent(record: record)
+                }
+                .buttonStyle(DSPressableButtonStyle())
             }
         }
     }
@@ -116,50 +216,59 @@ struct LibraryBookDetailView: View {
                     Task { await loadDetail() }
                 }
             } else if let detail {
-                List {
-                    Section {
-                        VStack(alignment: .leading, spacing: DSSpacing.xs) {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: DSSpacing.md) {
+                        DSFlatCard(horizontalPadding: 18, verticalPadding: 16, spacing: DSSpacing.xs) {
                             Text(detail.title)
-                                .font(.title3.weight(.bold))
+                                .font(DSTypography.title2Serif)
                                 .foregroundStyle(DSColor.title)
+                                .fixedSize(horizontal: false, vertical: true)
+
                             Text(localizedString("library.availableCount") + "\(detail.availableCount)")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.subheadline.weight(.medium))
+                                .monospacedDigit()
                                 .foregroundStyle(detail.availableCount > 0 ? DSColor.primary : DSColor.danger)
                         }
-                        .padding(.vertical, DSSpacing.xxs)
-                    }
 
-                    Section {
-                        detailLine(localizedString("library.detail.author") + detail.author)
-                        detailLine(localizedString("library.detail.publisher") + detail.publisher)
-                        detailLine(localizedString("library.detail.isbn") + detail.isbn)
-                        detailLine(localizedString("library.detail.location") + detail.location)
-                    }
+                        VStack(spacing: 0) {
+                            detailLine(localizedString("library.detail.author") + detail.author)
+                            detailLine(localizedString("library.detail.publisher") + detail.publisher)
+                            detailLine(localizedString("library.detail.isbn") + detail.isbn)
+                            detailLine(localizedString("library.detail.location") + detail.location)
+                        }
 
-                    if !detail.summary.isEmpty {
-                        Section {
-                            Text(detail.summary)
-                                .font(.body)
-                                .foregroundStyle(DSColor.title)
-                                .lineSpacing(4)
+                        if !detail.summary.isEmpty {
+                            DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 14) {
+                                Text(detail.summary)
+                                    .font(.subheadline)
+                                    .foregroundStyle(DSColor.title)
+                                    .lineSpacing(4)
+                            }
                         }
                     }
+                    .padding(.horizontal, DSSpacing.lg)
+                    .padding(.vertical, DSSpacing.sm)
                 }
-                .listStyle(.insetGrouped)
-                .dsListBackground()
+                .background(DSColor.background.ignoresSafeArea())
             }
         }
         .navigationTitle(LocalizedStringKey("library.detail.title"))
+        .navigationBarTitleDisplayMode(.inline)
         .task {
             await loadDetail()
         }
     }
 
     private func detailLine(_ text: String) -> some View {
-        Text(text)
-            .font(.subheadline)
-            .foregroundStyle(DSColor.title)
-            .textSelection(.enabled)
+        VStack(spacing: 0) {
+            DSHairlineRow(verticalPadding: 11) {
+                Text(text)
+                    .font(.subheadline)
+                    .foregroundStyle(DSColor.title)
+                    .textSelection(.enabled)
+            }
+            DSHairlineDivider()
+        }
     }
 
     private func loadDetail() async {
@@ -176,186 +285,12 @@ struct LibraryBookDetailView: View {
     }
 }
 
-struct MyBorrowView: View {
-    @ObservedObject var viewModel: LibraryViewModel
-
+struct LibraryBookSpineBar: View {
     var body: some View {
-        List {
-            Section {
-                SecureField(LocalizedStringKey("library.borrow.passwordPlaceholder"), text: $viewModel.borrowPassword)
-                    .textContentType(.password)
-            } footer: {
-                Text(LocalizedStringKey("library.borrow.hint"))
-            }
-
-            Section {
-                DSButton(
-                    title: viewModel.hasLoadedBorrowRecords ? localizedString("library.borrow.refresh") : localizedString("library.borrow.query"),
-                    icon: "arrow.clockwise",
-                    isLoading: viewModel.isBorrowLoading
-                ) {
-                    Task { await viewModel.fetchBorrowRecords() }
-                }
-                .dsActionRow()
-            }
-
-            if let borrowErrorMessage = viewModel.borrowErrorMessage {
-                Section {
-                    DSErrorStateView(message: borrowErrorMessage) {
-                        Task { await viewModel.fetchBorrowRecords() }
-                    }
-                }
-            }
-
-            if viewModel.isBorrowLoading && viewModel.borrowRecords.isEmpty {
-                Section {
-                    DSLoadingView(text: localizedString("library.borrow.loading"))
-                }
-            } else if !viewModel.hasLoadedBorrowRecords {
-                Section {
-                    DSEmptyStateView(icon: "book.closed", category: .life, title: localizedString("library.borrow.notQueried"), message: localizedString("library.borrow.notQueriedMessage"))
-                }
-            } else if viewModel.borrowRecords.isEmpty {
-                Section {
-                    DSEmptyStateView(icon: "book.closed", category: .life, title: localizedString("library.borrow.emptyTitle"), message: localizedString("library.borrow.emptyMessage"))
-                }
-            } else {
-                Section(localizedString("library.borrow.list")) {
-                    ForEach(viewModel.borrowRecords) { record in
-                        NavigationLink {
-                            BorrowRecordDetailView(viewModel: viewModel, record: record)
-                        } label: {
-                            VStack(alignment: .leading, spacing: DSSpacing.xs) {
-                                Text(record.bookTitle)
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(DSColor.title)
-
-                                Text(localizedString("library.borrow.borrowDate") + record.borrowDate + "  " + localizedString("library.borrow.dueDate") + record.dueDate)
-                                    .font(.caption)
-                                    .foregroundStyle(DSColor.subtitle)
-
-                                HStack {
-                                    Text(record.status)
-                                        .font(.caption)
-                                        .foregroundStyle(DSColor.subtitle)
-
-                                    Spacer()
-
-                                    Text(record.renewable ? LocalizedStringKey("library.borrow.renewable") : LocalizedStringKey("library.borrow.notRenewable"))
-                                        .font(.caption)
-                                        .foregroundStyle(record.renewable ? DSColor.primary : DSColor.subtitle)
-                                }
-                            }
-                            .padding(.vertical, DSSpacing.xxs)
-                        }
-                    }
-                }
-            }
-        }
-        .dsListBackground()
-        .listStyle(.insetGrouped)
-        .navigationTitle(LocalizedStringKey("library.myBorrow"))
-    }
-}
-
-struct BorrowRecordDetailView: View {
-    @ObservedObject var viewModel: LibraryViewModel
-    let record: BorrowRecord
-
-    @State private var showPasswordSheet = false
-    @State private var password = ""
-
-    var body: some View {
-        List {
-            Section {
-                Text(record.bookTitle)
-                    .font(.title3.weight(.bold))
-                    .foregroundStyle(DSColor.title)
-                    .padding(.vertical, DSSpacing.xxs)
-
-                infoRow(title: localizedString("library.renew.borrowDate"), value: record.borrowDate)
-                infoRow(title: localizedString("library.renew.dueDate"), value: record.dueDate)
-                infoRow(title: localizedString("library.renew.status"), value: record.status)
-                infoRow(title: localizedString("library.renew.token"), value: record.renewable ? localizedString("library.renew.tokenAcquired") : localizedString("library.borrow.notRenewable"))
-            }
-
-            Section {
-                DSButton(
-                    title: localizedString("library.renew.button"),
-                    icon: "arrow.clockwise",
-                    isLoading: viewModel.submitState.isSubmitting,
-                    isDisabled: !record.renewable
-                ) {
-                    viewModel.clearSubmitState()
-                    password = viewModel.borrowPassword
-                    showPasswordSheet = true
-                }
-                .dsActionRow()
-            } header: {
-                Text(LocalizedStringKey("library.renew.instructions"))
-            } footer: {
-                Text(LocalizedStringKey("library.renew.instructionsDetail"))
-            }
-        }
-        .listStyle(.insetGrouped)
-        .dsListBackground()
-        .navigationTitle(LocalizedStringKey("library.renew.detailTitle"))
-        .sheet(isPresented: $showPasswordSheet, onDismiss: {
-            password = ""
-            viewModel.clearSubmitState()
-        }) {
-            PasswordInputSheet(
-                title: localizedString("library.renew.sheetTitle"),
-                message: localizedString("library.renew.sheetMessage"),
-                placeholder: localizedString("library.borrow.passwordPlaceholder"),
-                confirmTitle: localizedString("library.renew.confirmButton"),
-                keyboardType: .default,
-                isSubmitting: viewModel.submitState.isSubmitting,
-                errorMessage: {
-                    if case .failure(let message) = viewModel.submitState { return message }
-                    return nil
-                }(),
-                password: $password,
-                onCancel: {
-                    viewModel.clearSubmitState()
-                    showPasswordSheet = false
-                },
-                onConfirm: {
-                    Task {
-                        await viewModel.renewBorrow(record: record, password: password)
-                        if case .success = viewModel.submitState {
-                            showPasswordSheet = false
-                            password = ""
-                        }
-                    }
-                }
-            )
-            .presentationDetents([.medium])
-        }
-        .alert(LocalizedStringKey("library.notice"), isPresented: Binding(
-            get: {
-                if case .success = viewModel.submitState {
-                    return true
-                }
-                return false
-            },
-            set: { isPresented in
-                if !isPresented {
-                    viewModel.clearSubmitState()
-                }
-            }
-        )) {
-            Button(LocalizedStringKey("library.understood")) {
-                viewModel.clearSubmitState()
-            }
-        } message: {
-            Text(viewModel.submitState.message ?? "")
-        }
-    }
-
-    private func infoRow(title: String, value: String) -> some View {
-        LabeledContent(title, value: value)
-            .foregroundStyle(DSColor.title)
+        RoundedRectangle(cornerRadius: 2, style: .continuous)
+            .fill(DSColor.primary.opacity(0.6))
+            .frame(width: 6, height: 40)
+            .accessibilityHidden(true)
     }
 }
 
