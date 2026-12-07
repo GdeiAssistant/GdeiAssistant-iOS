@@ -3,6 +3,8 @@ import SwiftUI
 struct ChargeView: View {
     @ObservedObject var viewModel: ChargeViewModel
 
+    @ScaledMetric(relativeTo: .largeTitle) private var balanceSize: CGFloat = 44
+
     var body: some View {
         Group {
             if let session = viewModel.paymentSession {
@@ -11,62 +13,81 @@ struct ChargeView: View {
                     order: session.order,
                     onDismiss: { viewModel.clearPaymentSession() }
                 )
+            } else if viewModel.isLoading && viewModel.cardInfo == nil {
+                DSLoadingView(text: localizedString("charge.loading"))
             } else {
                 chargeForm
             }
         }
-        .navigationTitle(NSLocalizedString("charge.title", comment: ""))
+        .navigationTitle(localizedString("charge.title"))
+        .navigationBarTitleDisplayMode(.inline)
         .onAppear { viewModel.loadIfNeeded() }
     }
 
     private var chargeForm: some View {
-        Form {
-            overviewCard
-            if let order = viewModel.latestOrder {
-                chargeOrderStatusCard(order)
+        ScrollView {
+            VStack(alignment: .leading, spacing: DSSpacing.md) {
+                DSPageHeader(
+                    eyebrow: viewModel.cardInfo?.ownerName ?? localizedString("charge.fallbackUser"),
+                    title: localizedString("charge.subtitle")
+                )
+
+                overviewCard
+
+                if let order = viewModel.latestOrder {
+                    chargeOrderStatusCard(order)
+                }
+
+                amountSection
+                passwordSection
+                submitButton
+                recentOrdersSection
             }
-            amountSection
-            passwordSection
-            submitButton
-            recentOrdersSection
+            .padding(.horizontal, DSSpacing.lg)
+            .padding(.vertical, DSSpacing.sm)
         }
-        .dsForm()
-        .refreshable { viewModel.refresh() }
-        .overlay {
-            if viewModel.isLoading && viewModel.cardInfo == nil {
-                ProgressView(NSLocalizedString("charge.loading", comment: ""))
-            }
+        .background(DSColor.background.ignoresSafeArea())
+        .scrollDismissesKeyboard(.interactively)
+        .refreshable {
+            await viewModel.refreshContent()
         }
     }
 
     private var overviewCard: some View {
-        Section {
-            VStack(alignment: .leading, spacing: DSSpacing.xs) {
-                DSTag(text: viewModel.cardInfo?.ownerName ?? NSLocalizedString("charge.fallbackUser", comment: ""))
-
-                Text(NSLocalizedString("charge.subtitle", comment: ""))
-                    .font(.title3.weight(.bold))
-                    .foregroundStyle(DSColor.title)
-            }
-            .padding(.vertical, DSSpacing.xxs)
-
-            metricCard(label: NSLocalizedString("charge.currentBalance", comment: ""), value: viewModel.balanceText)
-            metricCard(label: NSLocalizedString("charge.cardStatus", comment: ""), value: viewModel.cardInfo?.status.displayName ?? "—")
-            metricCard(label: NSLocalizedString("charge.cardNumber", comment: ""), value: viewModel.cardNumber)
-        }
-    }
-
-    private func metricCard(label: String, value: String) -> some View {
-        LabeledContent(label) {
-            Text(value)
-                .monospacedDigit()
+        DSFlatCard(horizontalPadding: 18, verticalPadding: 16, spacing: 6) {
+            Text(localizedString("charge.currentBalance"))
+                .font(.footnote)
                 .foregroundStyle(DSColor.subtitle)
+
+            Text(viewModel.balanceText)
+                .font(DSTypography.keyNumberSerif(balanceSize, weight: .semibold))
+                .foregroundStyle(DSColor.title)
+
+            HStack(spacing: DSSpacing.xs) {
+                Text("\(localizedString("charge.cardNumber")) \(viewModel.cardNumber)")
+                    .font(.footnote)
+                    .monospacedDigit()
+                    .foregroundStyle(DSColor.subtitle)
+
+                Text("·")
+                    .font(.footnote)
+                    .foregroundStyle(DSColor.subtitle)
+
+                Text("\(localizedString("charge.cardStatus")) \(viewModel.cardInfo?.status.displayName ?? "—")")
+                    .font(.footnote)
+                    .foregroundStyle(DSColor.subtitle)
+            }
         }
-        .foregroundStyle(DSColor.title)
     }
 
     private var amountSection: some View {
-        Section {
+        VStack(alignment: .leading, spacing: DSSpacing.xs) {
+            DSSectionTitle(
+                title: localizedString("charge.inputTitle"),
+                detail: localizedString("charge.quickAmount")
+            )
+            .padding(.top, 4)
+
             HStack(spacing: DSSpacing.xs) {
                 ForEach(["20", "50", "100", "200"], id: \.self) { preset in
                     let isSelected = viewModel.amount == preset
@@ -76,61 +97,60 @@ struct ChargeView: View {
                         Text(preset)
                             .font(.subheadline.weight(.semibold))
                             .monospacedDigit()
-                            .foregroundStyle(isSelected ? DSColor.primary : DSColor.title)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .background(isSelected ? DSColor.primarySoft : DSColor.fieldBackground, in: DSRadius.controlShape)
-                            .overlay(
-                                DSRadius.controlShape
-                                    .strokeBorder(isSelected ? DSColor.primary : Color.clear, lineWidth: 1)
+                            .foregroundStyle(isSelected ? DSColor.onPrimary : DSColor.title)
+                            .frame(maxWidth: .infinity, minHeight: 42)
+                            .background(
+                                isSelected ? DSColor.primary : DSColor.surface,
+                                in: RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
                             )
                     }
                     .buttonStyle(DSPressableButtonStyle())
                     .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
             }
-            .padding(.vertical, DSSpacing.xxs)
 
-            TextField(NSLocalizedString("charge.amountHint", comment: ""), text: $viewModel.amount)
-                .keyboardType(.numberPad)
-                .monospacedDigit()
-        } header: {
-            Text(NSLocalizedString("charge.inputTitle", comment: ""))
-        } footer: {
-            Text(NSLocalizedString("charge.quickAmount", comment: ""))
+            DSFieldBlock(label: localizedString("charge.amountHint")) {
+                TextField(localizedString("charge.amountHint"), text: $viewModel.amount)
+                    .keyboardType(.numberPad)
+                    .monospacedDigit()
+            }
         }
     }
 
     private var passwordSection: some View {
-        Section {
-            SecureField(NSLocalizedString("charge.passwordHint", comment: ""), text: $viewModel.password)
-        } header: {
-            Text(NSLocalizedString("charge.passwordLabel", comment: ""))
-        } footer: {
+        VStack(alignment: .leading, spacing: DSSpacing.xs) {
+            DSFieldBlock(label: localizedString("charge.passwordLabel")) {
+                SecureField(localizedString("charge.passwordHint"), text: $viewModel.password)
+            }
+
             if let error = viewModel.errorMessage {
                 Text(error)
+                    .font(.footnote)
                     .foregroundStyle(DSColor.danger)
             }
         }
     }
 
     private var submitButton: some View {
-        Section {
-            DSButton(
-                title: viewModel.isSubmitting ? NSLocalizedString("charge.processing", comment: "") : NSLocalizedString("charge.submit", comment: ""),
-                icon: "creditcard",
-                isLoading: viewModel.isSubmitting,
-                isDisabled: !viewModel.canSubmit
-            ) {
-                viewModel.submitCharge()
-            }
-            .dsActionRow()
+        DSButton(
+            title: viewModel.isSubmitting
+                ? localizedString("charge.processing")
+                : localizedString("charge.submit"),
+            icon: "creditcard",
+            isLoading: viewModel.isSubmitting,
+            isDisabled: !viewModel.canSubmit,
+            cornerRadius: DSRadius.tile
+        ) {
+            viewModel.submitCharge()
         }
     }
 
     private func chargeOrderStatusCard(_ order: ChargeOrder) -> some View {
-        Section {
-            VStack(alignment: .leading, spacing: DSSpacing.xs) {
-                HStack(alignment: .firstTextBaseline) {
+        VStack(alignment: .leading, spacing: DSSpacing.xs) {
+            DSSectionTitle(title: localizedString("charge.order.statusTitle"))
+
+            DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 14, spacing: DSSpacing.xs) {
+                HStack(alignment: .firstTextBaseline, spacing: DSSpacing.xs) {
                     Text(order.localizedStatusMessage)
                         .font(.subheadline)
                         .foregroundStyle(DSColor.title)
@@ -141,59 +161,69 @@ struct ChargeView: View {
 
                 orderMetaRows(order)
             }
-            .padding(.vertical, DSSpacing.xxs)
-        } header: {
-            Text(localizedString("charge.order.statusTitle"))
         }
     }
 
     private var recentOrdersSection: some View {
-        Section {
-            if viewModel.isLoadingOrders && viewModel.recentOrders.isEmpty {
-                ProgressView()
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(.vertical, DSSpacing.xs)
-            } else if let error = viewModel.orderErrorMessage {
-                Text(error)
-                    .font(.subheadline)
-                    .foregroundStyle(DSColor.danger)
-            } else if viewModel.recentOrders.isEmpty {
-                Text(localizedString("charge.order.empty"))
-                    .font(.subheadline)
-                    .foregroundStyle(DSColor.subtitle)
-            } else {
-                ForEach(viewModel.recentOrders) { order in
-                    chargeOrderRow(order)
-                }
-            }
-        } header: {
-            HStack(alignment: .center) {
-                Text(localizedString("charge.order.recentTitle"))
-                Spacer()
+        VStack(alignment: .leading, spacing: DSSpacing.xs) {
+            HStack(alignment: .firstTextBaseline) {
+                DSSectionTitle(title: localizedString("charge.order.recentTitle"))
+
                 Button {
                     viewModel.refreshChargeOrders()
                 } label: {
                     Image(systemName: "arrow.clockwise")
                         .font(.footnote.weight(.semibold))
+                        .foregroundStyle(DSColor.primary)
+                        .frame(width: 32, height: 32)
+                        .contentShape(Rectangle())
                 }
-                .buttonStyle(.borderless)
-                .tint(DSColor.primary)
+                .buttonStyle(.plain)
                 .disabled(viewModel.isLoadingOrders)
                 .accessibilityLabel(localizedString("charge.order.refresh"))
             }
-        } footer: {
+            .padding(.top, 4)
+
+            if viewModel.isLoadingOrders && viewModel.recentOrders.isEmpty {
+                DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: DSSpacing.md) {
+                    ProgressView()
+                        .frame(maxWidth: .infinity, alignment: .center)
+                }
+            } else if let error = viewModel.orderErrorMessage {
+                DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: DSSpacing.md) {
+                    Text(error)
+                        .font(.subheadline)
+                        .foregroundStyle(DSColor.danger)
+                }
+            } else if viewModel.recentOrders.isEmpty {
+                DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: DSSpacing.md) {
+                    Text(localizedString("charge.order.empty"))
+                        .font(.subheadline)
+                        .foregroundStyle(DSColor.subtitle)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                }
+            } else {
+                DSHairlineList(viewModel.recentOrders, showsBottomDivider: true) { order in
+                    DSHairlineRow(verticalPadding: 11) {
+                        chargeOrderRow(order)
+                    }
+                }
+            }
+
             Text(localizedString("charge.order.recentHint"))
+                .font(.caption)
+                .foregroundStyle(DSColor.subtitle)
         }
     }
 
     private func chargeOrderRow(_ order: ChargeOrder) -> some View {
-        VStack(alignment: .leading, spacing: DSSpacing.xs) {
-            HStack(alignment: .firstTextBaseline) {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: DSSpacing.xs) {
                 Text(orderTitle(order))
-                    .font(.body.weight(.semibold))
+                    .font(.subheadline.weight(.medium))
                     .foregroundStyle(DSColor.title)
                     .lineLimit(1)
-                Spacer()
+                Spacer(minLength: DSSpacing.xs)
                 statusBadge(order)
             }
 
@@ -204,7 +234,6 @@ struct ChargeView: View {
 
             orderMetaRows(order)
         }
-        .padding(.vertical, DSSpacing.xxs)
     }
 
     private func orderMetaRows(_ order: ChargeOrder) -> some View {
@@ -215,11 +244,13 @@ struct ChargeView: View {
                 Label(orderUpdatedText(order), systemImage: "clock")
             }
             .font(.caption)
+            .monospacedDigit()
             .foregroundStyle(DSColor.subtitle)
 
             if let retryAfter = order.retryAfter, retryAfter > 0 {
                 Text(String(format: localizedString("charge.order.retryAfter"), retryAfter))
                     .font(.caption)
+                    .monospacedDigit()
                     .foregroundStyle(DSColor.subtitle)
             }
         }
@@ -227,11 +258,11 @@ struct ChargeView: View {
 
     private func statusBadge(_ order: ChargeOrder) -> some View {
         Text(order.localizedStatusLabel)
-            .font(.caption.weight(.semibold))
-            .padding(.horizontal, DSSpacing.sm)
-            .padding(.vertical, DSSpacing.xxs)
+            .font(.caption.weight(.medium))
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
             .foregroundStyle(statusTint(order))
-            .background(statusTint(order).opacity(0.12), in: Capsule())
+            .background(statusBackground(order), in: Capsule())
     }
 
     private func orderTitle(_ order: ChargeOrder) -> String {
@@ -256,13 +287,26 @@ struct ChargeView: View {
     private func statusTint(_ order: ChargeOrder) -> Color {
         switch order.normalizedStatus {
         case "PAYMENT_SESSION_CREATED":
-            return DSColor.primary
+            return DSColor.primaryInk
         case "PROCESSING", "CREATED", "MANUAL_REVIEW", "UNKNOWN":
             return DSColor.warning
         case "FAILED":
-            return DSColor.danger
+            return DSColor.kapok
         default:
             return DSColor.subtitle
+        }
+    }
+
+    private func statusBackground(_ order: ChargeOrder) -> Color {
+        switch order.normalizedStatus {
+        case "PAYMENT_SESSION_CREATED":
+            return DSColor.primarySoft
+        case "PROCESSING", "CREATED", "MANUAL_REVIEW", "UNKNOWN":
+            return DSColor.warningSoft
+        case "FAILED":
+            return DSColor.kapokSoft
+        default:
+            return DSColor.surface
         }
     }
 }

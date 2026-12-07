@@ -48,6 +48,8 @@ final class ElectricityFeesViewModel: ObservableObject {
 @MainActor
 final class YellowPageViewModel: ObservableObject {
     @Published var categories: [YellowPageCategory] = []
+    @Published var searchText = ""
+    @Published var selectedCategoryID: String?
     @Published var isLoading = false
     @Published var errorMessage: String?
 
@@ -60,6 +62,58 @@ final class YellowPageViewModel: ObservableObject {
     // No actor-bound cleanup. Avoid the iOS 26.2 MainActor isolated-deinit
     // back-deployment crash on synchronous release (swiftlang/swift#87316).
     nonisolated deinit {}
+
+    var isFiltering: Bool {
+        !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || selectedCategoryID != nil
+    }
+
+    var filteredCategories: [YellowPageCategory] {
+        Self.filter(
+            categories: categories,
+            searchText: searchText,
+            selectedCategoryID: selectedCategoryID
+        )
+    }
+
+    func clearFilters() {
+        searchText = ""
+        selectedCategoryID = nil
+    }
+
+    nonisolated static func filter(
+        categories: [YellowPageCategory],
+        searchText: String,
+        selectedCategoryID: String?
+    ) -> [YellowPageCategory] {
+        let scoped: [YellowPageCategory]
+        if let selectedCategoryID {
+            scoped = categories.filter { $0.id == selectedCategoryID }
+        } else {
+            scoped = categories
+        }
+
+        let keyword = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !keyword.isEmpty else {
+            return scoped
+        }
+
+        return scoped.compactMap { category in
+            if category.name.localizedCaseInsensitiveContains(keyword) {
+                return category
+            }
+            let matched = category.items.filter { entry in
+                entry.section.localizedCaseInsensitiveContains(keyword)
+                    || entry.campus.localizedCaseInsensitiveContains(keyword)
+                    || entry.majorPhone.localizedCaseInsensitiveContains(keyword)
+                    || entry.minorPhone.localizedCaseInsensitiveContains(keyword)
+                    || entry.address.localizedCaseInsensitiveContains(keyword)
+                    || entry.email.localizedCaseInsensitiveContains(keyword)
+                    || entry.website.localizedCaseInsensitiveContains(keyword)
+            }
+            guard !matched.isEmpty else { return nil }
+            return YellowPageCategory(id: category.id, name: category.name, items: matched)
+        }
+    }
 
     func loadIfNeeded() async {
         guard categories.isEmpty else { return }

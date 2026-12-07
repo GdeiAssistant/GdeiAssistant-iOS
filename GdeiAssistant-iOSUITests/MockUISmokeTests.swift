@@ -121,14 +121,23 @@ final class MockUISmokeTests: XCTestCase {
         scrollToVisible(allFunctions, in: app)
         allFunctions.tap()
         XCTAssertTrue(app.navigationBars["全部功能"].waitForExistence(timeout: 10))
-        let entryIDs = [
-            "grade", "schedule", "cet", "graduateExam", "spare", "library", "card", "data_center", "evaluate", "pe",
-            "marketplace", "delivery", "lost_found", "secret", "dating", "express", "topic", "photograph"
+        let groups: [(title: String, entryIDs: [String])] = [
+            ("学业", ["schedule", "grade", "cet", "graduateExam", "pe", "evaluate", "spare", "library"]),
+            ("生活服务", ["card", "data_center", "delivery", "marketplace", "lost_found"]),
+            ("校园社交", ["topic", "express", "secret", "dating", "photograph"])
         ]
-        for id in entryIDs {
-            let entry = app.buttons["home.entry.\(id)"]
-            scrollToVisible(entry, in: app)
-            XCTAssertTrue(entry.isHittable, id)
+        for group in groups {
+            let header = app.staticTexts[group.title]
+            scrollToVisible(header, in: app)
+            XCTAssertTrue(header.exists, group.title)
+            for id in group.entryIDs {
+                let entry = app.buttons["home.entry.\(id)"]
+                scrollToVisible(entry, in: app)
+                XCTAssertTrue(entry.isHittable, id)
+                if id == "data_center" {
+                    XCTAssertTrue(entry.label.contains("查电费"), "Expected visible description on data_center")
+                }
+            }
         }
         attachScreenshot(app, name: "home-all-functions-final-entries")
     }

@@ -1936,3 +1936,24 @@
 "pe.copyLink" = "링크 복사";
 "pe.copiedToast" = "링크가 복사되었습니다";
 "pe.footnote" = "이 페이지는 외부 시스템에서 제공되며 로그인 시 WeChat 인증이 필요합니다.";
+
+/* Mobile design v4 — All Features & Life Services */
+"home.allFunctions.eyebrow" = "학업 · 생활 서비스 · 캠퍼스 소셜";
+"home.allFunctions.searchPlaceholder" = "기능 검색";
+"home.allFunctions.emptyTitle" = "\"%@\"에 대한 결과가 없습니다";
+"home.allFunctions.emptyMessage" = "다른 키워드로 검색하거나 검색 조건을 초기화해 주세요.";
+"home.allFunctions.clearSearch" = "검색 조건 초기화";
+"home.section.study" = "학업";
+"home.section.lifeServices" = "생활 서비스";
+"home.section.campusSocial" = "캠퍼스 소셜";
+"card.eyebrow" = "잔액 · 이용 내역 · 분실 신고";
+"dataCenter.eyebrow" = "기숙사 전기요금 · 교내 전화번호부";
+"dataCenter.electric.eyebrow" = "기숙사 전기 사용";
+"dataCenter.yellowPage.eyebrow" = "교내 주요 부서 연락처";
+"dataCenter.yellowPage.searchPlaceholder" = "부서, 캠퍼스 또는 전화번호 검색";
+"dataCenter.yellowPage.allCategories" = "전체";
+"dataCenter.yellowPage.emptyTitle" = "일치하는 전화번호가 없습니다";
+"dataCenter.yellowPage.emptyMessage" = "다른 키워드나 카테고리를 선택해 보세요.";
+"dataCenter.copy" = "복사";
+"dataCenter.copiedToast" = "클립보드에 복사되었습니다";
+"delivery.eyebrow" = "대리수령 · 수락 · 등록";

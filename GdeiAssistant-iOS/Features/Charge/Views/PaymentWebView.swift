@@ -21,7 +21,9 @@ struct PaymentWebView: View {
             }
             .padding(.horizontal, DSSpacing.md)
             .padding(.vertical, DSSpacing.sm)
-            .background(DSColor.surface)
+            .background(DSColor.background)
+
+            DSHairlineDivider()
 
             if let order {
                 paymentOrderStatus(order)
@@ -36,15 +38,16 @@ struct PaymentWebView: View {
     }
 
     private func paymentOrderStatus(_ order: ChargeOrder) -> some View {
-        VStack(alignment: .leading, spacing: DSSpacing.xs) {
+        DSFlatCard(horizontalPadding: DSSpacing.sm, verticalPadding: DSSpacing.sm, spacing: DSSpacing.xs) {
             HStack {
                 Text(localizedString("charge.order.statusTitle"))
                     .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(DSColor.title)
                 Spacer()
                 Text(order.localizedStatusLabel)
-                    .font(.caption.weight(.semibold))
-                    .padding(.horizontal, DSSpacing.sm)
-                    .padding(.vertical, DSSpacing.xxs)
+                    .font(.caption.weight(.medium))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
                     .foregroundStyle(statusTint(order))
                     .background(statusTint(order).opacity(0.12), in: Capsule())
             }
@@ -53,9 +56,6 @@ struct PaymentWebView: View {
                 .foregroundStyle(DSColor.subtitle)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(DSSpacing.sm)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .dsSurface()
     }
 
     private func statusTint(_ order: ChargeOrder) -> Color {
