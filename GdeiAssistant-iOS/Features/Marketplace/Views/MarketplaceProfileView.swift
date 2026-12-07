@@ -2,23 +2,18 @@ import SwiftUI
 
 struct MarketplaceProfileView: View {
     @ObservedObject var viewModel: MarketplaceViewModel
-    @State private var summary: MarketplacePersonalSummary?
     @State private var selectedTab: MarketplaceProfileTab = .doing
-    @State private var isLoading = true
-    @State private var errorMessage: String?
     @State private var editingDetail: MarketplaceDetail?
     @State private var pendingStateChange: MarketplaceStateChangeContext?
     @State private var actionMessage: String?
 
     var body: some View {
         Group {
-            if isLoading {
-                DSLoadingView(text: localizedString("marketplace.profileLoading"))
-            } else if let errorMessage {
+            if let errorMessage = viewModel.mySummaryErrorMessage {
                 DSErrorStateView(message: errorMessage) {
                     Task { await loadData() }
                 }
-            } else if let summary {
+            } else if let summary = viewModel.mySummary {
                 MarketplaceProfileSummaryView(
                     viewModel: viewModel,
                     summary: summary,
@@ -32,6 +27,8 @@ struct MarketplaceProfileView: View {
                 .refreshable {
                     await loadData()
                 }
+            } else {
+                DSLoadingView(text: localizedString("marketplace.profileLoading"))
             }
         }
         .navigationTitle(localizedString("marketplace.profileCenter"))
@@ -125,15 +122,7 @@ struct MarketplaceProfileView: View {
     }
 
     private func loadData() async {
-        isLoading = true
-        errorMessage = nil
-        defer { isLoading = false }
-
-        do {
-            summary = try await viewModel.fetchMySummary()
-        } catch {
-            errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("marketplace.profileLoadFailed")
-        }
+        await viewModel.loadMySummary()
     }
 }
 

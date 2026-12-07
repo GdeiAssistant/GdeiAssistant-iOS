@@ -2,10 +2,7 @@ import SwiftUI
 
 struct LostFoundProfileView: View {
     @ObservedObject var viewModel: LostFoundViewModel
-    @State private var summary: LostFoundPersonalSummary?
     @State private var selectedTab: LostFoundProfileTab = .lost
-    @State private var isLoading = true
-    @State private var errorMessage: String?
     @State private var editingDetail: LostFoundDetail?
     @State private var markTargetID: String?
     @State private var actionMessage: String?
@@ -14,13 +11,11 @@ struct LostFoundProfileView: View {
 
     var body: some View {
         Group {
-            if isLoading {
-                DSLoadingView(text: localizedString("lostFound.profileLoading"))
-            } else if let errorMessage {
+            if let errorMessage = viewModel.mySummaryErrorMessage {
                 DSErrorStateView(message: errorMessage) {
                     Task { await loadData() }
                 }
-            } else if let summary {
+            } else if let summary = viewModel.mySummary {
                 ScrollView {
                     VStack(alignment: .leading, spacing: DSSpacing.md) {
                         DSPageHeader(
@@ -45,6 +40,8 @@ struct LostFoundProfileView: View {
                 .refreshable {
                     await loadData()
                 }
+            } else {
+                DSLoadingView(text: localizedString("lostFound.profileLoading"))
             }
         }
         .navigationTitle(localizedString("lostFound.profileCenter"))
@@ -257,15 +254,7 @@ struct LostFoundProfileView: View {
     }
 
     private func loadData() async {
-        isLoading = true
-        errorMessage = nil
-        defer { isLoading = false }
-
-        do {
-            summary = try await viewModel.fetchMySummary()
-        } catch {
-            errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("lostFound.profileLoadFailed")
-        }
+        await viewModel.loadMySummary()
     }
 }
 

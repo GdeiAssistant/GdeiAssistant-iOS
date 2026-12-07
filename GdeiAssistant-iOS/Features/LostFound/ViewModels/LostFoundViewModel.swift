@@ -17,6 +17,9 @@ final class LostFoundViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var errorMessage: String?
     @Published private(set) var hasLoadedOnce = false
+    @Published private(set) var mySummary: LostFoundPersonalSummary?
+    @Published private(set) var isLoadingMySummary = false
+    @Published private(set) var mySummaryErrorMessage: String?
 
     private let repository: any LostFoundRepository
     private var requestGeneration = 0
@@ -165,6 +168,25 @@ final class LostFoundViewModel: ObservableObject {
 
     func fetchMySummary() async throws -> LostFoundPersonalSummary {
         try await repository.fetchMySummary()
+    }
+
+    /// Loads the profile summary for the "my posts" screen. A cancelled load
+    /// (for example when pull-to-refresh is torn down) is a silent no-op that
+    /// keeps the cached summary and sets no error.
+    func loadMySummary() async {
+        isLoadingMySummary = true
+        mySummaryErrorMessage = nil
+        defer { isLoadingMySummary = false }
+
+        do {
+            mySummary = try await repository.fetchMySummary()
+        } catch is CancellationError {
+            return
+        } catch let error as URLError where error.code == .cancelled {
+            return
+        } catch {
+            mySummaryErrorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("lostFound.profileLoadFailed")
+        }
     }
 
     func publish(draft: LostFoundDraft) async throws {

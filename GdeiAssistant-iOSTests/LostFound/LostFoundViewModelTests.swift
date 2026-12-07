@@ -305,6 +305,42 @@ final class LostFoundViewModelTests: XCTestCase {
         XCTAssertFalse(vm.items.contains { $0.id == published.id })
     }
 
+    func testCancelledSummaryRefreshKeepsCachedSummaryAndSetsNoError() async {
+        let stub = LostFoundRepositoryStub()
+        let summary = LostFoundPersonalSummary(
+            avatarURL: nil,
+            nickname: "Owner",
+            introduction: "Intro",
+            lost: [Self.makeItem(id: "l1", title: "Card", type: .lost, itemTypeID: 1, location: "图书馆")],
+            found: [],
+            didFound: []
+        )
+        stub.summaryToReturn = summary
+        let vm = LostFoundViewModel(repository: stub)
+
+        await vm.loadMySummary()
+        XCTAssertEqual(vm.mySummary, summary)
+        XCTAssertNil(vm.mySummaryErrorMessage)
+        XCTAssertFalse(vm.isLoadingMySummary)
+
+        stub.summaryToReturn = nil
+        stub.summaryError = CancellationError()
+        await vm.loadMySummary()
+        XCTAssertEqual(vm.mySummary, summary)
+        XCTAssertNil(vm.mySummaryErrorMessage)
+        XCTAssertFalse(vm.isLoadingMySummary)
+
+        stub.summaryError = URLError(.cancelled)
+        await vm.loadMySummary()
+        XCTAssertEqual(vm.mySummary, summary)
+        XCTAssertNil(vm.mySummaryErrorMessage)
+
+        stub.summaryError = LostFoundStubError.unavailable
+        await vm.loadMySummary()
+        XCTAssertEqual(vm.mySummaryErrorMessage, LostFoundStubError.unavailable.localizedDescription)
+        XCTAssertFalse(vm.isLoadingMySummary)
+    }
+
     private static func makeItem(
         id: String,
         title: String,
@@ -354,6 +390,8 @@ private enum LostFoundStubError: LocalizedError {
 @MainActor
 private final class LostFoundRepositoryStub: LostFoundRepository {
     var shouldFail = false
+    var summaryToReturn: LostFoundPersonalSummary?
+    var summaryError: Error?
     var itemsToReturn: [LostFoundItem] = []
     var detailsByID: [String: LostFoundDetail] = [:]
     var suspendFetchAtCall: Int?
@@ -438,6 +476,8 @@ private final class LostFoundRepositoryStub: LostFoundRepository {
     }
 
     func fetchMySummary() async throws -> LostFoundPersonalSummary {
+        if let summaryError { throw summaryError }
+        if let summaryToReturn { return summaryToReturn }
         throw LostFoundStubError.unavailable
     }
 

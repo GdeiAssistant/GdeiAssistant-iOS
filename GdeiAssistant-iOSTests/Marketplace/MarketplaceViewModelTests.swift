@@ -378,6 +378,42 @@ final class MarketplaceViewModelTests: XCTestCase {
         XCTAssertTrue(summary.sold.contains { $0.id == published.id })
     }
 
+    func testCancelledSummaryRefreshKeepsCachedSummaryAndSetsNoError() async {
+        let stub = MarketplaceRepositoryStub()
+        let summary = MarketplacePersonalSummary(
+            avatarURL: nil,
+            nickname: "Seller",
+            introduction: "Intro",
+            doing: [Self.makeItem(id: "d1", title: "Lamp", typeID: 5)],
+            sold: [],
+            off: []
+        )
+        stub.summaryToReturn = summary
+        let vm = MarketplaceViewModel(repository: stub)
+
+        await vm.loadMySummary()
+        XCTAssertEqual(vm.mySummary, summary)
+        XCTAssertNil(vm.mySummaryErrorMessage)
+        XCTAssertFalse(vm.isLoadingMySummary)
+
+        stub.summaryToReturn = nil
+        stub.summaryError = CancellationError()
+        await vm.loadMySummary()
+        XCTAssertEqual(vm.mySummary, summary)
+        XCTAssertNil(vm.mySummaryErrorMessage)
+        XCTAssertFalse(vm.isLoadingMySummary)
+
+        stub.summaryError = URLError(.cancelled)
+        await vm.loadMySummary()
+        XCTAssertEqual(vm.mySummary, summary)
+        XCTAssertNil(vm.mySummaryErrorMessage)
+
+        stub.summaryError = MarketplaceStubError.unavailable
+        await vm.loadMySummary()
+        XCTAssertEqual(vm.mySummaryErrorMessage, MarketplaceStubError.unavailable.localizedDescription)
+        XCTAssertFalse(vm.isLoadingMySummary)
+    }
+
     private static func makeDetail(id: String, title: String, typeID: Int) -> MarketplaceDetail {
         MarketplaceDetail(
             item: makeItem(id: id, title: title, typeID: typeID),
@@ -432,6 +468,8 @@ private final class MarketplaceRepositoryStub: MarketplaceRepository {
     }
 
     var shouldFail = false
+    var summaryToReturn: MarketplacePersonalSummary?
+    var summaryError: Error?
     var itemsToReturn: [MarketplaceItem] = []
     var searchItemsToReturn: [MarketplaceItem]?
     var detailsByID: [String: MarketplaceDetail] = [:]
@@ -540,6 +578,8 @@ private final class MarketplaceRepositoryStub: MarketplaceRepository {
     }
 
     func fetchMySummary() async throws -> MarketplacePersonalSummary {
+        if let summaryError { throw summaryError }
+        if let summaryToReturn { return summaryToReturn }
         throw MarketplaceStubError.unavailable
     }
 
