@@ -261,8 +261,8 @@ struct ChargeView: View {
             .font(.caption.weight(.medium))
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
-            .foregroundStyle(statusTint(order))
-            .background(statusBackground(order), in: Capsule())
+            .foregroundStyle(order.statusTint)
+            .background(order.statusBackground, in: Capsule())
     }
 
     private func orderTitle(_ order: ChargeOrder) -> String {
@@ -282,31 +282,5 @@ struct ChargeView: View {
     private func orderUpdatedText(_ order: ChargeOrder) -> String {
         let updatedAt = order.updatedAt ?? order.submittedAt ?? order.createdAt ?? "—"
         return "\(localizedString("charge.order.updated")) \(updatedAt)"
-    }
-
-    private func statusTint(_ order: ChargeOrder) -> Color {
-        switch order.normalizedStatus {
-        case "PAYMENT_SESSION_CREATED":
-            return DSColor.primaryInk
-        case "PROCESSING", "CREATED", "MANUAL_REVIEW", "UNKNOWN":
-            return DSColor.warning
-        case "FAILED":
-            return DSColor.kapok
-        default:
-            return DSColor.subtitle
-        }
-    }
-
-    private func statusBackground(_ order: ChargeOrder) -> Color {
-        switch order.normalizedStatus {
-        case "PAYMENT_SESSION_CREATED":
-            return DSColor.primarySoft
-        case "PROCESSING", "CREATED", "MANUAL_REVIEW", "UNKNOWN":
-            return DSColor.warningSoft
-        case "FAILED":
-            return DSColor.kapokSoft
-        default:
-            return DSColor.surface
-        }
     }
 }

@@ -48,26 +48,13 @@ struct PaymentWebView: View {
                     .font(.caption.weight(.medium))
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
-                    .foregroundStyle(statusTint(order))
-                    .background(statusTint(order).opacity(0.12), in: Capsule())
+                    .foregroundStyle(order.statusTint)
+                    .background(order.statusBackground, in: Capsule())
             }
             Text(order.localizedStatusMessage)
                 .font(.caption)
                 .foregroundStyle(DSColor.subtitle)
                 .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private func statusTint(_ order: ChargeOrder) -> Color {
-        switch order.normalizedStatus {
-        case "PAYMENT_SESSION_CREATED":
-            return DSColor.primary
-        case "PROCESSING", "CREATED", "MANUAL_REVIEW", "UNKNOWN":
-            return DSColor.warning
-        case "FAILED":
-            return DSColor.danger
-        default:
-            return DSColor.subtitle
         }
     }
 }
