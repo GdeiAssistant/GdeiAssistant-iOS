@@ -1,824 +1,389 @@
 import SwiftUI
-import PhotosUI
-import UIKit
 
 struct LostFoundView: View {
     @StateObject private var viewModel: LostFoundViewModel
     @EnvironmentObject private var container: AppContainer
+    @State private var isPublishPresented = false
 
     init(viewModel: LostFoundViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
     }
 
     var body: some View {
-        Group {
-            if viewModel.isLoading && viewModel.items.isEmpty {
-                DSLoadingView(text: localizedString("lostFound.loading"))
-            } else if let errorMessage = viewModel.errorMessage, viewModel.items.isEmpty {
-                DSErrorStateView(message: errorMessage) {
-                    Task { await viewModel.refresh() }
-                }
-            } else if viewModel.items.isEmpty {
-                DSEmptyStateView(icon: "shippingbox.circle", category: .life, title: localizedString("lostFound.emptyTitle"), message: localizedString("lostFound.emptyMessage"))
-            } else {
-                List(viewModel.items) { item in
-                    NavigationLink {
-                        LostFoundDetailView(viewModel: viewModel, itemID: item.id)
-                    } label: {
-                        HStack(alignment: .top, spacing: DSSpacing.sm) {
-                            if item.previewImageURL != nil {
-                                DSRemoteImageView(urlString: item.previewImageURL, cornerRadius: DSRadius.control)
-                                    .frame(width: 76, height: 76)
-                            }
+        ZStack(alignment: .bottomTrailing) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: DSSpacing.md) {
+                    DSPageHeader(
+                        eyebrow: localizedString("lostFound.eyebrow"),
+                        title: localizedString("lostFound.title")
+                    )
 
-                            VStack(alignment: .leading, spacing: DSSpacing.xs) {
-                                HStack {
-                                    Text(item.title)
-                                        .font(DSTypography.headlineSerif)
-                                        .foregroundStyle(DSColor.title)
-                                    Spacer()
-                                    DSTag(
-                                        text: item.type.displayName,
-                                        tint: item.type == .lost ? DSColor.warning : DSColor.primary,
-                                        background: (item.type == .lost ? DSColor.warning : DSColor.primary).opacity(0.12)
-                                    )
-                                }
+                    LostFoundUnderlineTabs(
+                        tabs: LostFoundListFilter.allCases,
+                        selected: $viewModel.selectedLostTypeFilter,
+                        title: { $0.title }
+                    )
 
-                                Text(item.summary)
-                                    .font(.subheadline)
-                                    .foregroundStyle(DSColor.subtitle)
-                                    .lineLimit(2)
+                    searchBar
+                    itemTypeChips
 
-                                HStack {
-                                    Text(item.location)
-                                    Spacer()
-                                    Text(item.createdAt)
-                                        .monospacedDigit()
-                                }
-                                .font(.caption)
-                                .foregroundStyle(DSColor.subtitle)
-                            }
-                        }
-                        .padding(.vertical, DSSpacing.xxs)
+                    if let errorMessage = viewModel.errorMessage, viewModel.displayState == .content {
+                        inlineErrorBanner(message: errorMessage)
                     }
+
+                    resultsContent
                 }
-                .listStyle(.insetGrouped)
-                .dsListBackground()
-                .refreshable {
-                    await viewModel.refresh()
-                }
+                .padding(.horizontal, DSSpacing.lg)
+                .padding(.top, DSSpacing.sm)
+                .padding(.bottom, 88)
             }
+            .background(DSColor.background.ignoresSafeArea())
+            .scrollDismissesKeyboard(.interactively)
+            .refreshable {
+                await viewModel.refresh()
+            }
+
+            publishFloatingButton
         }
         .navigationTitle(localizedString("lostFound.title"))
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(isPresented: $isPublishPresented) {
+            PublishLostFoundView(
+                listViewModel: viewModel,
+                publishViewModel: container.makePublishLostFoundViewModel()
+            )
+        }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    NavigationLink(localizedString("lostFound.mine")) {
-                        LostFoundProfileView(viewModel: viewModel)
-                    }
-
-                    NavigationLink(localizedString("lostFound.publish")) {
-                        PublishLostFoundView(
-                            listViewModel: viewModel,
-                            publishViewModel: container.makePublishLostFoundViewModel()
-                        )
-                    }
-                } label: {
-                    Image(systemName: "ellipsis.circle")
+                NavigationLink(localizedString("lostFound.mine")) {
+                    LostFoundProfileView(viewModel: viewModel)
                 }
-                .accessibilityLabel(localizedString("common.more"))
+                .foregroundStyle(DSColor.primary)
             }
         }
         .task {
             await viewModel.loadIfNeeded()
         }
     }
-}
 
-private struct LostFoundProfileView: View {
-    @ObservedObject var viewModel: LostFoundViewModel
-    @State private var summary: LostFoundPersonalSummary?
-    @State private var selectedTab: LostFoundProfileTab = .lost
-    @State private var isLoading = true
-    @State private var errorMessage: String?
-    @State private var editingDetail: LostFoundDetail?
-    @State private var markTargetID: String?
-    @State private var actionMessage: String?
+    private var searchBar: some View {
+        HStack(spacing: DSSpacing.xs) {
+            Image(systemName: "magnifyingglass")
+                .font(.subheadline)
+                .foregroundStyle(DSColor.subtitle)
+                .accessibilityHidden(true)
 
-    var body: some View {
-        Group {
-            if isLoading {
-                DSLoadingView(text: localizedString("lostFound.profileLoading"))
-            } else if let errorMessage {
-                DSErrorStateView(message: errorMessage) {
-                    Task { await loadData() }
+            TextField(localizedString("lostFound.searchPlaceholder"), text: $viewModel.searchQuery)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+
+            if !viewModel.searchQuery.isEmpty {
+                Button {
+                    viewModel.clearSearch()
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.subheadline)
+                        .foregroundStyle(DSColor.subtitle)
                 }
-            } else if let summary {
-                ScrollView {
-                    VStack(spacing: DSSpacing.md) {
-                        profileHeader(summary)
-                        tabSelector
-                        content(summary)
-                    }
-                    .padding(DSSpacing.md)
-                }
-                .dsScreenBackground()
-                .refreshable {
-                    await loadData()
-                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(localizedString("home.allFunctions.clearSearch"))
             }
         }
-        .navigationTitle(localizedString("lostFound.profileCenter"))
-        .confirmationDialog(localizedString("lostFound.confirmMarkFound"), isPresented: Binding(
-            get: { markTargetID != nil },
-            set: { if !$0 { markTargetID = nil } }
-        )) {
-            Button(localizedString("lostFound.confirmFound")) {
-                if let markTargetID {
-                    Task { await markDidFound(markTargetID) }
-                }
-            }
-            Button(localizedString("common.cancel"), role: .cancel) {}
-        }
-        .sheet(item: $editingDetail) { detail in
-            NavigationStack {
-                EditLostFoundView(
-                    listViewModel: viewModel,
-                    viewModel: EditLostFoundViewModel(detail: detail)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity)
+        .background(
+            DSColor.surface,
+            in: RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+                .strokeBorder(DSColor.border, lineWidth: 1)
+        )
+    }
+
+    private var itemTypeChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: DSSpacing.xs) {
+                itemTypeChip(
+                    title: localizedString("lostFound.filter.allItems"),
+                    isSelected: viewModel.selectedItemTypeID == nil
                 ) {
-                    await loadData()
+                    viewModel.selectedItemTypeID = nil
+                }
+
+                ForEach(viewModel.itemTypeOptions, id: \.id) { option in
+                    itemTypeChip(
+                        title: option.title,
+                        isSelected: viewModel.selectedItemTypeID == option.id
+                    ) {
+                        viewModel.selectedItemTypeID = option.id
+                    }
                 }
             }
-        }
-        .task {
-            await loadData()
         }
     }
 
-    private var tabSelector: some View {
-        Picker(selection: $selectedTab) {
-            ForEach(LostFoundProfileTab.allCases) { tab in
-                Text(tab.title).tag(tab)
-            }
-        } label: {
-            EmptyView()
+    private func itemTypeChip(title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.footnote.weight(isSelected ? .medium : .regular))
+                .foregroundStyle(isSelected ? DSColor.onPrimary : DSColor.subtitle)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(
+                    isSelected ? DSColor.primary : DSColor.surface,
+                    in: Capsule()
+                )
         }
-        .pickerStyle(.segmented)
+        .buttonStyle(DSPressableButtonStyle())
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private func inlineErrorBanner(message: String) -> some View {
+        DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.field) {
+            HStack(spacing: DSSpacing.sm) {
+                Text(message)
+                    .font(.footnote)
+                    .foregroundStyle(DSColor.danger)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                Button(localizedString("common.retry")) {
+                    Task { await viewModel.refresh() }
+                }
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(DSColor.primary)
+            }
+        }
     }
 
     @ViewBuilder
-    private func content(_ summary: LostFoundPersonalSummary) -> some View {
-        if let actionMessage {
-            Label(actionMessage, systemImage: "info.circle.fill")
-                .font(.footnote)
-                .foregroundStyle(DSColor.primary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-
-        let items = items(for: summary)
-        if items.isEmpty {
-            DSEmptyStateView(icon: "shippingbox.circle", category: .life, title: selectedTab.emptyTitle, message: selectedTab.emptyMessage)
-        } else {
-            VStack(spacing: 0) {
-                ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                    if index > 0 {
-                        DSRowDivider(leadingInset: 72 + DSSpacing.sm)
-                    }
-                    VStack(alignment: .leading, spacing: 0) {
-                        VStack(alignment: .leading, spacing: DSSpacing.sm) {
-                            Button {
-                                Task { await openDetail(item.id) }
-                            } label: {
-                                HStack(alignment: .top, spacing: DSSpacing.sm) {
-                                    if item.previewImageURL != nil {
-                                        DSRemoteImageView(urlString: item.previewImageURL, cornerRadius: DSRadius.control)
-                                            .frame(width: 72, height: 72)
-                                    }
-                                    VStack(alignment: .leading, spacing: DSSpacing.xxs) {
-                                        Text(item.title)
-                                            .font(.headline)
-                                            .foregroundStyle(DSColor.title)
-                                        Text(item.createdAt)
-                                            .font(.footnote)
-                                            .foregroundStyle(DSColor.subtitle)
-                                        DSTag(
-                                            text: item.type.displayName,
-                                            tint: item.type == .lost ? DSColor.warning : DSColor.primary,
-                                            background: item.type == .lost ? DSColor.warning.opacity(0.14) : DSColor.primarySoft
-                                        )
-                                    }
-                                    Spacer()
-                                }
-                            }
-                            .buttonStyle(.plain)
-
-                            if selectedTab != .didFound {
-                                HStack(spacing: DSSpacing.sm) {
-                                    Button(localizedString("lostFound.edit")) {
-                                        Task { await openDetail(item.id, forEditing: true) }
-                                    }
-                                    .buttonStyle(.bordered)
-
-                                    Button(localizedString("lostFound.confirmFound")) {
-                                        markTargetID = item.id
-                                    }
-                                    .buttonStyle(.borderedProminent)
-                                }
-                                .controlSize(.small)
-                                .buttonBorderShape(.roundedRectangle(radius: DSRadius.control))
-                                .tint(DSColor.primary)
-                            }
-                        }
-                        .padding(.vertical, DSSpacing.sm)
-                    }
-                }
+    private var resultsContent: some View {
+        switch viewModel.displayState {
+        case .loading:
+            DSLoadingView(text: localizedString("lostFound.loading"))
+                .frame(maxWidth: .infinity, minHeight: 260)
+        case .error(let message):
+            DSErrorStateView(message: message) {
+                Task { await viewModel.refresh() }
             }
-            .padding(.horizontal, DSSpacing.md)
-            .dsSurface()
-        }
-    }
-
-    private func profileHeader(_ summary: LostFoundPersonalSummary) -> some View {
-        HStack(alignment: .center, spacing: DSSpacing.sm) {
-            DSAvatarView(urlString: summary.avatarURL, size: 64)
-            VStack(alignment: .leading, spacing: DSSpacing.xs) {
-                Text(summary.nickname)
-                    .font(.title3.weight(.bold))
-                    .foregroundStyle(DSColor.title)
-                Text(summary.introduction)
-                    .font(.caption)
-                    .foregroundStyle(DSColor.subtitle)
-                    .lineLimit(2)
-            }
-            Spacer()
-        }
-        .padding(DSSpacing.md)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .dsSurface()
-    }
-
-    private func items(for summary: LostFoundPersonalSummary) -> [LostFoundItem] {
-        switch selectedTab {
-        case .lost:
-            return summary.lost
-        case .found:
-            return summary.found
-        case .didFound:
-            return summary.didFound
-        }
-    }
-
-    private func openDetail(_ itemID: String, forEditing: Bool = false) async {
-        do {
-            let detail = try await viewModel.fetchDetail(itemID: itemID)
-            if forEditing {
-                editingDetail = detail
-            }
-        } catch {
-            errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("lostFound.detailLoadFailed")
-        }
-    }
-
-    private func markDidFound(_ itemID: String) async {
-        defer { markTargetID = nil }
-        do {
-            try await viewModel.markDidFound(itemID: itemID)
-            actionMessage = localizedString("lostFound.statusUpdated")
-            await loadData()
-        } catch {
-            actionMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("lostFound.updateFailed")
-        }
-    }
-
-    private func loadData() async {
-        isLoading = true
-        errorMessage = nil
-        defer { isLoading = false }
-
-        do {
-            summary = try await viewModel.fetchMySummary()
-        } catch {
-            errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("lostFound.profileLoadFailed")
-        }
-    }
-}
-
-private enum LostFoundProfileTab: String, CaseIterable, Identifiable {
-    case lost
-    case found
-    case didFound
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .lost:
-            return localizedString("lostFound.tabLost")
-        case .found:
-            return localizedString("lostFound.tabFound")
-        case .didFound:
-            return localizedString("lostFound.tabDidFound")
-        }
-    }
-
-    var emptyTitle: String {
-        switch self {
-        case .lost:
-            return localizedString("lostFound.emptyLost")
-        case .found:
-            return localizedString("lostFound.emptyFound")
-        case .didFound:
-            return localizedString("lostFound.emptyDidFound")
-        }
-    }
-
-    var emptyMessage: String {
-        switch self {
-        case .lost:
-            return localizedString("lostFound.emptyLostMessage")
-        case .found:
-            return localizedString("lostFound.emptyFoundMessage")
-        case .didFound:
-            return localizedString("lostFound.emptyDidFoundMessage")
-        }
-    }
-}
-
-struct LostFoundDetailView: View {
-    @ObservedObject var viewModel: LostFoundViewModel
-    let itemID: String
-    @EnvironmentObject private var container: AppContainer
-    @Environment(\.dismiss) private var dismiss
-
-    @State private var detail: LostFoundDetail?
-    @State private var isLoading = true
-    @State private var errorMessage: String?
-    @State private var resultMessage: String?
-    @State private var isSubmitting = false
-    @State private var editingDetail: LostFoundDetail?
-    @State private var confirmDidFound = false
-
-    var body: some View {
-        Group {
-            if isLoading {
-                DSLoadingView(text: localizedString("lostFound.detailLoading"))
-            } else if let errorMessage {
-                DSErrorStateView(message: errorMessage) {
-                    Task { await loadDetail() }
-                }
-            } else if let detail {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: DSSpacing.lg) {
-                        if !detail.imageURLs.isEmpty {
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: DSSpacing.sm) {
-                                    ForEach(detail.imageURLs, id: \.self) { imageURL in
-                                        DSRemoteImageView(urlString: imageURL)
-                                            .frame(width: 240, height: 180)
-                                    }
-                                }
-                                .padding(.horizontal, DSSpacing.md)
-                            }
-                            .padding(.horizontal, -DSSpacing.md)
-                        }
-
-                        VStack(alignment: .leading, spacing: DSSpacing.xs) {
-                            DSTag(
-                                text: detail.item.type.displayName,
-                                tint: detail.item.type == .lost ? DSColor.warning : DSColor.primary,
-                                background: detail.item.type == .lost ? DSColor.warning.opacity(0.14) : DSColor.primarySoft
-                            )
-                            Text(detail.item.title)
-                                .font(.title2.weight(.bold))
-                                .foregroundStyle(DSColor.title)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-
-                        DSGroupedSection {
-                            Text(detail.description)
-                                .font(.body)
-                                .foregroundStyle(DSColor.title)
-                                .lineSpacing(4)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.vertical, DSSpacing.sm)
-                        }
-
-                        DSGroupedSection {
-                            HStack(spacing: DSSpacing.sm) {
-                                SocialAvatarView(urlString: detail.ownerAvatarURL, size: 44)
-
-                                VStack(alignment: .leading, spacing: 2) {
-                                    if let authorId = detail.authorId {
-                                        NavigationLink {
-                                            SocialPublicProfileRoute(userID: authorId)
-                                        } label: {
-                                            Text(detail.ownerNickname ?? localizedString("lostFound.publisher"))
-                                                .font(.headline)
-                                                .foregroundStyle(DSColor.primary)
-                                        }
-                                        .buttonStyle(.plain)
-                                    } else {
-                                        Text(detail.ownerNickname ?? localizedString("lostFound.publisher"))
-                                            .font(.headline)
-                                            .foregroundStyle(DSColor.title)
-                                    }
-                                    Text(detail.ownerUsername ?? localizedString("lostFound.publisher"))
-                                        .font(.footnote)
-                                        .foregroundStyle(DSColor.subtitle)
-                                }
-                                Spacer(minLength: 0)
-                            }
-                            .padding(.vertical, DSSpacing.sm)
-
-                            DSRowDivider()
-                            detailRow(title: localizedString("lostFound.type"), value: detail.item.type.displayName)
-                            DSRowDivider()
-                            detailRow(title: localizedString("lostFound.location"), value: detail.item.location)
-                            DSRowDivider()
-                            detailRow(title: localizedString("lostFound.contactHint"), value: detail.contactHint)
-                            DSRowDivider()
-                            detailRow(title: localizedString("lostFound.status"), value: detail.statusText)
-                        }
-
-                        if isOwnedByCurrentUser(detail) {
-                            VStack(alignment: .leading, spacing: DSSpacing.sm) {
-                                if let resultMessage {
-                                    Text(resultMessage)
-                                        .font(.footnote)
-                                        .foregroundStyle(DSColor.primary)
-                                }
-
-                                if detail.item.state == .active {
-                                    Button {
-                                        confirmDidFound = true
-                                    } label: {
-                                        Text(isSubmitting ? localizedString("lostFound.processing") : localizedString("lostFound.markFound"))
-                                            .font(.body.weight(.semibold))
-                                            .frame(maxWidth: .infinity, minHeight: 36)
-                                    }
-                                    .buttonStyle(.borderedProminent)
-                                    .disabled(isSubmitting)
-
-                                    Button {
-                                        editingDetail = detail
-                                    } label: {
-                                        Text(localizedString("lostFound.editInfo"))
-                                            .frame(maxWidth: .infinity, minHeight: 36)
-                                    }
-                                    .buttonStyle(.bordered)
-                                } else {
-                                    Text(LocalizedStringKey("lostFound.itemCompleted"))
-                                        .font(.footnote)
-                                        .foregroundStyle(DSColor.subtitle)
-                                }
-                            }
-                            .buttonBorderShape(.roundedRectangle(radius: DSRadius.control))
-                            .tint(DSColor.primary)
-                        }
-                    }
-                    .padding(DSSpacing.md)
-                }
-                .dsScreenBackground()
-            }
-        }
-        .navigationTitle(localizedString("lostFound.detail"))
-        .confirmationDialog(localizedString("lostFound.confirmMarkFound"), isPresented: $confirmDidFound) {
-            Button(localizedString("lostFound.confirmMarkFoundBtn")) {
-                Task { await markDidFound() }
-            }
-            Button(localizedString("common.cancel"), role: .cancel) {}
-        }
-        .sheet(item: $editingDetail) { detail in
-            NavigationStack {
-                EditLostFoundView(
-                    listViewModel: viewModel,
-                    viewModel: EditLostFoundViewModel(detail: detail)
-                ) {
-                    await loadDetail()
-                    await viewModel.refresh()
-                }
-            }
-        }
-        .task {
-            await loadDetail()
-        }
-    }
-
-    private func loadDetail() async {
-        isLoading = true
-        errorMessage = nil
-
-        defer { isLoading = false }
-
-        do {
-            detail = try await viewModel.fetchDetail(itemID: itemID)
-        } catch {
-            errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("lostFound.detailLoadFailed")
-        }
-    }
-
-    private func isOwnedByCurrentUser(_ detail: LostFoundDetail) -> Bool {
-        guard let currentUsername = container.sessionState.currentUser?.username else { return false }
-        return detail.ownerUsername == currentUsername
-    }
-
-    private func markDidFound() async {
-        isSubmitting = true
-        defer {
-            isSubmitting = false
-            confirmDidFound = false
-        }
-
-        do {
-            try await viewModel.markDidFound(itemID: itemID)
-            resultMessage = localizedString("lostFound.statusUpdated")
-            dismiss()
-        } catch {
-            resultMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("lostFound.updateFailed")
-        }
-    }
-
-    private func detailRow(title: String, value: String) -> some View {
-        DSValueRow(title: title, value: value)
-    }
-}
-
-struct PublishLostFoundView: View {
-    @ObservedObject var listViewModel: LostFoundViewModel
-    @StateObject private var publishViewModel: PublishLostFoundViewModel
-    @Environment(\.dismiss) private var dismiss
-    @State private var selectedPhotoItems: [PhotosPickerItem] = []
-
-    init(
-        listViewModel: LostFoundViewModel,
-        publishViewModel: PublishLostFoundViewModel
-    ) {
-        self.listViewModel = listViewModel
-        _publishViewModel = StateObject(wrappedValue: publishViewModel)
-    }
-
-    var body: some View {
-        Form {
-            Section {
-                Picker(localizedString("lostFound.searchType"), selection: $publishViewModel.selectedType) {
-                    ForEach(LostFoundType.allCases, id: \.rawValue) { type in
-                        Text(type.displayName).tag(type)
-                    }
-                }
-
-                Picker(localizedString("lostFound.itemCategory"), selection: $publishViewModel.selectedItemTypeID) {
-                    ForEach(Array(publishViewModel.itemTypeOptions.enumerated()), id: \.offset) { index, title in
-                        Text(title).tag(index)
-                    }
-                }
-
-                TextField(localizedString("lostFound.itemName"), text: $publishViewModel.title)
-                TextField(localizedString("lostFound.itemDescription"), text: $publishViewModel.descriptionText, axis: .vertical)
-                    .lineLimit(4...6)
-                TextField(publishViewModel.selectedType == .lost ? localizedString("lostFound.lostLocation") : localizedString("lostFound.foundLocation"), text: $publishViewModel.location)
-            } header: {
-                Text(LocalizedStringKey("lostFound.basicInfo"))
-            }
-
-            Section {
-                TextField(localizedString("lostFound.qqOptional"), text: $publishViewModel.qq)
-                    .keyboardType(.numberPad)
-                TextField(localizedString("lostFound.wechatOptional"), text: $publishViewModel.wechat)
-                TextField(localizedString("lostFound.phoneOptional"), text: $publishViewModel.phone)
-                    .keyboardType(.numberPad)
-                Text(LocalizedStringKey("lostFound.contactRequired"))
-                    .font(.caption)
-                    .foregroundStyle(DSColor.subtitle)
-            } header: {
-                Text(LocalizedStringKey("lostFound.contactInfo"))
-            }
-
-            Section {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: DSSpacing.sm) {
-                        ForEach(publishViewModel.images) { image in
-                            ZStack(alignment: .topTrailing) {
-                                previewImageView(image)
-
-                                Button {
-                                    publishViewModel.removeImage(id: image.id)
-                                } label: {
-                                    Image(systemName: "xmark.circle.fill")
-                                        .foregroundStyle(.white, DSColor.danger)
-                                }
-                                .offset(x: 6, y: -6)
-                            }
-                        }
-
-                        if publishViewModel.images.count < 4 {
-                            PhotosPicker(
-                                selection: $selectedPhotoItems,
-                                maxSelectionCount: 4 - publishViewModel.images.count,
-                                matching: .images
-                            ) {
-                                VStack(spacing: DSSpacing.xs) {
-                                    Image(systemName: "photo.badge.plus")
-                                        .font(.title3)
-                                    Text(LocalizedStringKey("lostFound.addImage"))
-                                        .font(.caption)
-                                }
-                                .frame(width: 92, height: 92)
-                                .background(DSColor.fieldBackground)
-                                .clipShape(DSRadius.controlShape)
-                            }
-                        }
-                    }
-                    .padding(.vertical, DSSpacing.xxs)
-                }
-                Text(LocalizedStringKey("lostFound.maxImages"))
-                    .font(.caption)
-                    .foregroundStyle(DSColor.subtitle)
-            } header: {
-                Text(LocalizedStringKey("lostFound.images"))
-            }
-
-            if let failureMessage = publishViewModel.failureMessage {
-                Section {
-                    Text(failureMessage)
-                        .font(.footnote)
-                        .foregroundStyle(DSColor.danger)
-                }
-            }
-        }
-        .dsListBackground()
-        .navigationTitle(localizedString("lostFound.publishTitle"))
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    Task { await publish() }
-                } label: {
-                    if publishViewModel.submitState.isSubmitting {
-                        ProgressView()
-                    } else {
-                        Text(LocalizedStringKey("lostFound.submitBtn"))
-                    }
-                }
-                .disabled(publishViewModel.submitState.isSubmitting || !publishViewModel.isFormValid)
-            }
-        }
-        .onChange(of: selectedPhotoItems) { _, newItems in
-            Task { await loadSelectedImages(from: newItems) }
-        }
-        .alert(localizedString("lostFound.notice"), isPresented: Binding(
-            get: {
-                if case .success = publishViewModel.submitState {
-                    return true
-                }
-                return false
-            },
-            set: { isPresented in
-                if !isPresented {
-                    publishViewModel.submitState = .idle
-                }
-            }
-        )) {
-            Button(localizedString("lostFound.understood")) {
-                publishViewModel.submitState = .idle
-                dismiss()
-            }
-        } message: {
-            Text(publishViewModel.submitState.message ?? "")
-        }
-    }
-
-    private func publish() async {
-        guard let draft = publishViewModel.buildDraft() else { return }
-
-        publishViewModel.submitState = .submitting
-
-        do {
-            try await listViewModel.publish(draft: draft)
-            publishViewModel.submitState = .success(localizedString("lostFound.publishSuccess"))
-        } catch {
-            publishViewModel.submitState = .failure((error as? LocalizedError)?.errorDescription ?? localizedString("lostFound.publishFailed"))
-        }
-    }
-
-    private func loadSelectedImages(from items: [PhotosPickerItem]) async {
-        guard !items.isEmpty else { return }
-
-        for item in items {
-            guard publishViewModel.images.count < 4 else { break }
-            guard let rawData = try? await item.loadTransferable(type: Data.self),
-                  let image = UploadImageAsset.compressedJPEG(from: rawData, fileNamePrefix: "lostfound") else { continue }
-            publishViewModel.addImage(image)
-        }
-
-        selectedPhotoItems = []
-    }
-
-    private func previewImageView(_ image: UploadImageAsset) -> some View {
-        Group {
-            if let uiImage = UIImage(data: image.data) {
-                Image(uiImage: uiImage)
-                    .resizable()
-                    .scaledToFit()
+            .frame(maxWidth: .infinity, minHeight: 280)
+        case .empty(let isFiltered):
+            if isFiltered {
+                DSEmptyStateView(
+                    icon: "shippingbox.circle",
+                    category: .noResults,
+                    title: localizedString("lostFound.emptyFilteredTitle"),
+                    message: localizedString("lostFound.emptyFilteredMessage"),
+                    actionTitle: localizedString("home.allFunctions.clearSearch"),
+                    action: { viewModel.clearFilters() }
+                )
+                .frame(maxWidth: .infinity, minHeight: 280)
             } else {
-                Rectangle()
-                    .fill(DSColor.fieldBackground)
-                    .overlay {
-                        Image(systemName: "photo")
-                            .foregroundStyle(DSColor.subtitle)
-                    }
+                DSEmptyStateView(
+                    icon: "shippingbox.circle",
+                    category: .life,
+                    title: localizedString("lostFound.emptyTitle"),
+                    message: localizedString("lostFound.emptyMessage")
+                )
+                .frame(maxWidth: .infinity, minHeight: 280)
+            }
+        case .content:
+            DSHairlineList(viewModel.filteredItems, showsBottomDivider: true) { item in
+                NavigationLink {
+                    LostFoundDetailView(viewModel: viewModel, itemID: item.id)
+                } label: {
+                    LostFoundItemRow(item: item)
+                }
+                .buttonStyle(DSPressableButtonStyle())
             }
         }
-        .frame(width: 92, height: 92)
-        .background(DSColor.fieldBackground)
-        .clipShape(DSRadius.controlShape)
+    }
+
+    private var publishFloatingButton: some View {
+        Button {
+            isPublishPresented = true
+        } label: {
+            Image(systemName: "plus")
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(DSColor.onPrimary)
+                .frame(width: 56, height: 56)
+                .background(DSColor.primary, in: Circle())
+                .shadow(color: Color.black.opacity(0.16), radius: 8, x: 0, y: 4)
+        }
+        .buttonStyle(DSPressableButtonStyle())
+        .accessibilityLabel(localizedString("lostFound.publish"))
+        .padding(.trailing, DSSpacing.lg)
+        .padding(.bottom, DSSpacing.md)
     }
 }
 
-private struct EditLostFoundView: View {
-    @ObservedObject var listViewModel: LostFoundViewModel
-    @StateObject private var viewModel: EditLostFoundViewModel
-    let onSaved: () async -> Void
-
-    @Environment(\.dismiss) private var dismiss
-
-    init(
-        listViewModel: LostFoundViewModel,
-        viewModel: EditLostFoundViewModel,
-        onSaved: @escaping () async -> Void
-    ) {
-        self.listViewModel = listViewModel
-        _viewModel = StateObject(wrappedValue: viewModel)
-        self.onSaved = onSaved
-    }
+struct LostFoundUnderlineTabs<Tab: Identifiable & Hashable>: View {
+    let tabs: [Tab]
+    @Binding var selected: Tab
+    let title: (Tab) -> String
 
     var body: some View {
-        Form {
-            Section {
-                Picker(localizedString("lostFound.searchType"), selection: $viewModel.selectedType) {
-                    ForEach(LostFoundType.allCases, id: \.rawValue) { type in
-                        Text(type.displayName).tag(type)
+        VStack(spacing: 0) {
+            HStack(spacing: DSSpacing.md) {
+                ForEach(tabs) { tab in
+                    let isSelected = selected == tab
+                    Button {
+                        selected = tab
+                    } label: {
+                        VStack(spacing: 8) {
+                            Text(title(tab))
+                                .font(.subheadline.weight(isSelected ? .semibold : .regular))
+                                .foregroundStyle(isSelected ? DSColor.title : DSColor.subtitle)
+                            Rectangle()
+                                .fill(isSelected ? DSColor.primary : Color.clear)
+                                .frame(height: 2)
+                        }
+                        .fixedSize(horizontal: true, vertical: false)
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
-
-                Picker(localizedString("lostFound.itemCategory"), selection: $viewModel.selectedItemTypeID) {
-                    ForEach(Array(viewModel.itemTypeOptions.enumerated()), id: \.offset) { index, title in
-                        Text(title).tag(index)
-                    }
-                }
-
-                TextField(localizedString("lostFound.itemName"), text: $viewModel.title)
-                TextField(localizedString("lostFound.itemDescription"), text: $viewModel.descriptionText, axis: .vertical)
-                    .lineLimit(4...6)
-                TextField(viewModel.selectedType == .lost ? localizedString("lostFound.lostLocation") : localizedString("lostFound.foundLocation"), text: $viewModel.location)
-            } header: {
-                Text(LocalizedStringKey("lostFound.basicInfo"))
+                Spacer(minLength: 0)
             }
-
-            Section {
-                TextField(localizedString("lostFound.qqOptional"), text: $viewModel.qq)
-                    .keyboardType(.numberPad)
-                TextField(localizedString("lostFound.wechatOptional"), text: $viewModel.wechat)
-                TextField(localizedString("lostFound.phoneOptional"), text: $viewModel.phone)
-                    .keyboardType(.numberPad)
-            } header: {
-                Text(LocalizedStringKey("lostFound.contactInfo"))
-            }
-
-            if let failureMessage = viewModel.failureMessage {
-                Section {
-                    Text(failureMessage)
-                        .font(.footnote)
-                        .foregroundStyle(DSColor.danger)
-                }
-            }
+            DSHairlineDivider()
         }
-        .dsListBackground()
-        .navigationTitle(localizedString("lostFound.editTitle"))
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button(localizedString("common.cancel")) {
-                    dismiss()
+    }
+}
+
+struct LostFoundItemRow: View {
+    let item: LostFoundItem
+
+    var body: some View {
+        DSHairlineRow(verticalPadding: 11) {
+            HStack(alignment: .center, spacing: DSSpacing.sm) {
+                DSRemoteImageView(
+                    urlString: item.previewImageURL,
+                    cornerRadius: DSRadius.control,
+                    accessibilityLabel: item.title
+                )
+                .frame(width: 64, height: 64)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(item.title)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(DSColor.title)
+                        .lineLimit(1)
+
+                    Text("\(item.itemTypeDisplayName()) · \(item.location)")
+                        .font(.caption)
+                        .foregroundStyle(DSColor.subtitle)
+                        .lineLimit(1)
+
+                    if !item.summary.isEmpty {
+                        Text(item.summary)
+                            .font(.caption)
+                            .foregroundStyle(DSColor.subtitle)
+                            .lineLimit(1)
+                    }
+
+                    Text(item.createdAt)
+                        .font(.caption2)
+                        .monospacedDigit()
+                        .foregroundStyle(DSColor.tertiaryText)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                VStack(alignment: .trailing, spacing: 4) {
+                    LostFoundTypePill(type: item.type)
+
+                    if item.state != .active {
+                        LostFoundStatePill(state: item.state)
+                    }
                 }
             }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button(viewModel.submitState.isSubmitting ? localizedString("lostFound.saving") : localizedString("common.save")) {
-                    Task { await submit() }
-                }
-                .disabled(viewModel.submitState.isSubmitting || !viewModel.isFormValid)
-            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+}
+
+struct LostFoundTypePill: View {
+    let type: LostFoundType
+
+    var body: some View {
+        Text(type.displayName)
+            .font(.caption.weight(.medium))
+            .foregroundStyle(type == .lost ? DSColor.kapok : DSColor.primaryInk)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(
+                type == .lost ? DSColor.kapokSoft : DSColor.primarySoft,
+                in: Capsule()
+            )
+    }
+}
+
+struct LostFoundStatePill: View {
+    let state: LostFoundItemState
+    var customTitle: String? = nil
+
+    var body: some View {
+        Text(customTitle ?? state.title)
+            .font(.caption2.weight(.medium))
+            .foregroundStyle(foreground)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(background, in: Capsule())
+    }
+
+    private var foreground: Color {
+        switch state {
+        case .active:
+            return DSColor.primaryInk
+        case .resolved, .unknown:
+            return DSColor.subtitle
+        case .systemDeleted:
+            return DSColor.kapok
         }
     }
 
-    private func submit() async {
-        guard let draft = viewModel.buildDraft() else { return }
-        viewModel.submitState = .submitting
+    private var background: Color {
+        switch state {
+        case .active:
+            return DSColor.primarySoft
+        case .resolved, .unknown:
+            return DSColor.surface
+        case .systemDeleted:
+            return DSColor.kapokSoft
+        }
+    }
+}
 
-        do {
-            try await listViewModel.update(itemID: viewModel.itemID, draft: draft)
-            viewModel.submitState = .success(localizedString("lostFound.updateSuccess"))
-            await onSaved()
-            dismiss()
-        } catch {
-            viewModel.submitState = .failure((error as? LocalizedError)?.errorDescription ?? localizedString("lostFound.saveFailed"))
+struct LostFoundModeSegment: View {
+    @Binding var selectedType: LostFoundType
+
+    var body: some View {
+        HStack(spacing: DSSpacing.xs) {
+            ForEach(LostFoundType.allCases, id: \.rawValue) { type in
+                let isSelected = selectedType == type
+                Button {
+                    selectedType = type
+                } label: {
+                    Text(type.displayName)
+                        .font(.subheadline.weight(isSelected ? .medium : .regular))
+                        .foregroundStyle(isSelected ? DSColor.onPrimary : DSColor.subtitle)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 7)
+                        .background(
+                            isSelected ? DSColor.primary : DSColor.background,
+                            in: Capsule()
+                        )
+                        .overlay(
+                            Capsule()
+                                .strokeBorder(isSelected ? DSColor.primary : DSColor.border, lineWidth: 1)
+                        )
+                }
+                .buttonStyle(DSPressableButtonStyle())
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+            Spacer(minLength: 0)
         }
     }
 }
