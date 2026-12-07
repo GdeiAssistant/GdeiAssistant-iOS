@@ -165,7 +165,7 @@ final class HomeViewModel: ObservableObject {
         }
     }
 
-    static var campusCalendar: Calendar {
+    nonisolated static var campusCalendar: Calendar {
         SchedulePresentation.campusCalendar
     }
 
