@@ -13,6 +13,7 @@ enum AppDestination: Hashable {
     case library
     case cet
     case evaluate
+    case pe
     case spare
     case graduateExam
     case news
@@ -48,6 +49,8 @@ extension AppDestination {
             return "cet"
         case .evaluate:
             return "evaluate"
+        case .pe:
+            return "pe"
         case .spare:
             return "spare"
         case .graduateExam:
@@ -80,6 +83,7 @@ extension AppDestination {
         case .library: return "feature.library"
         case .cet: return "feature.cet"
         case .evaluate: return "feature.evaluate"
+        case .pe: return "feature.pe"
         case .spare: return "feature.spare"
         case .graduateExam: return "feature.graduateExam"
         case .news: return "feature.news"
@@ -123,6 +127,8 @@ extension AppDestination {
             return "doc.text.magnifyingglass"
         case .evaluate:
             return "checkmark.seal"
+        case .pe:
+            return "figure.run"
         case .spare:
             return "building.2"
         case .graduateExam:

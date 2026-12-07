@@ -122,7 +122,7 @@ final class MockUISmokeTests: XCTestCase {
         allFunctions.tap()
         XCTAssertTrue(app.navigationBars["全部功能"].waitForExistence(timeout: 10))
         let entryIDs = [
-            "grade", "schedule", "cet", "graduateExam", "spare", "library", "card", "data_center", "evaluate",
+            "grade", "schedule", "cet", "graduateExam", "spare", "library", "card", "data_center", "evaluate", "pe",
             "marketplace", "delivery", "lost_found", "secret", "dating", "express", "topic", "photograph"
         ]
         for id in entryIDs {

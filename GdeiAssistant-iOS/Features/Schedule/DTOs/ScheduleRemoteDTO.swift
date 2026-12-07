@@ -22,3 +22,24 @@ struct ScheduleEntryDTO: Decodable {
     let scheduleWeek: String?
     let isCustom: Bool?
 }
+
+struct SectionTimesDTO: Decodable {
+    let version: String
+    let effectiveFrom: String
+    let reference: Bool
+    let timeZone: String
+    let defaultCampus: String
+    let campuses: [CampusSectionTimesDTO]
+}
+
+struct CampusSectionTimesDTO: Decodable {
+    let id: String
+    let name: String
+    let periods: [SectionPeriodTimeDTO]
+}
+
+struct SectionPeriodTimeDTO: Decodable {
+    let number: Int
+    let start: String
+    let end: String
+}

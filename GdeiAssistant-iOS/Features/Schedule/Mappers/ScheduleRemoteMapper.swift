@@ -1,6 +1,29 @@
 import Foundation
 
 enum ScheduleRemoteMapper {
+    static func mapSectionTimes(_ dto: SectionTimesDTO) -> SectionTimes {
+        SectionTimes(
+            version: dto.version,
+            effectiveFrom: dto.effectiveFrom,
+            reference: dto.reference,
+            timeZone: dto.timeZone,
+            defaultCampus: dto.defaultCampus,
+            campuses: dto.campuses.map { campus in
+                CampusSectionTimes(
+                    id: campus.id,
+                    name: campus.name,
+                    periods: campus.periods.map { period in
+                        SectionPeriodTime(
+                            number: period.number,
+                            start: period.start,
+                            end: period.end
+                        )
+                    }
+                )
+            }
+        )
+    }
+
     static func mapSchedule(
         _ dto: ScheduleQueryResultDTO,
         requestedWeekIndex: Int

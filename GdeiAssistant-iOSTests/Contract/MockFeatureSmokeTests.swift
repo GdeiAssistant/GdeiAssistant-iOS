@@ -11,12 +11,12 @@ final class MockFeatureSmokeTests: XCTestCase {
     func testHomeAllFunctionsRetainsOriginalSeventeenDestinationsAndGroups() {
         XCTAssertEqual(HomeEntryConfig.allSections.map(\.section), [.campusServices, .campusLife])
         XCTAssertEqual(HomeEntryConfig.campusServices.map(\.destination), [
-            .grade, .schedule, .cet, .graduateExam, .spare, .library, .card, .dataCenter, .evaluate
+            .grade, .schedule, .cet, .graduateExam, .spare, .library, .card, .dataCenter, .evaluate, .pe
         ])
         XCTAssertEqual(HomeEntryConfig.campusLife.map(\.destination), [
             .marketplace, .delivery, .lostFound, .secret, .dating, .express, .topic, .photograph
         ])
-        XCTAssertEqual(Set(HomeEntryConfig.allEntries.map(\.destination)).count, 17)
+        XCTAssertEqual(Set(HomeEntryConfig.allEntries.map(\.destination)).count, 18)
     }
 
     func testHomeDateLabelUsesCampusDayAndWeekdayWithoutYear() throws {
@@ -312,8 +312,11 @@ final class MockFeatureSmokeTests: XCTestCase {
         let gradeReport = try await MockGradeRepository().fetchGrades(yearIndex: 3)
         XCTAssertFalse(gradeReport.terms.isEmpty)
 
-        let schedule = try await MockScheduleRepository().fetchWeeklySchedule(weekIndex: 6)
+        let scheduleRepository = MockScheduleRepository()
+        let schedule = try await scheduleRepository.fetchWeeklySchedule(weekIndex: 6)
         XCTAssertFalse(schedule.days.isEmpty)
+        let sectionTimes = try await scheduleRepository.fetchSectionTimes()
+        XCTAssertFalse(sectionTimes.campuses.isEmpty)
 
         let cetRepository = MockCETRepository()
         let captcha = try await cetRepository.fetchCaptchaImageBase64()

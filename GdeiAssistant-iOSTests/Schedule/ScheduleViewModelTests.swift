@@ -194,6 +194,91 @@ final class ScheduleViewModelTests: XCTestCase {
         )
         XCTAssertEqual(sundayModel.selectedDayOfWeek, 7)
     }
+
+    func testScheduleViewModelHighlightsNextCourseAndComputesTomorrowSummary() async throws {
+        // 2026-10-12 Monday 11:00 Beijing (03:00Z): period 1-2 ended at 10:00, period 5-6 starts at 14:30.
+        let mondayLateMorning = try beijingDate("2026-10-12T03:00:00Z")
+        let morning = course("morning", day: 1, section: 1)
+        let afternoon = course("afternoon", day: 1, section: 5)
+        let tuesdayFirst = course("tuesday", day: 2, section: 3)
+        let repository = ScheduleViewModelRepositoryStub(
+            schedule: schedule(
+                weekIndex: 8,
+                days: [
+                    day(1, courses: [morning, afternoon]),
+                    day(2, courses: [tuesdayFirst])
+                ]
+            ),
+            sectionTimes: MockFactory.makeSectionTimes()
+        )
+        let viewModel = ScheduleViewModel(repository: repository, now: { mondayLateMorning })
+        await viewModel.loadIfNeeded()
+
+        XCTAssertEqual(viewModel.startTimeText(for: morning), "08:30")
+        XCTAssertEqual(viewModel.startTimeText(for: afternoon), "14:30")
+        XCTAssertEqual(viewModel.firstCourseIDOfToday(for: 1), "morning")
+        XCTAssertNil(viewModel.firstCourseIDOfToday(for: 2))
+        XCTAssertEqual(viewModel.highlightedCourseID(for: 1), "afternoon")
+        XCTAssertNil(viewModel.highlightedCourseID(for: 2))
+
+        let tomorrow = try XCTUnwrap(viewModel.tomorrowSummary())
+        XCTAssertEqual(tomorrow.count, 1)
+        XCTAssertEqual(tomorrow.firstStartTime, "10:20")
+    }
+
+    func testTodayMarkersSkipCoursesNotRunningThisWeek() async throws {
+        // Monday 07:00 Beijing, week 8: "elective" only runs in week 9.
+        let mondayMorning = try beijingDate("2026-10-11T23:00:00Z")
+        let elective = course("elective", day: 1, section: 1, weeks: [9])
+        let maths = course("maths", day: 1, section: 1, weeks: [8])
+        let repository = ScheduleViewModelRepositoryStub(
+            schedule: schedule(weekIndex: 8, days: [day(1, courses: [elective, maths])]),
+            sectionTimes: MockFactory.makeSectionTimes()
+        )
+        let viewModel = ScheduleViewModel(repository: repository, now: { mondayMorning })
+        await viewModel.loadIfNeeded()
+
+        XCTAssertEqual(viewModel.firstCourseIDOfToday(for: 1), "maths")
+        XCTAssertEqual(viewModel.highlightedCourseID(for: 1), "maths")
+    }
+
+    func testTomorrowSummarySkipsCoursesNotRunningThisWeek() async throws {
+        // Monday 07:00 Beijing, week 8: on Tuesday only "physics" runs this week.
+        let mondayMorning = try beijingDate("2026-10-11T23:00:00Z")
+        let earlyElective = course("elective", day: 2, section: 1, weeks: [9])
+        let physics = course("physics", day: 2, section: 3, weeks: [8])
+        let repository = ScheduleViewModelRepositoryStub(
+            schedule: schedule(weekIndex: 8, days: [day(1, courses: []), day(2, courses: [earlyElective, physics])]),
+            sectionTimes: MockFactory.makeSectionTimes()
+        )
+        let viewModel = ScheduleViewModel(repository: repository, now: { mondayMorning })
+        await viewModel.loadIfNeeded()
+
+        let tomorrow = try XCTUnwrap(viewModel.tomorrowSummary())
+        XCTAssertEqual(tomorrow.count, 1)
+        XCTAssertEqual(tomorrow.firstStartTime, "10:20")
+    }
+
+    func testScheduleViewModelReusesSessionCachedSectionTimes() async throws {
+        let monday = try beijingDate("2026-10-12T03:00:00Z")
+        let repository = ScheduleViewModelRepositoryStub(
+            schedule: schedule(
+                weekIndex: 8,
+                days: [day(1, courses: [course("morning", day: 1, section: 1)])]
+            ),
+            sectionTimes: MockFactory.makeSectionTimes(),
+            cachesSectionTimes: true
+        )
+
+        let firstViewModel = ScheduleViewModel(repository: repository, now: { monday })
+        await firstViewModel.loadIfNeeded()
+        XCTAssertEqual(repository.sectionTimesRequests, 1)
+
+        let secondViewModel = ScheduleViewModel(repository: repository, now: { monday })
+        XCTAssertNotNil(secondViewModel.sectionTimes)
+        await secondViewModel.loadIfNeeded()
+        XCTAssertEqual(repository.sectionTimesRequests, 1)
+    }
 }
 
 private final class MutableScheduleClock {
@@ -207,10 +292,20 @@ private final class MutableScheduleClock {
 @MainActor
 private final class ScheduleViewModelRepositoryStub: ScheduleRepository {
     private let base: WeeklySchedule
+    private let sectionTimes: SectionTimes?
+    private let cachesSectionTimes: Bool
+    private(set) var cachedSectionTimes: SectionTimes?
+    private(set) var sectionTimesRequests = 0
     private(set) var requestedWeeks: [Int?] = []
 
-    init(schedule: WeeklySchedule) {
+    init(
+        schedule: WeeklySchedule,
+        sectionTimes: SectionTimes? = nil,
+        cachesSectionTimes: Bool = false
+    ) {
         self.base = schedule
+        self.sectionTimes = sectionTimes
+        self.cachesSectionTimes = cachesSectionTimes
     }
 
     nonisolated deinit {}
@@ -224,5 +319,19 @@ private final class ScheduleViewModelRepositoryStub: ScheduleRepository {
     func fetchCurrentWeeklySchedule() async throws -> WeeklySchedule {
         requestedWeeks.append(nil)
         return base
+    }
+
+    func fetchSectionTimes() async throws -> SectionTimes {
+        if cachesSectionTimes, let cachedSectionTimes {
+            return cachedSectionTimes
+        }
+        sectionTimesRequests += 1
+        guard let sectionTimes else {
+            throw ScheduleSectionTimesError.unavailable
+        }
+        if cachesSectionTimes {
+            cachedSectionTimes = sectionTimes
+        }
+        return sectionTimes
     }
 }

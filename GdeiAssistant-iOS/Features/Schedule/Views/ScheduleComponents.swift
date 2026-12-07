@@ -314,6 +314,7 @@ struct ScheduleDayStrip: View {
     let onSelect: (Int) -> Void
 
     private var design = ScheduleDesign()
+    @ScaledMetric(relativeTo: .headline) private var dayNumberSize: CGFloat = 17
 
     init(
         days: [CourseDaySection],
@@ -332,7 +333,7 @@ struct ScheduleDayStrip: View {
     }
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 4) {
             ForEach(days) { day in
                 dayButton(day)
             }
@@ -344,37 +345,33 @@ struct ScheduleDayStrip: View {
         return Button {
             onSelect(day.dayOfWeek)
         } label: {
-            VStack(spacing: 4) {
+            VStack(spacing: 3) {
                 Text(shortWeekday(day.dayOfWeek))
-                    .font(design.label)
+                    .font(.caption)
+                    .foregroundStyle(selected ? design.onPrimary.opacity(0.85) : DSColor.subtitle)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
 
                 if let number = dayDateNumber(day.dayOfWeek) {
                     Text("\(number)")
-                        .font(design.roomCode)
-                        .monospacedDigit()
+                        .font(DSTypography.keyNumberSerif(dayNumberSize, weight: .semibold))
+                        .foregroundStyle(selected ? design.onPrimary : DSColor.title)
                         .lineLimit(1)
                 }
 
                 Circle()
                     .fill(dotColor(selected: selected, hasCourses: hasCourses(day.dayOfWeek)))
-                    .frame(width: 5, height: 5)
-                    .padding(.top, 2)
+                    .frame(width: 4, height: 4)
+                    .padding(.top, 1)
             }
-            .frame(maxWidth: .infinity, minHeight: 58)
+            .frame(maxWidth: .infinity, minHeight: 54)
             .padding(.vertical, 6)
             .background(
                 selected
                     ? design.primary
-                    : (showsBackgroundImage ? DSColor.surface.opacity(0.36) : DSColor.surface),
-                in: RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous)
+                    : (showsBackgroundImage ? DSColor.surface.opacity(0.36) : Color.clear),
+                in: RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
             )
-            .overlay(
-                RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous)
-                    .strokeBorder(selected ? Color.clear : DSColor.border, lineWidth: 1)
-            )
-            .foregroundStyle(selected ? design.onPrimary : DSColor.title)
         }
         .buttonStyle(DSPressableButtonStyle())
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -392,5 +389,106 @@ struct ScheduleDayStrip: View {
         let symbols = calendar.shortWeekdaySymbols
         guard !symbols.isEmpty else { return "\(dayOfWeek)" }
         return symbols[(dayOfWeek % 7 + 7) % 7]
+    }
+}
+
+/// Deterministic Lingnan course palette index from the course name.
+func scheduleCoursePaletteIndex(for courseName: String) -> Int {
+    courseName.unicodeScalars.reduce(0) { ($0 &* 31) &+ Int($1.value) }
+}
+
+/// v4 timeline course row: trailing-aligned serif section & optional start time
+/// beside a tinted course block with a 3pt left stripe and optional kapok ring.
+struct ScheduleV4CourseRow: View {
+    let course: CourseItem
+    let startTimeText: String?
+    let isFirstOfToday: Bool
+    let isHighlighted: Bool
+    let usesTranslucentFill: Bool
+    let onTap: () -> Void
+
+    @ScaledMetric(relativeTo: .subheadline) private var sectionFontSize: CGFloat = 15
+    @ScaledMetric(relativeTo: .body) private var timeColumnWidth: CGFloat = 46
+
+    private var palette: DSColor.CoursePalette {
+        DSColor.coursePalette(for: scheduleCoursePaletteIndex(for: course.courseName))
+    }
+
+    private var metadataLine: String {
+        [
+            course.location.trimmingCharacters(in: .whitespacesAndNewlines),
+            course.teacherName.trimmingCharacters(in: .whitespacesAndNewlines)
+        ]
+        .filter { !$0.isEmpty }
+        .joined(separator: " · ")
+    }
+
+    var body: some View {
+        Button(action: onTap) {
+            HStack(alignment: .top, spacing: DSSpacing.sm) {
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(SchedulePresentation.sectionLabel(
+                        startSection: course.startSection,
+                        endSection: course.endSection
+                    ))
+                    .font(DSTypography.keyNumberSerif(sectionFontSize, weight: .semibold))
+                    .foregroundStyle(DSColor.title)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+
+                    if let startTimeText, !startTimeText.isEmpty {
+                        Text(startTimeText)
+                            .font(.caption2)
+                            .monospacedDigit()
+                            .foregroundStyle(DSColor.subtitle)
+                            .lineLimit(1)
+                    }
+                }
+                .frame(width: timeColumnWidth, alignment: .trailing)
+                .padding(.top, 6)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    if isFirstOfToday {
+                        Text(localizedString("schedule.firstOfDay"))
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(palette.ink)
+                            .lineLimit(1)
+                    }
+
+                    Text(course.courseName)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(palette.ink)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    if !metadataLine.isEmpty {
+                        Text(metadataLine)
+                            .font(.caption)
+                            .foregroundStyle(palette.ink.opacity(0.85))
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(usesTranslucentFill ? palette.background.opacity(0.82) : palette.background)
+                .overlay(alignment: .leading) {
+                    palette.stripe.frame(width: 3)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous))
+                .padding(isHighlighted ? 2 : 0)
+                .overlay {
+                    if isHighlighted {
+                        RoundedRectangle(cornerRadius: DSRadius.control + 2, style: .continuous)
+                            .strokeBorder(DSColor.kapok, lineWidth: 1.5)
+                    }
+                }
+            }
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(DSPressableButtonStyle())
+        .accessibilityElement(children: .combine)
     }
 }

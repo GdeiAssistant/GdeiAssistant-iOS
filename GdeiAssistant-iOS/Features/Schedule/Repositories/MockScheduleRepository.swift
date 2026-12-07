@@ -16,5 +16,9 @@ final class MockScheduleRepository: ScheduleRepository {
         // The existing synthetic dataset uses week 6; production resolves it on the server.
         try await fetchWeeklySchedule(weekIndex: 6)
     }
+
+    func fetchSectionTimes() async throws -> SectionTimes {
+        MockFactory.makeSectionTimes()
+    }
 }
 #endif
