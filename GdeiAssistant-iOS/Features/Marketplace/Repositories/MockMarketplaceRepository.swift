@@ -20,7 +20,12 @@ final class MockMarketplaceRepository: MarketplaceRepository {
             return items
         }
         let typeName = MarketplaceRemoteMapper.displayName(forType: typeID)
-        return items.filter { $0.tags.contains(typeName) }
+        return items.filter { item in
+            if let itemTypeID = item.typeID {
+                return itemTypeID == typeID
+            }
+            return item.tags.contains(typeName)
+        }
     }
 
     func searchItems(keyword: String, start: Int) async throws -> [MarketplaceItem] {

@@ -1,13 +1,27 @@
 import Foundation
 import Combine
 
+enum LostFoundListDisplayState: Equatable {
+    case loading
+    case error(String)
+    case empty(isFiltered: Bool)
+    case content
+}
+
 @MainActor
 final class LostFoundViewModel: ObservableObject {
     @Published var items: [LostFoundItem] = []
+    @Published var selectedLostTypeFilter: LostFoundListFilter = .all
+    @Published var selectedItemTypeID: Int?
+    @Published var searchQuery = ""
     @Published var isLoading = false
     @Published var errorMessage: String?
+    @Published private(set) var hasLoadedOnce = false
 
     private let repository: any LostFoundRepository
+    private var requestGeneration = 0
+    private var requestedEditItemID: String?
+    private var editRequestGeneration = 0
 
     init(repository: any LostFoundRepository) {
         self.repository = repository
@@ -17,26 +31,136 @@ final class LostFoundViewModel: ObservableObject {
     // back-deployment crash on synchronous release (swiftlang/swift#87316).
     nonisolated deinit {}
 
+    var itemTypeOptions: [(id: Int, title: String)] {
+        LostFoundRemoteMapper.itemTypes.enumerated().map { (id: $0.offset, title: $0.element) }
+    }
+
+    var lostTypeOptions: [LostFoundType] {
+        LostFoundType.allCases
+    }
+
+    var isFiltering: Bool {
+        selectedLostTypeFilter != .all
+            || selectedItemTypeID != nil
+            || !searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    var filteredItems: [LostFoundItem] {
+        Self.filter(
+            items: items,
+            lostType: selectedLostTypeFilter.lostType,
+            itemTypeID: selectedItemTypeID,
+            searchQuery: searchQuery
+        )
+    }
+
+    var displayState: LostFoundListDisplayState {
+        if isLoading && filteredItems.isEmpty {
+            return .loading
+        }
+        if let errorMessage, filteredItems.isEmpty {
+            return .error(errorMessage)
+        }
+        if filteredItems.isEmpty {
+            return .empty(isFiltered: isFiltering)
+        }
+        return .content
+    }
+
+    static func filter(
+        items: [LostFoundItem],
+        lostType: LostFoundType?,
+        itemTypeID: Int?,
+        searchQuery: String
+    ) -> [LostFoundItem] {
+        let keyword = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        return items.filter { item in
+            if let lostType, item.type != lostType {
+                return false
+            }
+            if let itemTypeID, item.itemTypeID != itemTypeID {
+                return false
+            }
+            if !keyword.isEmpty {
+                let typeLabel = LostFoundRemoteMapper.displayName(forItemType: item.itemTypeID)
+                let matches = item.title.localizedCaseInsensitiveContains(keyword)
+                    || item.summary.localizedCaseInsensitiveContains(keyword)
+                    || (item.fullDescription?.localizedCaseInsensitiveContains(keyword) ?? false)
+                    || item.location.localizedCaseInsensitiveContains(keyword)
+                    || typeLabel.localizedCaseInsensitiveContains(keyword)
+                if !matches {
+                    return false
+                }
+            }
+            return true
+        }
+    }
+
+    func clearSearch() {
+        searchQuery = ""
+    }
+
+    func clearFilters() {
+        selectedLostTypeFilter = .all
+        selectedItemTypeID = nil
+        searchQuery = ""
+    }
+
     func loadIfNeeded() async {
-        guard items.isEmpty else { return }
+        guard !hasLoadedOnce, items.isEmpty else { return }
         await refresh()
     }
 
     func refresh() async {
+        requestGeneration += 1
+        let generation = requestGeneration
         isLoading = true
         errorMessage = nil
 
-        defer { isLoading = false }
-
         do {
-            items = try await repository.fetchItems()
+            let fetched = try await repository.fetchItems()
+            guard generation == requestGeneration else { return }
+            items = fetched
+            hasLoadedOnce = true
+            isLoading = false
+        } catch is CancellationError {
+            guard generation == requestGeneration else { return }
+            isLoading = false
         } catch {
+            guard generation == requestGeneration else { return }
             errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("lostFound.vm.loadFailed")
+            isLoading = false
         }
     }
 
     func fetchDetail(itemID: String) async throws -> LostFoundDetail {
         try await repository.fetchDetail(itemID: itemID)
+    }
+
+    func fetchDetailForEditing(itemID: String) async throws -> LostFoundDetail? {
+        editRequestGeneration += 1
+        let generation = editRequestGeneration
+        requestedEditItemID = itemID
+
+        do {
+            let detail = try await repository.fetchDetail(itemID: itemID)
+            guard generation == editRequestGeneration, requestedEditItemID == itemID else {
+                return nil
+            }
+            return detail
+        } catch is CancellationError {
+            return nil
+        } catch {
+            guard generation == editRequestGeneration, requestedEditItemID == itemID else {
+                return nil
+            }
+            throw error
+        }
+    }
+
+    func cancelPendingEditRequest() {
+        editRequestGeneration += 1
+        requestedEditItemID = nil
     }
 
     func fetchMySummary() async throws -> LostFoundPersonalSummary {

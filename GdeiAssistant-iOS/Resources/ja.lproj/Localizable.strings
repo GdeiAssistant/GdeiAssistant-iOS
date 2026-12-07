@@ -1957,3 +1957,29 @@
 "dataCenter.copy" = "コピー";
 "dataCenter.copiedToast" = "クリップボードにコピーしました";
 "delivery.eyebrow" = "代理受取 · 受注 · 投稿";
+
+/* Mobile design v4 — Marketplace & Lost and Found */
+"marketplace.eyebrow" = "書籍・デジタル・学内移動・生活娯楽";
+"marketplace.emptyFilteredTitle" = "該当する商品がありません";
+"marketplace.emptyFilteredMessage" = "別のキーワードやカテゴリーを試すか、条件をクリアして全商品を表示してください。";
+"marketplace.copyContact" = "出品者に連絡";
+"marketplace.copyQQ" = "QQをコピー";
+"marketplace.copyPhone" = "電話番号をコピー";
+"marketplace.contactCopied" = "連絡先をクリップボードにコピーしました";
+"marketplace.chooseContactToCopy" = "コピーする連絡先を選択";
+"marketplace.imagePreview" = "画像プレビュー";
+"marketplace.pricePlaceholder" = "例：35";
+"marketplace.formHint" = "対面でスムーズに取引できるよう、状態・受け渡し場所・連絡先を正確に入力してください。";
+"lostFound.eyebrow" = "紛失届 · 拾得物";
+"lostFound.filter.all" = "すべて";
+"lostFound.filter.allItems" = "すべての品目";
+"lostFound.searchPlaceholder" = "品名・場所・説明を検索";
+"lostFound.emptyFilteredTitle" = "該当する投稿がありません";
+"lostFound.emptyFilteredMessage" = "別のキーワードやカテゴリーを試すか、条件をクリアして全件表示してください。";
+"lostFound.copyContact" = "連絡先をコピー";
+"lostFound.copyQQ" = "QQをコピー";
+"lostFound.copyWechat" = "WeChat IDをコピー";
+"lostFound.copyPhone" = "電話番号をコピー";
+"lostFound.contactCopied" = "連絡先をクリップボードにコピーしました";
+"lostFound.chooseContactToCopy" = "コピーする連絡先を選択";
+"lostFound.imagePreview" = "画像プレビュー";

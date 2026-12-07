@@ -1,15 +1,27 @@
 import Foundation
 import Combine
 
+enum MarketplaceListDisplayState: Equatable {
+    case loading
+    case error(String)
+    case empty(isFiltered: Bool)
+    case content
+}
+
 @MainActor
 final class MarketplaceViewModel: ObservableObject {
     @Published var items: [MarketplaceItem] = []
     @Published var selectedTypeID: Int?
     @Published var searchQuery = ""
+    @Published private(set) var submittedSearchQuery = ""
     @Published var isLoading = false
     @Published var errorMessage: String?
+    @Published private(set) var hasLoadedOnce = false
 
     private let repository: any MarketplaceRepository
+    private var requestGeneration = 0
+    private var requestedEditItemID: String?
+    private var editRequestGeneration = 0
 
     init(repository: any MarketplaceRepository) {
         self.repository = repository
@@ -23,41 +35,124 @@ final class MarketplaceViewModel: ObservableObject {
         MarketplaceRemoteMapper.itemTypes.enumerated().map { (id: $0.offset, title: $0.element) }
     }
 
+    var isFiltering: Bool {
+        !submittedSearchQuery.isEmpty || selectedTypeID != nil
+    }
+
+    var displayState: MarketplaceListDisplayState {
+        if isLoading && items.isEmpty {
+            return .loading
+        }
+        if let errorMessage, items.isEmpty {
+            return .error(errorMessage)
+        }
+        if items.isEmpty {
+            return .empty(isFiltered: isFiltering)
+        }
+        return .content
+    }
+
     func loadIfNeeded() async {
-        guard items.isEmpty else { return }
+        guard !hasLoadedOnce, items.isEmpty else { return }
         await refresh()
     }
 
     func refresh() async {
+        requestGeneration += 1
+        let generation = requestGeneration
+        let activeKeyword = submittedSearchQuery
+        let targetTypeID = selectedTypeID
+
         isLoading = true
         errorMessage = nil
 
-        defer { isLoading = false }
-
         do {
-            let trimmed = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !trimmed.isEmpty {
-                items = try await repository.searchItems(keyword: trimmed, start: 0)
+            let fetched: [MarketplaceItem]
+            if !activeKeyword.isEmpty {
+                fetched = try await repository.searchItems(keyword: activeKeyword, start: 0)
             } else {
-                items = try await repository.fetchItems(typeID: selectedTypeID)
+                fetched = try await repository.fetchItems(typeID: targetTypeID)
             }
+            guard generation == requestGeneration else { return }
+            items = fetched
+            hasLoadedOnce = true
+            isLoading = false
+        } catch is CancellationError {
+            guard generation == requestGeneration else { return }
+            isLoading = false
         } catch {
+            guard generation == requestGeneration else { return }
             errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("marketplace.listLoadFailed")
+            isLoading = false
         }
     }
 
+    func selectType(_ typeID: Int?) async {
+        let changed = selectedTypeID != typeID || !submittedSearchQuery.isEmpty
+        selectedTypeID = typeID
+        submittedSearchQuery = ""
+        if !searchQuery.isEmpty {
+            searchQuery = ""
+        }
+        if changed {
+            items = []
+        }
+        await refresh()
+    }
+
     func search() async {
+        submittedSearchQuery = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         selectedTypeID = nil
+        items = []
         await refresh()
     }
 
     func clearSearch() async {
+        let hadSubmittedSearch = !submittedSearchQuery.isEmpty
         searchQuery = ""
+        submittedSearchQuery = ""
+        if hadSubmittedSearch {
+            items = []
+            await refresh()
+        }
+    }
+
+    func clearFilters() async {
+        searchQuery = ""
+        submittedSearchQuery = ""
+        selectedTypeID = nil
+        items = []
         await refresh()
     }
 
     func fetchDetail(itemID: String) async throws -> MarketplaceDetail {
         try await repository.fetchItemDetail(itemID: itemID)
+    }
+
+    func fetchDetailForEditing(itemID: String) async throws -> MarketplaceDetail? {
+        editRequestGeneration += 1
+        let generation = editRequestGeneration
+        requestedEditItemID = itemID
+
+        do {
+            let detail = try await repository.fetchItemDetail(itemID: itemID)
+            guard generation == editRequestGeneration, requestedEditItemID == itemID else {
+                return nil
+            }
+            return detail
+        } catch is CancellationError {
+            return nil
+        } catch {
+            guard generation == editRequestGeneration, requestedEditItemID == itemID else {
+                return nil
+            }
+            throw error
+        }
+    }
+
+    func cancelPendingEditRequest() {
+        editRequestGeneration += 1
+        requestedEditItemID = nil
     }
 
     func fetchMySummary() async throws -> MarketplacePersonalSummary {

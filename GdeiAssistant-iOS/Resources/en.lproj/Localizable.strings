@@ -1957,3 +1957,29 @@
 "dataCenter.copy" = "Copy";
 "dataCenter.copiedToast" = "Copied to clipboard";
 "delivery.eyebrow" = "Pickup · Accept · Post";
+
+/* Mobile design v4 — Marketplace & Lost and Found */
+"marketplace.eyebrow" = "Books · Digital · Campus Mobility · Lifestyle";
+"marketplace.emptyFilteredTitle" = "No matching items";
+"marketplace.emptyFilteredMessage" = "Try another keyword or category, or clear filters to browse all items.";
+"marketplace.copyContact" = "Contact Seller";
+"marketplace.copyQQ" = "Copy QQ";
+"marketplace.copyPhone" = "Copy Phone";
+"marketplace.contactCopied" = "Contact copied to clipboard";
+"marketplace.chooseContactToCopy" = "Choose contact to copy";
+"marketplace.imagePreview" = "Image Preview";
+"marketplace.pricePlaceholder" = "e.g. 35";
+"marketplace.formHint" = "Enter accurate condition, pickup location, and contact details for smooth campus meetup.";
+"lostFound.eyebrow" = "Lost Notices · Found Items";
+"lostFound.filter.all" = "All";
+"lostFound.filter.allItems" = "All Items";
+"lostFound.searchPlaceholder" = "Search item name, location, or description";
+"lostFound.emptyFilteredTitle" = "No matching posts";
+"lostFound.emptyFilteredMessage" = "Try another keyword or category, or clear filters to view all posts.";
+"lostFound.copyContact" = "Copy Contact";
+"lostFound.copyQQ" = "Copy QQ";
+"lostFound.copyWechat" = "Copy WeChat";
+"lostFound.copyPhone" = "Copy Phone";
+"lostFound.contactCopied" = "Contact copied to clipboard";
+"lostFound.chooseContactToCopy" = "Choose contact to copy";
+"lostFound.imagePreview" = "Image Preview";

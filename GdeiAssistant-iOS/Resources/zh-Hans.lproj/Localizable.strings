@@ -1957,3 +1957,29 @@
 "dataCenter.copy" = "复制";
 "dataCenter.copiedToast" = "已复制到剪贴板";
 "delivery.eyebrow" = "代取 · 接单 · 发布";
+
+/* Mobile design v4 — Marketplace & Lost and Found */
+"marketplace.eyebrow" = "图书教材 · 数码 · 校园代步 · 生活娱乐";
+"marketplace.emptyFilteredTitle" = "没有找到相关商品";
+"marketplace.emptyFilteredMessage" = "换个关键词或切换分类试试，也可以清除筛选查看全部商品。";
+"marketplace.copyContact" = "联系卖家";
+"marketplace.copyQQ" = "复制 QQ";
+"marketplace.copyPhone" = "复制手机号";
+"marketplace.contactCopied" = "联系方式已复制到剪贴板";
+"marketplace.chooseContactToCopy" = "选择要复制的联系方式";
+"marketplace.imagePreview" = "图片预览";
+"marketplace.pricePlaceholder" = "例如：35";
+"marketplace.formHint" = "请如实填写商品成色、交易地点与联系方式，方便同学当面交易。";
+"lostFound.eyebrow" = "寻物启事 · 失物招领";
+"lostFound.filter.all" = "全部";
+"lostFound.filter.allItems" = "全部物品";
+"lostFound.searchPlaceholder" = "搜索物品名称、地点或描述";
+"lostFound.emptyFilteredTitle" = "没有找到匹配信息";
+"lostFound.emptyFilteredMessage" = "换个关键词或切换分类试试，也可以清除筛选查看全部信息。";
+"lostFound.copyContact" = "复制联系方式";
+"lostFound.copyQQ" = "复制 QQ";
+"lostFound.copyWechat" = "复制微信号";
+"lostFound.copyPhone" = "复制手机号";
+"lostFound.contactCopied" = "联系方式已复制到剪贴板";
+"lostFound.chooseContactToCopy" = "选择要复制的联系方式";
+"lostFound.imagePreview" = "图片预览";

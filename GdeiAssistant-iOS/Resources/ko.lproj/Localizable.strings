@@ -1957,3 +1957,29 @@
 "dataCenter.copy" = "복사";
 "dataCenter.copiedToast" = "클립보드에 복사되었습니다";
 "delivery.eyebrow" = "대리수령 · 수락 · 등록";
+
+/* Mobile design v4 — Marketplace & Lost and Found */
+"marketplace.eyebrow" = "도서·교재 · 디지털 · 캠퍼스 이동 · 생활·여가";
+"marketplace.emptyFilteredTitle" = "일치하는 상품이 없습니다";
+"marketplace.emptyFilteredMessage" = "다른 키워드나 카테고리를 선택하거나 필터를 초기화해 전체 상품을 확인해 보세요.";
+"marketplace.copyContact" = "판매자에게 연락";
+"marketplace.copyQQ" = "QQ 복사";
+"marketplace.copyPhone" = "전화번호 복사";
+"marketplace.contactCopied" = "연락처가 클립보드에 복사되었습니다";
+"marketplace.chooseContactToCopy" = "복사할 연락처 선택";
+"marketplace.imagePreview" = "이미지 미리보기";
+"marketplace.pricePlaceholder" = "예: 35";
+"marketplace.formHint" = "원활한 직거래를 위해 상품 상태, 거래 장소, 연락처를 정확히 입력해 주세요.";
+"lostFound.eyebrow" = "분실 신고 · 습득물 안내";
+"lostFound.filter.all" = "전체";
+"lostFound.filter.allItems" = "전체 품목";
+"lostFound.searchPlaceholder" = "물품명, 장소 또는 설명 검색";
+"lostFound.emptyFilteredTitle" = "일치하는 게시물이 없습니다";
+"lostFound.emptyFilteredMessage" = "다른 키워드나 카테고리를 선택하거나 필터를 초기화해 전체 게시물을 확인해 보세요.";
+"lostFound.copyContact" = "연락처 복사";
+"lostFound.copyQQ" = "QQ 복사";
+"lostFound.copyWechat" = "위챗 ID 복사";
+"lostFound.copyPhone" = "전화번호 복사";
+"lostFound.contactCopied" = "연락처가 클립보드에 복사되었습니다";
+"lostFound.chooseContactToCopy" = "복사할 연락처 선택";
+"lostFound.imagePreview" = "이미지 미리보기";
