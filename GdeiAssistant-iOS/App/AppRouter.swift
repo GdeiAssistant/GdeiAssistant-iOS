@@ -222,9 +222,10 @@ final class AppContainer: ObservableObject {
             dataSourceModeProvider: { [weak environment] in
                 environment?.dataSourceMode ?? .remote
             },
-            onSessionEnded: { [weak realtimeManager, weak imageLoader] in
+            onSessionEnded: { [weak self, weak realtimeManager, weak imageLoader] in
                 realtimeManager?.stop(clearState: true)
                 imageLoader?.clearCache()
+                self?.campusServicesAssembly.clearSessionCaches()
             }
         )
     }
@@ -321,7 +322,9 @@ final class AppContainer: ObservableObject {
     }
 
     // Campus services
-    func makeScheduleViewModel() -> ScheduleViewModel { campusServicesAssembly.makeScheduleViewModel() }
+    func makeScheduleViewModel(initialSectionTimes: SectionTimes? = nil) -> ScheduleViewModel {
+        campusServicesAssembly.makeScheduleViewModel(initialSectionTimes: initialSectionTimes)
+    }
     func makeGradeViewModel() -> GradeViewModel { campusServicesAssembly.makeGradeViewModel() }
     func makeCardViewModel() -> CardViewModel { campusServicesAssembly.makeCardViewModel() }
     func makeChargeViewModel() -> ChargeViewModel { campusServicesAssembly.makeChargeViewModel() }

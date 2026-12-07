@@ -1867,7 +1867,7 @@
 "home.schedule.headline.manyNoRoom" = "今天 %d 節課";
 "schedule.section.unit" = "節";
 "schedule.room.fallback" = "教室";
-"schedule.firstOfDay" = "今天第一節";
+"schedule.firstOfDay" = "今日第一堂";
 "schedule.weekRuler.accessibility" = "第 %d 周，共 20 周";
 "schedule.teachingWeek" = "教學周";
 
@@ -1901,3 +1901,38 @@
 "home.todoLoading" = "正在載入待辦事項";
 "login.brandName" = "廣東二師助手";
 "login.brandSubtitle" = "校園服務 · 課表 · 成績 · 生活";
+
+/* Mobile design v4 — Study, PE guide & Next Class */
+"feature.pe" = "體測成績";
+"homeEntry.pe.subtitle" = "喺微信打開學校體測系統睇成績";
+"home.nextClassTitle" = "下一堂課";
+"home.nextClassWithTime" = "下一堂課 · %@";
+"home.coursesEndedTitle" = "今日啲堂已經上完";
+"schedule.weekView" = "週視圖";
+"schedule.dayView" = "日視圖";
+"schedule.previousWeek" = "上一週";
+"schedule.nextWeek" = "下一週";
+"schedule.courseCount.one" = "%d 堂";
+"schedule.courseCount" = "%d 堂";
+"schedule.tomorrow" = "聽日";
+"schedule.firstPeriodAt" = "第一堂 %@";
+"grade.coursesSection" = "課程";
+"grade.summaryMeta" = "%@ 學分 · %d 門課程";
+"cet.eyebrow" = "全國大學英語四、六級考試";
+"graduateExam.eyebrow" = "全國碩士研究生招生考試";
+"evaluate.eyebrow" = "教務系統評教";
+"spare.eyebrow" = "按校區、教室類型同時間篩選";
+"spare.resultCount" = "共 %d 間";
+"spare.statusFree" = "空閒";
+"library.eyebrow" = "館藏檢索 · 我嘅借閱";
+"library.searchResults" = "檢索結果";
+"library.resultCount" = "%d 條";
+"pe.eyebrow" = "學校體測系統";
+"pe.title" = "體測成績";
+"pe.headline" = "體測成績由學校體測系統提供，需要喺微信入面打開。";
+"pe.instructions" = "用微信掃描下面嘅二維碼，或者複製連結發到微信度撳開。";
+"pe.qrCaption" = "用微信掃一掃打開";
+"pe.qrAccessibility" = "學校體測系統二維碼";
+"pe.copyLink" = "複製連結";
+"pe.copiedToast" = "已複製連結";
+"pe.footnote" = "呢個頁面由第三方系統提供，登入時需要微信授權。";

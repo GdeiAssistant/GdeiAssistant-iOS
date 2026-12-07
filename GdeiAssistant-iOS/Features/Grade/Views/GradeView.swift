@@ -3,6 +3,9 @@ import SwiftUI
 struct GradeView: View {
     @StateObject private var viewModel: GradeViewModel
 
+    @ScaledMetric(relativeTo: .largeTitle) private var gpaSize: CGFloat = 44
+    @ScaledMetric(relativeTo: .headline) private var scoreSize: CGFloat = 17
+
     init(viewModel: GradeViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
     }
@@ -18,90 +21,143 @@ struct GradeView: View {
             } else if let report = viewModel.report {
                 content(report)
             } else {
-                DSEmptyStateView(icon: "chart.bar", category: .study, title: localizedString("grade.emptyTitle"), message: localizedString("grade.emptyMsg"))
+                DSEmptyStateView(
+                    icon: "chart.bar",
+                    category: .study,
+                    title: localizedString("grade.emptyTitle"),
+                    message: localizedString("grade.emptyMsg")
+                )
             }
         }
         .navigationTitle(localizedString("grade.title"))
+        .navigationBarTitleDisplayMode(.inline)
         .task {
             await viewModel.loadIfNeeded()
         }
     }
 
     private func content(_ report: GradeReport) -> some View {
-        List {
-            Section {
-                Picker(localizedString("grade.academicYear"), selection: yearBinding) {
-                    ForEach(viewModel.displayYearOptions) { option in
-                        Text(option.title).tag(option.id)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .accessibilityIdentifier("grade.yearPicker")
+        ScrollView {
+            VStack(alignment: .leading, spacing: DSSpacing.md) {
+                DSPageHeader(
+                    eyebrow: selectedAcademicYearLabel(in: report),
+                    title: localizedString("grade.title")
+                )
 
-                Picker(localizedString("grade.semester"), selection: $viewModel.selectedTermID) {
-                    ForEach(report.terms) { term in
-                        Text(term.title).tag(term.id)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .accessibilityIdentifier("grade.termPicker")
-            } header: {
-                Text(localizedString("grade.academicYear"))
-            }
-
-            if let term = viewModel.selectedTermReport {
-                Section {
-                    LabeledContent(localizedString("grade.gpa")) {
-                        Text(String(format: "%.2f", term.gpa))
-                            .font(DSTypography.headlineSerif.monospacedDigit())
-                            .foregroundStyle(DSColor.primary)
-                    }
-                    LabeledContent(localizedString("grade.courseCount")) {
-                        Text("\(term.items.count)")
-                            .monospacedDigit()
-                            .foregroundStyle(DSColor.title)
-                    }
-                } header: {
-                    Text(term.title)
-                        .font(DSTypography.headlineSerif)
-                        .foregroundStyle(DSColor.title)
-                        .textCase(nil)
-                        .accessibilityIdentifier("grade.term.title")
-                }
-
-                Section {
-                    if term.items.isEmpty {
-                        Text(localizedString("grade.noGrade"))
-                            .foregroundStyle(DSColor.subtitle)
-                    } else {
-                        ForEach(term.items) { item in
-                            HStack(alignment: .firstTextBaseline) {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(item.courseName)
-                                        .foregroundStyle(DSColor.title)
-                                        .accessibilityIdentifier("grade.course.\(item.id)")
-                                    Text("\(item.courseType) · \(item.credit, specifier: "%.1f")\(localizedString("grade.credit"))")
-                                        .font(.footnote)
-                                        .monospacedDigit()
-                                        .foregroundStyle(DSColor.subtitle)
-                                }
-                                Spacer(minLength: DSSpacing.xs)
-                                Text(String(format: "%.1f", item.score))
-                                    .font(.body.weight(.semibold))
-                                    .monospacedDigit()
-                                    .foregroundStyle(item.score < 60 ? DSColor.danger : DSColor.title)
-                            }
-                            .accessibilityElement(children: .combine)
+                VStack(spacing: DSSpacing.xs) {
+                    Picker(localizedString("grade.academicYear"), selection: yearBinding) {
+                        ForEach(viewModel.displayYearOptions) { option in
+                            Text(option.title).tag(option.id)
                         }
                     }
+                    .pickerStyle(.segmented)
+                    .accessibilityIdentifier("grade.yearPicker")
+
+                    Picker(localizedString("grade.semester"), selection: $viewModel.selectedTermID) {
+                        ForEach(report.terms) { term in
+                            Text(term.title).tag(term.id)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityIdentifier("grade.termPicker")
+                }
+
+                if let term = viewModel.selectedTermReport {
+                    summaryCard(for: term)
+                    coursesSection(for: term)
                 }
             }
+            .padding(.horizontal, DSSpacing.lg)
+            .padding(.vertical, DSSpacing.sm)
         }
-        .listStyle(.insetGrouped)
-        .dsListBackground()
+        .background(DSColor.background.ignoresSafeArea())
         .refreshable {
             await viewModel.loadGrades(yearIndex: Int(report.selectedYear))
         }
+    }
+
+    private func selectedAcademicYearLabel(in report: GradeReport) -> String {
+        report.yearOptions.first(where: { $0.id == report.selectedYear })?.title
+            ?? localizedString("grade.academicYear")
+    }
+
+    private func summaryCard(for term: GradeTermReport) -> some View {
+        let totalCredits = term.items.reduce(0.0) { $0 + $1.credit }
+        return DSFlatCard(horizontalPadding: 18, verticalPadding: 16, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: DSSpacing.xs) {
+                Text(localizedString("grade.gpa"))
+                    .font(.footnote)
+                    .foregroundStyle(DSColor.subtitle)
+                Text("·")
+                    .font(.footnote)
+                    .foregroundStyle(DSColor.subtitle)
+                Text(term.title)
+                    .font(.footnote)
+                    .foregroundStyle(DSColor.subtitle)
+                    .accessibilityIdentifier("grade.term.title")
+            }
+
+            Text(String(format: "%.2f", term.gpa))
+                .font(DSTypography.keyNumberSerif(gpaSize, weight: .semibold))
+                .foregroundStyle(DSColor.title)
+
+            Text(
+                String(
+                    format: localizedString("grade.summaryMeta"),
+                    formattedCredit(totalCredits),
+                    term.items.count
+                )
+            )
+            .font(.footnote)
+            .monospacedDigit()
+            .foregroundStyle(DSColor.subtitle)
+        }
+    }
+
+    private func coursesSection(for term: GradeTermReport) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            DSSectionTitle(
+                title: localizedString("grade.coursesSection"),
+                detail: "\(term.items.count)"
+            )
+
+            if term.items.isEmpty {
+                DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: DSSpacing.lg) {
+                    Text(localizedString("grade.noGrade"))
+                        .font(.subheadline)
+                        .foregroundStyle(DSColor.subtitle)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                }
+            } else {
+                DSHairlineList(term.items, showsBottomDivider: true) { item in
+                    DSHairlineRow(verticalPadding: 12) {
+                        HStack(alignment: .firstTextBaseline, spacing: DSSpacing.sm) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(item.courseName)
+                                    .font(.subheadline.weight(.medium))
+                                    .foregroundStyle(DSColor.title)
+                                    .accessibilityIdentifier("grade.course.\(item.id)")
+
+                                Text("\(item.courseType) · \(formattedCredit(item.credit))\(localizedString("grade.credit"))")
+                                    .font(.caption)
+                                    .monospacedDigit()
+                                    .foregroundStyle(DSColor.subtitle)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+
+                            Text(String(format: "%.1f", item.score))
+                                .font(DSTypography.keyNumberSerif(scoreSize, weight: .semibold))
+                                .foregroundStyle(item.score < 60 ? DSColor.danger : DSColor.title)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            }
+        }
+    }
+
+    private func formattedCredit(_ value: Double) -> String {
+        String(format: "%.1f", value)
     }
 
     private var yearBinding: Binding<String> {

@@ -145,10 +145,17 @@ struct CampusServicesAssembly {
         #endif
     }
 
+    func clearSessionCaches() {
+        remoteScheduleRepository.clearSectionTimesCache()
+    }
+
     // MARK: - ViewModel Factories
 
-    func makeScheduleViewModel() -> ScheduleViewModel {
-        ScheduleViewModel(repository: scheduleRepository)
+    func makeScheduleViewModel(initialSectionTimes: SectionTimes? = nil) -> ScheduleViewModel {
+        ScheduleViewModel(
+            repository: scheduleRepository,
+            initialSectionTimes: initialSectionTimes ?? scheduleRepository.cachedSectionTimes
+        )
     }
 
     func makeGradeViewModel() -> GradeViewModel {

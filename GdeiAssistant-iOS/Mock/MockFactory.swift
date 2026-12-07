@@ -32,6 +32,10 @@ enum MockFactory {
         MockSeedData.weeklySchedule(weekIndex: weekIndex)
     }
 
+    static func makeSectionTimes() -> SectionTimes {
+        MockSeedData.sectionTimes
+    }
+
     static func makeGradeReport(academicYear: String) -> GradeReport {
         MockSeedData.gradeReport(academicYear: academicYear)
     }

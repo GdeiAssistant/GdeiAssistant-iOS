@@ -30,10 +30,13 @@ struct HomeView: View {
                             repository: container.scheduleRepository,
                             initialWeekIndex: currentWeek,
                             currentWeekIndex: currentWeek,
-                            currentWeekLearnedAt: viewModel.scheduleLoadedDay
+                            currentWeekLearnedAt: viewModel.scheduleLoadedDay,
+                            initialSectionTimes: viewModel.sectionTimes
                         ))
                     } else {
-                        ScheduleView(viewModel: container.makeScheduleViewModel())
+                        ScheduleView(viewModel: container.makeScheduleViewModel(
+                            initialSectionTimes: viewModel.sectionTimes
+                        ))
                     }
                 }
                 .navigationDestination(isPresented: $isAllFunctionsPresented) {
@@ -47,15 +50,23 @@ struct HomeView: View {
                 .navigationDestination(item: $selectedChecklistRoute) { route in
                     checklistDestination(for: route)
                 }
+                .onAppear {
+                    viewModel.handleAppear()
+                }
+                .onDisappear {
+                    viewModel.handleDisappear()
+                }
                 .task {
                     await viewModel.loadIfNeeded()
                 }
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active {
+                        viewModel.handleSceneDidBecomeActive()
                         Task { await viewModel.loadIfNeeded() }
                     }
                 }
                 .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+                    viewModel.handleSceneDidBecomeActive()
                     Task { await viewModel.loadIfNeeded() }
                 }
         }
@@ -109,7 +120,7 @@ struct HomeView: View {
                     HomeTodayCourseCard(
                         showsSkeleton: showsSkeleton,
                         loadFailed: viewModel.scheduleLoadFailed,
-                        courses: viewModel.todayCourses,
+                        selection: viewModel.nextClassSelection,
                         onOpenSchedule: { isSchedulePresented = true },
                         onRetry: { Task { await viewModel.refresh() } }
                     )
@@ -267,7 +278,9 @@ struct HomeView: View {
         case .photograph:
             PhotographView(viewModel: container.makePhotographViewModel())
         case .schedule:
-            ScheduleView(viewModel: container.makeScheduleViewModel())
+            ScheduleView(viewModel: container.makeScheduleViewModel(
+                initialSectionTimes: viewModel.sectionTimes
+            ))
         case .grade:
             GradeView(viewModel: container.makeGradeViewModel())
         case .card:
@@ -278,6 +291,8 @@ struct HomeView: View {
             CETView(viewModel: container.makeCETViewModel())
         case .evaluate:
             EvaluateView(viewModel: container.makeEvaluateViewModel())
+        case .pe:
+            PEGuideView()
         case .spare:
             SpareView(viewModel: container.makeSpareViewModel())
         case .graduateExam:

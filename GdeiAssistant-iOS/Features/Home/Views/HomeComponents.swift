@@ -3,7 +3,7 @@ import SwiftUI
 struct HomeTodayCourseCard: View {
     let showsSkeleton: Bool
     let loadFailed: Bool
-    let courses: [CourseItem]
+    let selection: HomeNextClassSelection
     let onOpenSchedule: () -> Void
     let onRetry: () -> Void
 
@@ -18,10 +18,32 @@ struct HomeTodayCourseCard: View {
                 DSErrorStateView(message: localizedString("schedule.loadFailed"), retryAction: onRetry)
                     .frame(maxWidth: .infinity, minHeight: 160)
                     .accessibilityIdentifier("home.todayCourses.failed")
-            } else if let firstCourse = courses.first {
-                courseContent(firstCourse: firstCourse, remaining: Array(courses.dropFirst()))
             } else {
-                emptyContent
+                switch selection {
+                case .next(let course, let startTimeText, let remaining, _):
+                    let eyebrow = startTimeText.map {
+                        String(format: localizedString("home.nextClassWithTime"), $0)
+                    } ?? localizedString("home.nextClassTitle")
+                    courseContent(eyebrow: eyebrow, primaryCourse: course, remaining: remaining)
+                case .fallbackFirst(let course, let remaining):
+                    courseContent(
+                        eyebrow: localizedString("home.firstClassTitle"),
+                        primaryCourse: course,
+                        remaining: remaining
+                    )
+                case .allEnded:
+                    statusContent(
+                        eyebrow: localizedString("home.nextClassTitle"),
+                        title: localizedString("home.coursesEndedTitle"),
+                        titleAccessibilityIdentifier: "home.todayCourses.ended"
+                    )
+                case .noCourses:
+                    statusContent(
+                        eyebrow: localizedString("home.firstClassTitle"),
+                        title: localizedString("schedule.noCourses"),
+                        titleAccessibilityIdentifier: "home.todayCourses.empty"
+                    )
+                }
             }
         }
         .accessibilityElement(children: .contain)
@@ -47,21 +69,22 @@ struct HomeTodayCourseCard: View {
     }
 
     @ViewBuilder
-    private func courseContent(firstCourse: CourseItem, remaining: [CourseItem]) -> some View {
+    private func courseContent(eyebrow: String, primaryCourse: CourseItem, remaining: [CourseItem]) -> some View {
         Button(action: onOpenSchedule) {
             HStack(alignment: .top, spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(localizedString("home.firstClassTitle"))
+                    Text(eyebrow)
                         .font(.footnote)
+                        .monospacedDigit()
                         .foregroundStyle(DSColor.primary)
 
-                    Text(firstCourse.courseName)
+                    Text(primaryCourse.courseName)
                         .font(DSTypography.serif(courseTitleSize, weight: .semibold))
                         .foregroundStyle(DSColor.title)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
 
-                    Text(courseMetadataLine(for: firstCourse))
+                    Text(courseMetadataLine(for: primaryCourse))
                         .font(.footnote)
                         .monospacedDigit()
                         .foregroundStyle(DSColor.subtitle)
@@ -72,7 +95,7 @@ struct HomeTodayCourseCard: View {
                 Spacer(minLength: DSSpacing.xs)
 
                 if let plate = SchedulePresentation.roomPlate(
-                    location: firstCourse.location,
+                    location: primaryCourse.location,
                     roomFallback: localizedString("schedule.room.fallback")
                 ) {
                     DSRoomSeal(code: plate.code)
@@ -131,18 +154,22 @@ struct HomeTodayCourseCard: View {
         .contentShape(Rectangle())
     }
 
-    private var emptyContent: some View {
+    private func statusContent(
+        eyebrow: String,
+        title: String,
+        titleAccessibilityIdentifier: String
+    ) -> some View {
         Button(action: onOpenSchedule) {
             HStack(alignment: .center, spacing: DSSpacing.sm) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(localizedString("home.firstClassTitle"))
+                    Text(eyebrow)
                         .font(.footnote)
                         .foregroundStyle(DSColor.primary)
 
-                    Text(localizedString("schedule.noCourses"))
+                    Text(title)
                         .font(DSTypography.serif(emptyCourseTitleSize, weight: .semibold))
                         .foregroundStyle(DSColor.title)
-                        .accessibilityIdentifier("home.todayCourses.empty")
+                        .accessibilityIdentifier(titleAccessibilityIdentifier)
                 }
 
                 Spacer(minLength: DSSpacing.xs)

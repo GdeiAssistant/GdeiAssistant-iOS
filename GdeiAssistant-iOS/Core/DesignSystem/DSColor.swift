@@ -39,6 +39,12 @@ enum DSColor {
             : UIColor(GeneratedDesignTokens.Light.primarySoft)
     })
 
+    static let primaryInk = Color(UIColor { trait in
+        trait.userInterfaceStyle == .dark
+            ? UIColor(GeneratedDesignTokens.Dark.primaryInk)
+            : UIColor(GeneratedDesignTokens.Light.primaryInk)
+    })
+
     /// Background tint inside knockout date glyphs (Light: primarySoft, Dark: deep jade band).
     static let knockoutFill = Color(UIColor { trait in
         trait.userInterfaceStyle == .dark
@@ -169,4 +175,59 @@ enum DSColor {
             ? UIColor(GeneratedDesignTokens.Dark.warning)
             : UIColor(GeneratedDesignTokens.Light.warning)
     })
+
+    static let warningSoft = Color(UIColor { trait in
+        trait.userInterfaceStyle == .dark
+            ? UIColor(GeneratedDesignTokens.Dark.warningSoft)
+            : UIColor(GeneratedDesignTokens.Light.warningSoft)
+    })
+
+    static let kapokSoft = Color(UIColor { trait in
+        trait.userInterfaceStyle == .dark
+            ? UIColor(GeneratedDesignTokens.Dark.dangerSoft)
+            : UIColor(GeneratedDesignTokens.Light.dangerSoft)
+    })
+
+    struct CoursePalette {
+        let background: Color
+        let ink: Color
+        let stripe: Color
+    }
+
+    static func coursePalette(for index: Int) -> CoursePalette {
+        let bucket = ((index % 8) + 8) % 8
+        let light: (Color, Color, Color)
+        let dark: (Color, Color, Color)
+        switch bucket {
+        case 0:
+            light = (GeneratedDesignTokens.Light.course1Bg, GeneratedDesignTokens.Light.course1Ink, GeneratedDesignTokens.Light.course1Stripe)
+            dark = (GeneratedDesignTokens.Dark.course1Bg, GeneratedDesignTokens.Dark.course1Ink, GeneratedDesignTokens.Dark.course1Stripe)
+        case 1:
+            light = (GeneratedDesignTokens.Light.course3Bg, GeneratedDesignTokens.Light.course3Ink, GeneratedDesignTokens.Light.course3Stripe)
+            dark = (GeneratedDesignTokens.Dark.course3Bg, GeneratedDesignTokens.Dark.course3Ink, GeneratedDesignTokens.Dark.course3Stripe)
+        case 2:
+            light = (GeneratedDesignTokens.Light.course6Bg, GeneratedDesignTokens.Light.course6Ink, GeneratedDesignTokens.Light.course6Stripe)
+            dark = (GeneratedDesignTokens.Dark.course6Bg, GeneratedDesignTokens.Dark.course6Ink, GeneratedDesignTokens.Dark.course6Stripe)
+        case 3:
+            light = (GeneratedDesignTokens.Light.course2Bg, GeneratedDesignTokens.Light.course2Ink, GeneratedDesignTokens.Light.course2Stripe)
+            dark = (GeneratedDesignTokens.Dark.course2Bg, GeneratedDesignTokens.Dark.course2Ink, GeneratedDesignTokens.Dark.course2Stripe)
+        case 4:
+            light = (GeneratedDesignTokens.Light.course5Bg, GeneratedDesignTokens.Light.course5Ink, GeneratedDesignTokens.Light.course5Stripe)
+            dark = (GeneratedDesignTokens.Dark.course5Bg, GeneratedDesignTokens.Dark.course5Ink, GeneratedDesignTokens.Dark.course5Stripe)
+        case 5:
+            light = (GeneratedDesignTokens.Light.course4Bg, GeneratedDesignTokens.Light.course4Ink, GeneratedDesignTokens.Light.course4Stripe)
+            dark = (GeneratedDesignTokens.Dark.course4Bg, GeneratedDesignTokens.Dark.course4Ink, GeneratedDesignTokens.Dark.course4Stripe)
+        case 6:
+            light = (GeneratedDesignTokens.Light.course7Bg, GeneratedDesignTokens.Light.course7Ink, GeneratedDesignTokens.Light.course7Stripe)
+            dark = (GeneratedDesignTokens.Dark.course7Bg, GeneratedDesignTokens.Dark.course7Ink, GeneratedDesignTokens.Dark.course7Stripe)
+        default:
+            light = (GeneratedDesignTokens.Light.course8Bg, GeneratedDesignTokens.Light.course8Ink, GeneratedDesignTokens.Light.course8Stripe)
+            dark = (GeneratedDesignTokens.Dark.course8Bg, GeneratedDesignTokens.Dark.course8Ink, GeneratedDesignTokens.Dark.course8Stripe)
+        }
+        return CoursePalette(
+            background: Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(dark.0) : UIColor(light.0) }),
+            ink: Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(dark.1) : UIColor(light.1) }),
+            stripe: Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(dark.2) : UIColor(light.2) })
+        )
+    }
 }
