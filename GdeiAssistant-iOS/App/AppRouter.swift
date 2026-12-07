@@ -313,7 +313,11 @@ final class AppContainer: ObservableObject {
     }
 
     func makeHomeViewModel() -> HomeViewModel {
-        coreAssembly.makeHomeViewModel(scheduleRepository: scheduleRepository)
+        coreAssembly.makeHomeViewModel(
+            scheduleRepository: scheduleRepository,
+            messagesRepository: messagesRepository,
+            deliveryRepository: deliveryRepository
+        )
     }
 
     // Campus services

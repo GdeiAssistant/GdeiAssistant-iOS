@@ -39,6 +39,13 @@ enum DSColor {
             : UIColor(GeneratedDesignTokens.Light.primarySoft)
     })
 
+    /// Background tint inside knockout date glyphs (Light: primarySoft, Dark: deep jade band).
+    static let knockoutFill = Color(UIColor { trait in
+        trait.userInterfaceStyle == .dark
+            ? UIColor(GeneratedDesignTokens.Dark.band)
+            : UIColor(GeneratedDesignTokens.Light.primarySoft)
+    })
+
     static let onPrimary = Color(UIColor { trait in
         trait.userInterfaceStyle == .dark
             ? UIColor(GeneratedDesignTokens.Dark.onPrimary)

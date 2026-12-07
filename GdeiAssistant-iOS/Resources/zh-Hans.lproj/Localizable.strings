@@ -218,7 +218,7 @@
 "schedule.weekday.unknown" = "未知";
 
 "login.account" = "账号";
-"login.accountPlaceholder" = "请输入用户名";
+"login.accountPlaceholder" = "请输入校园网账号";
 "login.password" = "密码";
 "login.passwordPlaceholder" = "请输入密码";
 "login.submit" = "登录";
@@ -1850,9 +1850,9 @@
 "social.error.clientMessageConflict" = "消息冲突，请刷新后重试";
 "social.error.rateLimited" = "操作过于频繁，请稍后再试";
 
-"home.commonServices" = "常用";
+"home.commonServices" = "常用服务";
 "home.allFunctions" = "全部功能";
-"home.scheduleAction" = "看整周课表";
+"home.scheduleAction" = "查看课表";
 
 "home.greeting.named" = "你好，%@";
 "home.greeting.default" = "岭南书声，今日开启";
@@ -1870,3 +1870,34 @@
 "schedule.firstOfDay" = "今天第一节";
 "schedule.weekRuler.accessibility" = "第 %d 周，共 20 周";
 "schedule.teachingWeek" = "教学周";
+
+/* Mobile design v4 — Home & Login */
+"home.greeting.morning" = "早上好";
+"home.greeting.afternoon" = "下午好";
+"home.greeting.evening" = "晚上好";
+"home.greeting.courses.none" = "今日无课";
+"home.greeting.courses.one" = "今日有 1 节课";
+"home.greeting.courses.count" = "今日有 %d 节课";
+"home.greeting.namedWithCourses" = "%@，%@。%@。";
+"home.greeting.unnamedWithCourses" = "%@。%@。";
+"home.greeting.namedOnly" = "%@，%@。";
+"home.firstClassTitle" = "今日第一节";
+"home.firstClass.section" = "第 %@ 节";
+"home.remainingCourses" = "其余课程";
+"home.remainingCourses.section" = "%@ 节";
+"home.weekOfTotal" = "第 %d 周 · 共 %d 周";
+"home.todoTitle" = "待办事项";
+"home.todoCount.one" = "1 项";
+"home.todoCount" = "%d 项";
+"home.todoDelivery" = "快递代取";
+"home.todoDeliveryMeta" = "%d 单待完成";
+"home.todoTagDelivery" = "代取";
+"home.todoInteraction" = "互动消息";
+"home.todoUnread" = "%d 条未读";
+"home.todoTagMessage" = "消息";
+"home.todoService" = "服务通知";
+"home.todoAnnouncements" = "通知公告";
+"home.todoTagNotice" = "公告";
+"home.todoLoading" = "正在加载待办事项";
+"login.brandName" = "广东二师助手";
+"login.brandSubtitle" = "校园服务 · 课表 · 成绩 · 生活";

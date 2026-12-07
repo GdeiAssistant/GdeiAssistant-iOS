@@ -48,12 +48,16 @@ struct CommunityAssembly {
         return remoteExpressRepository
         #endif
     }
-    var deliveryRepository: any DeliveryRepository {
+    func deliveryRepository(for mode: DataSourceMode) -> any DeliveryRepository {
         #if DEBUG
-        return environment.dataSourceMode == .mock ? mockDeliveryRepository : remoteDeliveryRepository
+        return mode == .mock ? mockDeliveryRepository : remoteDeliveryRepository
         #else
         return remoteDeliveryRepository
         #endif
+    }
+
+    var deliveryRepository: any DeliveryRepository {
+        deliveryRepository(for: environment.dataSourceMode)
     }
     var photographRepository: any PhotographRepository {
         #if DEBUG

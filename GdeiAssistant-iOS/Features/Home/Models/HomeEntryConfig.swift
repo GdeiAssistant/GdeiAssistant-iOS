@@ -86,4 +86,13 @@ extension HomeEntryConfig {
             allEntries.first { $0.destination == destination }
         }
     }
+
+    /// Six tiles shown in the v4 home 3x2 grid, preserving the audited common
+    /// services order at the front and adding schedule and spare rooms.
+    static var homeTileEntries: [HomeEntryConfig] {
+        let destinations: [AppDestination] = [.card, .grade, .library, .delivery, .schedule, .spare]
+        return destinations.compactMap { destination in
+            allEntries.first { $0.destination == destination }
+        }
+    }
 }

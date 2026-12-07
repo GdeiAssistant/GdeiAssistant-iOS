@@ -58,6 +58,11 @@ enum DSSeason {
         let month = calendar.component(.month, from: date)
         return month == 2 || month == 3
     }
+
+    /// Motif revealed inside the home knockout date: kapok in Feb–Mar, qilou all year.
+    static func knockoutDateMotif(for date: Date = Date(), calendar: Calendar = .current) -> DSMotif {
+        isKapokSeason(date, calendar: calendar) ? .kapok : .qilou
+    }
 }
 
 private extension Color {
@@ -70,7 +75,7 @@ private extension Color {
     }
 }
 
-private struct DSMotifImage: View {
+struct DSMotifImage: View {
     let motif: DSMotif
 
     var body: some View {

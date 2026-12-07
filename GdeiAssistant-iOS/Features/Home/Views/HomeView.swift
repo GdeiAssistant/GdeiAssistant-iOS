@@ -1,15 +1,18 @@
 import SwiftUI
+import Combine
 
 struct HomeView: View {
     @StateObject private var viewModel: HomeViewModel
     @State private var isSchedulePresented = false
     @State private var isAllFunctionsPresented = false
     @State private var selectedDestination: AppDestination?
+    @State private var selectedChecklistRoute: HomeChecklistRoute?
     @EnvironmentObject private var container: AppContainer
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.locale) private var locale
-    private var design = ScheduleDesign()
+
+    @ScaledMetric(relativeTo: .title2) private var weekdaySize: CGFloat = 24
 
     init(viewModel: HomeViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
@@ -18,36 +21,43 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             contentView
-            .navigationTitle(localizedString("home.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .navigationDestination(isPresented: $isSchedulePresented) {
-                if let currentWeek = viewModel.currentSchedule?.weekIndex {
-                    ScheduleView(viewModel: ScheduleViewModel(
-                        repository: container.scheduleRepository,
-                        initialWeekIndex: currentWeek,
-                        currentWeekIndex: currentWeek,
-                        currentWeekLearnedAt: viewModel.scheduleLoadedDay
-                    ))
-                } else {
-                    ScheduleView(viewModel: container.makeScheduleViewModel())
+                .navigationTitle(localizedString("home.title"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(isPresented: $isSchedulePresented) {
+                    if let currentWeek = viewModel.currentSchedule?.weekIndex {
+                        ScheduleView(viewModel: ScheduleViewModel(
+                            repository: container.scheduleRepository,
+                            initialWeekIndex: currentWeek,
+                            currentWeekIndex: currentWeek,
+                            currentWeekLearnedAt: viewModel.scheduleLoadedDay
+                        ))
+                    } else {
+                        ScheduleView(viewModel: container.makeScheduleViewModel())
+                    }
                 }
-            }
-            .navigationDestination(isPresented: $isAllFunctionsPresented) {
-                HomeAllFunctionsView { destination in
+                .navigationDestination(isPresented: $isAllFunctionsPresented) {
+                    HomeAllFunctionsView { destination in
+                        destinationView(for: destination)
+                    }
+                }
+                .navigationDestination(item: $selectedDestination) { destination in
                     destinationView(for: destination)
                 }
-            }
-            .navigationDestination(item: $selectedDestination) { destination in
-                destinationView(for: destination)
-            }
-            .task {
-                await viewModel.loadIfNeeded()
-            }
-            .onChange(of: scenePhase) { _, phase in
-                if phase == .active {
+                .navigationDestination(item: $selectedChecklistRoute) { route in
+                    checklistDestination(for: route)
+                }
+                .task {
+                    await viewModel.loadIfNeeded()
+                }
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active {
+                        Task { await viewModel.loadIfNeeded() }
+                    }
+                }
+                .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
                     Task { await viewModel.loadIfNeeded() }
                 }
-            }
         }
     }
 
@@ -59,189 +69,147 @@ struct HomeView: View {
         viewModel.currentSchedule == nil && !viewModel.scheduleLoadFailed
     }
 
+    private var userDisplayName: String? {
+        guard let user = container.sessionState.currentUser else { return nil }
+        let nickname = user.nickname.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !nickname.isEmpty { return nickname }
+        let username = user.username.trimmingCharacters(in: .whitespacesAndNewlines)
+        return username.isEmpty ? nil : username
+    }
+
+    private var greetingText: String {
+        let courseCount = viewModel.currentSchedule != nil ? viewModel.todayCourses.count : nil
+        return HomeViewModel.greetingLine(
+            on: viewModel.todayDate,
+            displayName: userDisplayName,
+            courseCount: courseCount
+        )
+    }
+
+    private var tileColumns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 10), count: 3)
+    }
+
     private var contentView: some View {
         ScrollView {
             HStack(spacing: 0) {
                 Spacer(minLength: 0)
 
                 VStack(alignment: .leading, spacing: 0) {
-                    header
+                    todayHeader
 
-                    if let schedule = viewModel.currentSchedule {
-                        weekRuler(weekIndex: schedule.weekIndex)
+                    Text(greetingText)
+                        .font(.subheadline)
+                        .foregroundStyle(DSColor.subtitle)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .padding(.top, 14)
+                        .accessibilityIdentifier("home.greeting")
+
+                    HomeTodayCourseCard(
+                        showsSkeleton: showsSkeleton,
+                        loadFailed: viewModel.scheduleLoadFailed,
+                        courses: viewModel.todayCourses,
+                        onOpenSchedule: { isSchedulePresented = true },
+                        onRetry: { Task { await viewModel.refresh() } }
+                    )
+                    .padding(.top, 16)
+
+                    if viewModel.isChecklistLoading || !viewModel.checklistItems.isEmpty {
+                        HomeChecklistSection(
+                            isLoading: viewModel.isChecklistLoading,
+                            items: viewModel.checklistItems,
+                            onSelect: { selectedChecklistRoute = $0 }
+                        )
+                        .padding(.top, 20)
                     }
 
-                    todaySection
-                        .padding(.top, DSSpacing.xl)
-
                     servicesSection
-                        .padding(.top, DSSpacing.xxl)
-
-                    footer
-                        .padding(.top, DSSpacing.xl)
+                        .padding(.top, 20)
                 }
-                .padding(.horizontal, design.pageSpacing)
-                .padding(.vertical, DSSpacing.sm)
-                .frame(maxWidth: horizontalSizeClass == .regular ? 680 : .infinity, alignment: .leading)
+                .padding(.horizontal, DSSpacing.lg)
+                .padding(.top, DSSpacing.xs)
+                .padding(.bottom, DSSpacing.xl)
+                .frame(maxWidth: isCompact ? .infinity : 680, alignment: .leading)
 
                 Spacer(minLength: 0)
             }
         }
-        .background(design.background.ignoresSafeArea())
+        .background(DSColor.background.ignoresSafeArea())
         .refreshable {
             await viewModel.refresh()
         }
     }
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: DSSpacing.xs) {
-            if showsSkeleton {
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(DSColor.divider)
-                    .frame(width: 232, height: 30)
-                    .accessibilityLabel(localizedString("schedule.loading"))
-                    .accessibilityIdentifier("home.todayCourses.loading")
+    // MARK: - Today Hero
 
-                Text(HomeViewModel.campusDateDescription(on: viewModel.todayDate, locale: locale))
-                    .font(design.bodyText)
+    private var todayHeader: some View {
+        HStack(alignment: .bottom, spacing: 14) {
+            DSKnockoutDate(
+                date: viewModel.todayDate,
+                calendar: HomeViewModel.campusCalendar,
+                fontSize: isCompact ? 132 : 148
+            )
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(HomeViewModel.campusMonthDescription(on: viewModel.todayDate, locale: locale))
+                    .font(.subheadline)
+                    .foregroundStyle(DSColor.subtitle)
+
+                Text(HomeViewModel.campusWeekdayDescription(on: viewModel.todayDate, locale: locale))
+                    .font(DSTypography.serif(weekdaySize, weight: .semibold))
+                    .foregroundStyle(DSColor.title)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+
+                if let schedule = viewModel.currentSchedule {
+                    Text(String(
+                        format: localizedString("home.weekOfTotal"),
+                        schedule.weekIndex,
+                        SchedulePresentation.weekCount
+                    ))
+                    .font(.footnote)
                     .monospacedDigit()
-                    .foregroundStyle(design.text2)
-            } else if viewModel.scheduleLoadFailed {
-                Text(HomeViewModel.campusDateDescription(on: viewModel.todayDate, locale: locale))
-                    .font(design.bodyText)
-                    .monospacedDigit()
-                    .foregroundStyle(design.text2)
-
-                DSErrorStateView(message: localizedString("schedule.loadFailed")) {
-                    Task { await viewModel.refresh() }
-                }
-                .frame(maxWidth: .infinity, minHeight: 220)
-                .accessibilityIdentifier("home.todayCourses.failed")
-            } else {
-                Text(SchedulePresentation.headline(courses: viewModel.todayCourses))
-                    .font(isCompact ? design.homeTitleCompact : design.homeTitle)
-                    .foregroundStyle(design.text1)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityIdentifier("home.headline")
-
-                Text(HomeViewModel.campusDateDescription(on: viewModel.todayDate, locale: locale))
-                    .font(design.bodyText)
-                    .monospacedDigit()
-                    .foregroundStyle(design.text2)
-            }
-        }
-    }
-
-    private func weekRuler(weekIndex: Int) -> some View {
-        VStack(alignment: .leading, spacing: DSSpacing.xs) {
-            Text(localizedString("schedule.teachingWeek"))
-                .font(design.label)
-                .tracking(0.6)
-                .foregroundStyle(DSColor.tertiaryText)
-
-            WeekRulerView(weekIndex: weekIndex)
-        }
-        .padding(.top, 40)
-    }
-
-    @ViewBuilder
-    private var todaySection: some View {
-        if viewModel.currentSchedule != nil {
-            VStack(alignment: .leading, spacing: DSSpacing.sm) {
-                HStack(alignment: .firstTextBaseline, spacing: DSSpacing.xs) {
-                    Text(localizedString("schedule.todayCourses"))
-                        .font(design.sectionTitle)
-                        .foregroundStyle(design.text1)
-                        .accessibilityAddTraits(.isHeader)
-
-                    Spacer(minLength: DSSpacing.sm)
-
-                    Button {
-                        isSchedulePresented = true
-                    } label: {
-                        HStack(spacing: 2) {
-                            Text(localizedString("home.scheduleAction"))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.8)
-                            Image(systemName: "chevron.right")
-                                .font(.caption2.weight(.semibold))
-                                .accessibilityHidden(true)
-                        }
-                        .font(design.secondary)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(design.primary)
-                    .layoutPriority(1)
-                    .accessibilityIdentifier("home.todayCourses.schedule")
-                }
-
-                todayCoursesCard
-            }
-        }
-    }
-
-    private var todayCoursesCard: some View {
-        let courses = SchedulePresentation.orderedCourses(viewModel.todayCourses)
-        return VStack(spacing: 0) {
-            if courses.isEmpty {
-                Text(localizedString("schedule.noCourses"))
-                    .font(design.bodyText)
-                    .foregroundStyle(design.text2)
-                    .frame(maxWidth: .infinity, minHeight: 88)
-                    .accessibilityIdentifier("home.todayCourses.empty")
-            } else {
-                ForEach(courses) { course in
-                    TodayCourseRow(
-                        course: course,
-                        isFirstOfDay: course.id == courses.first?.id,
-                        highlightFirstOfDay: true,
-                        layout: isCompact ? .compact : .wide,
-                        onTap: { isSchedulePresented = true }
-                    )
-                    .accessibilityIdentifier("home.todayCourses.course.\(course.id)")
-
-                    if course.id != courses.last?.id {
-                        DSHairlineDivider()
-                    }
+                    .foregroundStyle(DSColor.subtitle)
+                    .padding(.top, 2)
                 }
             }
+            .padding(.bottom, 8)
+
+            Spacer(minLength: 0)
         }
-        .padding(.horizontal, 12)
-        .background(design.surface, in: RoundedRectangle(cornerRadius: design.cardRadius, style: .continuous))
-        .overlay(alignment: .topTrailing) {
-            DSSeasonalAccent(now: viewModel.todayDate, calendar: HomeViewModel.campusCalendar)
-        }
-        .clipShape(RoundedRectangle(cornerRadius: design.cardRadius, style: .continuous))
-        .dsHairlineBorder(design.cardRadius, color: DSColor.border)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("home.todayCourses")
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(headerAccessibilityLabel)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityIdentifier("home.todayHeader")
     }
+
+    private var headerAccessibilityLabel: String {
+        let dateText = HomeViewModel.campusDateDescription(on: viewModel.todayDate, locale: locale)
+        guard let schedule = viewModel.currentSchedule else { return dateText }
+        let weekText = String(
+            format: localizedString("home.weekOfTotal"),
+            schedule.weekIndex,
+            SchedulePresentation.weekCount
+        )
+        return "\(dateText), \(weekText)"
+    }
+
+    // MARK: - Common Services
 
     private var servicesSection: some View {
         VStack(alignment: .leading, spacing: DSSpacing.xs) {
-            Text(localizedString("home.commonServices"))
-                .font(design.sectionTitle)
-                .foregroundStyle(design.text1)
-                .accessibilityAddTraits(.isHeader)
+            DSSectionTitle(title: localizedString("home.commonServices"))
 
-            DSHairlineDivider(thickness: 1, color: DSColor.border)
-
-            VStack(spacing: 0) {
-                ForEach(HomeEntryConfig.commonEntries) { entry in
+            LazyVGrid(columns: tileColumns, spacing: 10) {
+                ForEach(HomeEntryConfig.homeTileEntries) { entry in
                     Button {
                         selectedDestination = entry.destination
                     } label: {
-                        HomeServiceRow(entry: entry, showsSubtitle: false)
-                            .padding(.vertical, DSSpacing.sm)
+                        HomeServiceTile(entry: entry)
                     }
                     .buttonStyle(DSPressableButtonStyle())
                     .accessibilityIdentifier("home.entry.\(entry.destination.featureID)")
-
-                    if entry.id != HomeEntryConfig.commonEntries.last?.id {
-                        DSHairlineDivider(leadingInset: design.iconSide + DSSpacing.sm)
-                    }
                 }
             }
 
@@ -250,34 +218,39 @@ struct HomeView: View {
             } label: {
                 HStack(spacing: DSSpacing.sm) {
                     Text(localizedString("home.allFunctions"))
-                        .font(design.courseName)
+                        .font(.subheadline.weight(.medium))
                     Spacer()
-                    Image(systemName: "arrow.right")
-                        .font(.subheadline.weight(.semibold))
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
                         .accessibilityHidden(true)
                 }
-                .foregroundStyle(design.primary)
+                .foregroundStyle(DSColor.primary)
                 .frame(maxWidth: .infinity)
-                .padding(.horizontal, design.pageSpacing)
-                .padding(.vertical, design.pageSpacing)
-                .background(design.surface, in: RoundedRectangle(cornerRadius: design.cardRadius, style: .continuous))
-                .dsHairlineBorder(design.cardRadius, color: DSColor.border)
+                .padding(.horizontal, DSSpacing.md)
+                .padding(.vertical, 13)
+                .background(
+                    DSColor.surface,
+                    in: RoundedRectangle(cornerRadius: DSRadius.tile, style: .continuous)
+                )
             }
             .buttonStyle(DSPressableButtonStyle())
             .accessibilityIdentifier("home.allFunctions")
-            .padding(.top, DSSpacing.sm)
+            .padding(.top, 4)
         }
     }
 
-    private var footer: some View {
-        VStack(spacing: DSSpacing.xs) {
-            DSHairlineDivider()
-            Text(localizedString("home.footer.colophon"))
-                .font(design.smallText)
-                .foregroundStyle(DSColor.tertiaryText)
-                .frame(maxWidth: .infinity, alignment: .center)
+    // MARK: - Destinations
+
+    @ViewBuilder
+    private func checklistDestination(for route: HomeChecklistRoute) -> some View {
+        switch route {
+        case .delivery:
+            destinationView(for: .delivery)
+        case .interaction:
+            InteractionMessagesListView(viewModel: container.makeInteractionMessageListViewModel())
+        case .systemNotice:
+            SystemNoticeListView(viewModel: container.makeSystemNoticeListViewModel())
         }
-        .padding(.top, DSSpacing.xs)
     }
 
     @ViewBuilder
@@ -325,94 +298,14 @@ struct HomeView: View {
     }
 }
 
-private struct HomeServiceRow: View {
-    let entry: HomeEntryConfig
-    let showsSubtitle: Bool
-    private var design = ScheduleDesign()
-
-    init(entry: HomeEntryConfig, showsSubtitle: Bool) {
-        self.entry = entry
-        self.showsSubtitle = showsSubtitle
-    }
-
-    var body: some View {
-        HStack(spacing: DSSpacing.sm) {
-            DSIconTile(
-                systemName: entry.icon,
-                size: design.iconSide,
-                tint: design.primary,
-                background: design.primarySoft
-            )
-            .dsHairlineBorder(7, color: design.primary.opacity(0.2))
-            VStack(alignment: .leading, spacing: DSSpacing.xxs) {
-                Text(entry.title)
-                    .font(design.bodyText.weight(.medium))
-                    .foregroundStyle(design.text1)
-                if showsSubtitle {
-                    Text(entry.subtitle)
-                        .font(design.secondary)
-                        .foregroundStyle(design.text2)
-                }
-            }
-            Spacer()
-            Image(systemName: "chevron.right")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(DSColor.tertiaryText)
-                .accessibilityHidden(true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-    }
-}
-
-private struct HomeAllFunctionsView<Destination: View>: View {
-    let destination: (AppDestination) -> Destination
-    @State private var selectedDestination: AppDestination?
-    private var design = ScheduleDesign()
-
-    init(@ViewBuilder destination: @escaping (AppDestination) -> Destination) {
-        self.destination = destination
-    }
-
-    var body: some View {
-        List {
-            ForEach(HomeEntryConfig.allSections) { section in
-                Section {
-                    ForEach(section.entries) { entry in
-                        Button {
-                            selectedDestination = entry.destination
-                        } label: {
-                            HomeServiceRow(entry: entry, showsSubtitle: true)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("home.entry.\(entry.destination.featureID)")
-                        .listRowBackground(design.surface)
-                    }
-                } header: {
-                    Text(section.section.title)
-                        .font(design.courseName)
-                        .foregroundStyle(design.text1)
-                        .textCase(nil)
-                } footer: {
-                    Text(section.section.subtitle)
-                        .font(design.smallText)
-                        .foregroundStyle(design.text2)
-                }
-            }
-        }
-        .listStyle(.insetGrouped)
-        .scrollContentBackground(.hidden)
-        .background(design.background.ignoresSafeArea())
-        .contentMargins(.horizontal, design.pageSpacing, for: .scrollContent)
-        .navigationTitle(localizedString("home.allFunctions"))
-        .navigationDestination(item: $selectedDestination, destination: destination)
-    }
-}
-
 #if DEBUG
 #Preview {
     let container = AppContainer.preview
-    return HomeView(viewModel: HomeViewModel(scheduleRepository: MockScheduleRepository()))
-        .environmentObject(container)
+    return HomeView(viewModel: HomeViewModel(
+        scheduleRepository: MockScheduleRepository(),
+        messagesRepository: MockMessagesRepository(),
+        deliveryRepository: MockDeliveryRepository()
+    ))
+    .environmentObject(container)
 }
 #endif

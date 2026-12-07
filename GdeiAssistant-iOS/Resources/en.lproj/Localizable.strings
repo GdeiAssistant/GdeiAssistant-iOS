@@ -218,7 +218,7 @@
 "schedule.weekday.unknown" = "Unknown";
 
 "login.account" = "Account";
-"login.accountPlaceholder" = "Enter username";
+"login.accountPlaceholder" = "Enter campus account";
 "login.password" = "Password";
 "login.passwordPlaceholder" = "Enter password";
 "login.submit" = "Log In";
@@ -1850,9 +1850,9 @@
 "social.error.clientMessageConflict" = "Message conflict. Refresh and try again";
 "social.error.rateLimited" = "Too many requests. Please try later";
 
-"home.commonServices" = "Frequent";
+"home.commonServices" = "Common Services";
 "home.allFunctions" = "All Functions";
-"home.scheduleAction" = "View full week";
+"home.scheduleAction" = "View schedule";
 
 "home.greeting.named" = "Hello, %@";
 "home.greeting.default" = "Campus Journal";
@@ -1870,3 +1870,34 @@
 "schedule.firstOfDay" = "First today";
 "schedule.weekRuler.accessibility" = "Week %d of 20";
 "schedule.teachingWeek" = "Teaching week";
+
+/* Mobile design v4 — Home & Login */
+"home.greeting.morning" = "Good morning";
+"home.greeting.afternoon" = "Good afternoon";
+"home.greeting.evening" = "Good evening";
+"home.greeting.courses.none" = "No classes today";
+"home.greeting.courses.one" = "1 class today";
+"home.greeting.courses.count" = "%d classes today";
+"home.greeting.namedWithCourses" = "%@, %@. %@.";
+"home.greeting.unnamedWithCourses" = "%@. %@.";
+"home.greeting.namedOnly" = "%@, %@.";
+"home.firstClassTitle" = "First class today";
+"home.firstClass.section" = "Period %@";
+"home.remainingCourses" = "Other classes";
+"home.remainingCourses.section" = "Period %@";
+"home.weekOfTotal" = "Week %d · %d weeks";
+"home.todoTitle" = "To-Do";
+"home.todoCount.one" = "1 item";
+"home.todoCount" = "%d items";
+"home.todoDelivery" = "Parcel pickup";
+"home.todoDeliveryMeta" = "%d open";
+"home.todoTagDelivery" = "Errand";
+"home.todoInteraction" = "Interactions";
+"home.todoUnread" = "%d unread";
+"home.todoTagMessage" = "Message";
+"home.todoService" = "Service notices";
+"home.todoAnnouncements" = "Announcements";
+"home.todoTagNotice" = "Notice";
+"home.todoLoading" = "Loading to-dos";
+"login.brandName" = "GdeiAssistant";
+"login.brandSubtitle" = "Campus Services · Schedule · Grades · Life";

@@ -218,7 +218,7 @@
 "schedule.weekday.unknown" = "不明";
 
 "login.account" = "アカウント";
-"login.accountPlaceholder" = "ユーザー名を入力";
+"login.accountPlaceholder" = "学内アカウントを入力";
 "login.password" = "パスワード";
 "login.passwordPlaceholder" = "パスワードを入力";
 "login.submit" = "ログイン";
@@ -1850,9 +1850,9 @@
 "social.error.clientMessageConflict" = "メッセージが競合しました。更新して再試行してください";
 "social.error.rateLimited" = "操作が多すぎます。しばらくしてから再試行してください";
 
-"home.commonServices" = "よく使う機能";
+"home.commonServices" = "よく使うサービス";
 "home.allFunctions" = "すべての機能";
-"home.scheduleAction" = "週間の時間割を見る";
+"home.scheduleAction" = "時間割を見る";
 
 "home.greeting.named" = "こんにちは、%@";
 "home.greeting.default" = "今日のキャンパス手帖";
@@ -1870,3 +1870,34 @@
 "schedule.firstOfDay" = "今日の1コマ目";
 "schedule.weekRuler.accessibility" = "第%d週、全20週";
 "schedule.teachingWeek" = "授業週";
+
+/* Mobile design v4 — Home & Login */
+"home.greeting.morning" = "おはようございます";
+"home.greeting.afternoon" = "こんにちは";
+"home.greeting.evening" = "こんばんは";
+"home.greeting.courses.none" = "本日は授業がありません";
+"home.greeting.courses.one" = "本日は1コマあります";
+"home.greeting.courses.count" = "本日は%dコマあります";
+"home.greeting.namedWithCourses" = "%@、%@さん。%@。";
+"home.greeting.unnamedWithCourses" = "%@。%@。";
+"home.greeting.namedOnly" = "%@、%@さん。";
+"home.firstClassTitle" = "本日の最初の授業";
+"home.firstClass.section" = "第%@限";
+"home.remainingCourses" = "その他の授業";
+"home.remainingCourses.section" = "%@限";
+"home.weekOfTotal" = "第%d週 · 全%d週";
+"home.todoTitle" = "やること";
+"home.todoCount.one" = "1件";
+"home.todoCount" = "%d件";
+"home.todoDelivery" = "代理受取";
+"home.todoDeliveryMeta" = "%d件対応待ち";
+"home.todoTagDelivery" = "受取";
+"home.todoInteraction" = "インタラクション";
+"home.todoUnread" = "%d件未読";
+"home.todoTagMessage" = "メッセージ";
+"home.todoService" = "サービス通知";
+"home.todoAnnouncements" = "お知らせ";
+"home.todoTagNotice" = "お知らせ";
+"home.todoLoading" = "やることを読み込み中";
+"login.brandName" = "広東二師アシスタント";
+"login.brandSubtitle" = "キャンパスサービス · 時間割 · 成績 · 生活";

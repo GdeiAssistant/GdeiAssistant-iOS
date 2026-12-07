@@ -12,6 +12,7 @@ struct DSButton: View {
     var variant: DSButtonVariant = .primary
     var isLoading: Bool = false
     var isDisabled: Bool = false
+    var cornerRadius: CGFloat = DSRadius.control
     var accessibilityIdentifier: String? = nil
     let action: () -> Void
 
@@ -34,7 +35,7 @@ struct DSButton: View {
                     .tint(DSColor.danger)
             }
         }
-        .buttonBorderShape(.roundedRectangle(radius: DSRadius.control))
+        .buttonBorderShape(.roundedRectangle(radius: cornerRadius))
         .controlSize(.large)
         .applyAccessibilityIdentifier(accessibilityIdentifier)
         .disabled(isLoading || isDisabled)
