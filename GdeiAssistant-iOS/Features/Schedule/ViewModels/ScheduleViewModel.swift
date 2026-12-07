@@ -136,9 +136,7 @@ final class ScheduleViewModel: ObservableObject {
             return nil
         }
         let tomorrowDay = selectedDayOfWeek + 1
-        let courses = SchedulePresentation.orderedCourses(
-            schedule.days.first(where: { $0.dayOfWeek == tomorrowDay })?.courses ?? []
-        )
+        let courses = SchedulePresentation.orderedCourses(coursesThisWeek(in: schedule, on: tomorrowDay))
         guard let first = courses.first else { return nil }
         return (count: courses.count, firstStartTime: startTimeText(for: first))
     }

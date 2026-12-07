@@ -242,6 +242,23 @@ final class ScheduleViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.highlightedCourseID(for: 1), "maths")
     }
 
+    func testTomorrowSummarySkipsCoursesNotRunningThisWeek() async throws {
+        // Monday 07:00 Beijing, week 8: on Tuesday only "physics" runs this week.
+        let mondayMorning = try beijingDate("2026-10-11T23:00:00Z")
+        let earlyElective = course("elective", day: 2, section: 1, weeks: [9])
+        let physics = course("physics", day: 2, section: 3, weeks: [8])
+        let repository = ScheduleViewModelRepositoryStub(
+            schedule: schedule(weekIndex: 8, days: [day(1, courses: []), day(2, courses: [earlyElective, physics])]),
+            sectionTimes: MockFactory.makeSectionTimes()
+        )
+        let viewModel = ScheduleViewModel(repository: repository, now: { mondayMorning })
+        await viewModel.loadIfNeeded()
+
+        let tomorrow = try XCTUnwrap(viewModel.tomorrowSummary())
+        XCTAssertEqual(tomorrow.count, 1)
+        XCTAssertEqual(tomorrow.firstStartTime, "10:20")
+    }
+
     func testScheduleViewModelReusesSessionCachedSectionTimes() async throws {
         let monday = try beijingDate("2026-10-12T03:00:00Z")
         let repository = ScheduleViewModelRepositoryStub(

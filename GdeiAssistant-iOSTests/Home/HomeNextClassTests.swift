@@ -31,6 +31,37 @@ final class HomeNextClassTests: XCTestCase {
         MockFactory.makeSectionTimes()
     }
 
+    func testHomeTodayCoursesKeepOnlyTodaysCoursesRunningThisWeek() throws {
+        // 2026-12-07 is a Monday; 08:00 Beijing = 00:00Z.
+        let monday = try beijingDate("2026-12-07T00:00:00Z")
+        let mathsThisWeek = course("maths", name: "高等数学", day: 1, startSection: 3, endSection: 4, weeks: [8])
+        let electiveOtherWeek = course("elective", name: "选修课", day: 1, startSection: 1, endSection: 2, weeks: [9])
+        let tuesday = course("tuesday", name: "大学英语", day: 2, startSection: 1, endSection: 2, weeks: [8])
+        let schedule = WeeklySchedule(
+            weekIndex: 8,
+            termName: "Synthetic",
+            days: [
+                CourseDaySection(dayOfWeek: 1, dayTitle: "Mon", dateText: "", courses: [electiveOtherWeek, mathsThisWeek]),
+                CourseDaySection(dayOfWeek: 2, dayTitle: "Tue", dateText: "", courses: [tuesday])
+            ]
+        )
+
+        let today = HomeViewModel.todayCourses(in: schedule, on: monday)
+        XCTAssertEqual(today.map(\.id), ["maths"])
+
+        let next = SectionTimesSelection.selectNextClass(courses: today, sectionTimes: seedSectionTimes, now: monday)
+        guard case .next(let nextCourse, _, _, _) = next else {
+            return XCTFail("expected .next, got \(next)")
+        }
+        XCTAssertEqual(nextCourse.id, "maths")
+
+        let fallback = SectionTimesSelection.selectNextClass(courses: today, sectionTimes: nil, now: monday)
+        guard case .fallbackFirst(let fallbackCourse, _) = fallback else {
+            return XCTFail("expected .fallbackFirst, got \(fallback)")
+        }
+        XCTAssertEqual(fallbackCourse.id, "maths")
+    }
+
     func testSelectNextClassBeforeFirstCourse() throws {
         // 2026-12-07 08:00 Beijing = 00:00Z
         let beforeFirst = try beijingDate("2026-12-07T00:00:00Z")
