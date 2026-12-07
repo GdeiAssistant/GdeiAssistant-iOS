@@ -6,15 +6,31 @@ final class HomeViewModel: ObservableObject {
     @Published private(set) var currentSchedule: WeeklySchedule?
     @Published private(set) var isScheduleLoading = false
     @Published private(set) var scheduleLoadFailed = false
+    @Published private(set) var checklistItems: [HomeChecklistItem] = []
+    @Published private(set) var isChecklistLoading = false
+    @Published private(set) var todayDate: Date
 
     private var scheduleRepository: any ScheduleRepository
+    private var messagesRepository: (any MessagesRepository)?
+    private var deliveryRepository: (any DeliveryRepository)?
     private let now: () -> Date
     private var scheduleLoadGeneration = 0
+    private var checklistLoadGeneration = 0
+    private var checklistLoadTask: Task<Void, Never>?
     private var loadedScheduleDay: Date?
+    private var checklistLoaded = false
 
-    init(scheduleRepository: any ScheduleRepository, now: @escaping () -> Date = Date.init) {
+    init(
+        scheduleRepository: any ScheduleRepository,
+        messagesRepository: (any MessagesRepository)? = nil,
+        deliveryRepository: (any DeliveryRepository)? = nil,
+        now: @escaping () -> Date = Date.init
+    ) {
         self.scheduleRepository = scheduleRepository
+        self.messagesRepository = messagesRepository
+        self.deliveryRepository = deliveryRepository
         self.now = now
+        self.todayDate = now()
     }
 
     // No actor-bound cleanup. Avoid the iOS 26.2 MainActor isolated-deinit
@@ -22,26 +38,59 @@ final class HomeViewModel: ObservableObject {
     nonisolated deinit {}
 
     func updateRepository(_ scheduleRepository: any ScheduleRepository) {
+        updateRepositories(
+            scheduleRepository: scheduleRepository,
+            messagesRepository: messagesRepository,
+            deliveryRepository: deliveryRepository
+        )
+    }
+
+    func updateRepositories(
+        scheduleRepository: any ScheduleRepository,
+        messagesRepository: (any MessagesRepository)?,
+        deliveryRepository: (any DeliveryRepository)?
+    ) {
         self.scheduleRepository = scheduleRepository
         scheduleLoadGeneration += 1
         loadedScheduleDay = nil
         currentSchedule = nil
         isScheduleLoading = false
         scheduleLoadFailed = false
+
+        self.messagesRepository = messagesRepository
+        self.deliveryRepository = deliveryRepository
+        checklistLoadGeneration += 1
+        checklistLoadTask?.cancel()
+        checklistLoadTask = nil
+        checklistLoaded = false
+        checklistItems = []
+        isChecklistLoading = false
+        todayDate = now()
     }
 
     func loadIfNeeded() async {
-        if loadedScheduleDay != Self.campusCalendar.startOfDay(for: now()) {
+        let currentNow = now()
+        if todayDate != currentNow {
+            todayDate = currentNow
+        }
+        if shouldReloadSchedule(for: currentNow) {
             await loadTodaySchedule()
         }
+        await loadChecklistIfNeeded()
     }
 
     var todayCourses: [CourseItem] {
         guard let currentSchedule else { return [] }
-        return Self.todayCourses(in: currentSchedule, on: now())
+        return Self.todayCourses(in: currentSchedule, on: todayDate)
     }
 
-    var todayDate: Date { now() }
+    private func shouldReloadSchedule(for date: Date) -> Bool {
+        guard currentSchedule != nil, let loadedScheduleDay else {
+            return true
+        }
+        return SchedulePresentation.mondayOfWeek(containing: loadedScheduleDay)
+            != SchedulePresentation.mondayOfWeek(containing: date)
+    }
 
     /// The campus day on which the current schedule was loaded, used to keep the
     /// timetable's server-week dates aligned with the week they were learned in.
@@ -53,6 +102,67 @@ final class HomeViewModel: ObservableObject {
             calendar: campusCalendar,
             timeZone: campusCalendar.timeZone
         ).weekday(.wide).month(.wide).day())
+    }
+
+    static func campusMonthDescription(on date: Date, locale: Locale) -> String {
+        date.formatted(Date.FormatStyle(
+            locale: locale,
+            calendar: campusCalendar,
+            timeZone: campusCalendar.timeZone
+        ).month(.wide))
+    }
+
+    static func campusWeekdayDescription(on date: Date, locale: Locale) -> String {
+        date.formatted(Date.FormatStyle(
+            locale: locale,
+            calendar: campusCalendar,
+            timeZone: campusCalendar.timeZone
+        ).weekday(.wide))
+    }
+
+    static func greetingLine(
+        on date: Date,
+        displayName: String?,
+        courseCount: Int?,
+        calendar: Calendar = campusCalendar,
+        localize: (String) -> String = { localizedString($0) }
+    ) -> String {
+        let hour = calendar.component(.hour, from: date)
+        let salutationKey: String
+        switch hour {
+        case 5..<12:
+            salutationKey = "home.greeting.morning"
+        case 12..<18:
+            salutationKey = "home.greeting.afternoon"
+        default:
+            salutationKey = "home.greeting.evening"
+        }
+        let salutation = localize(salutationKey)
+        let trimmedName = displayName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+
+        let courseSummary: String?
+        if let courseCount {
+            if courseCount <= 0 {
+                courseSummary = localize("home.greeting.courses.none")
+            } else if courseCount == 1 {
+                courseSummary = localize("home.greeting.courses.one")
+            } else {
+                courseSummary = String(format: localize("home.greeting.courses.count"), courseCount)
+            }
+        } else {
+            courseSummary = nil
+        }
+
+        switch (trimmedName.isEmpty, courseSummary) {
+        case (false, let summary?):
+            return String(format: localize("home.greeting.namedWithCourses"), salutation, trimmedName, summary)
+        case (true, let summary?):
+            return String(format: localize("home.greeting.unnamedWithCourses"), salutation, summary)
+        case (false, nil):
+            return String(format: localize("home.greeting.namedOnly"), salutation, trimmedName)
+        case (true, nil):
+            return salutation
+        }
     }
 
     static var campusCalendar: Calendar {
@@ -73,7 +183,11 @@ final class HomeViewModel: ObservableObject {
     func loadTodaySchedule() async {
         scheduleLoadGeneration += 1
         let generation = scheduleLoadGeneration
-        let requestedDay = Self.campusCalendar.startOfDay(for: now())
+        let currentNow = now()
+        if todayDate != currentNow {
+            todayDate = currentNow
+        }
+        let requestedDay = Self.campusCalendar.startOfDay(for: currentNow)
         isScheduleLoading = true
         scheduleLoadFailed = false
         currentSchedule = nil
@@ -83,10 +197,14 @@ final class HomeViewModel: ObservableObject {
         do {
             let result = try await scheduleRepository.fetchCurrentWeeklySchedule()
             guard generation == scheduleLoadGeneration, !Task.isCancelled else { return }
-            guard requestedDay == Self.campusCalendar.startOfDay(for: now()) else {
+            let latestNow = now()
+            guard requestedDay == Self.campusCalendar.startOfDay(for: latestNow) else {
                 // Do not show yesterday's response or turn unknown data into "no courses".
                 await loadTodaySchedule()
                 return
+            }
+            if todayDate != latestNow {
+                todayDate = latestNow
             }
             currentSchedule = result
             loadedScheduleDay = requestedDay
@@ -97,7 +215,60 @@ final class HomeViewModel: ObservableObject {
         }
     }
 
+    /// Only real pending work is listed. The client's message API exposes an
+    /// interaction unread count; service and announcement unread counts are not
+    /// available, so those rows stay hidden instead of guessing a number.
+    func loadChecklistIfNeeded() async {
+        await refreshChecklist()
+    }
+
+    func refreshChecklist() async {
+        guard !Task.isCancelled else { return }
+        checklistLoadGeneration += 1
+        let generation = checklistLoadGeneration
+        checklistLoadTask?.cancel()
+
+        if !checklistLoaded {
+            isChecklistLoading = true
+        }
+
+        let task = Task { [weak self] in
+            guard let self else { return }
+            await self.performChecklistRefresh(generation: generation)
+        }
+        checklistLoadTask = task
+        await withTaskCancellationHandler {
+            await task.value
+        } onCancel: {
+            task.cancel()
+        }
+    }
+
+    private func performChecklistRefresh(generation: Int) async {
+        defer {
+            if generation == checklistLoadGeneration {
+                isChecklistLoading = false
+                checklistLoadTask = nil
+            }
+        }
+
+        var input = HomeChecklistInput()
+        if let deliveryRepository,
+           let summary = try? await deliveryRepository.fetchMine() {
+            input.deliveryPending = HomeChecklist.pendingDeliveryCount(in: summary)
+        }
+        guard generation == checklistLoadGeneration, !Task.isCancelled else { return }
+        if let messagesRepository,
+           let unread = try? await messagesRepository.fetchInteractionUnreadCount() {
+            input.interactionUnread = unread
+        }
+        guard generation == checklistLoadGeneration, !Task.isCancelled else { return }
+        checklistItems = HomeChecklist.items(input: input)
+        checklistLoaded = true
+    }
+
     func refresh() async {
         await loadTodaySchedule()
+        await refreshChecklist()
     }
 }

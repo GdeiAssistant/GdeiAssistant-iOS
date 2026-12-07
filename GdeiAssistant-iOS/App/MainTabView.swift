@@ -39,8 +39,10 @@ struct MainTabView: View {
                 .tag(AppTab.profile)
         }
         .onReceive(container.environment.$dataSourceMode.dropFirst().removeDuplicates()) { mode in
-            homeViewModel.updateRepository(
-                container.campusServicesAssembly.scheduleRepository(for: mode)
+            homeViewModel.updateRepositories(
+                scheduleRepository: container.campusServicesAssembly.scheduleRepository(for: mode),
+                messagesRepository: container.profileAssembly.messagesRepository(for: mode),
+                deliveryRepository: container.communityAssembly.deliveryRepository(for: mode)
             )
             messagesViewModel.updateRepositories(
                 newsRepository: container.campusServicesAssembly.newsRepository(for: mode),

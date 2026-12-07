@@ -12,11 +12,18 @@ enum DSSpacing {
 
 enum DSRadius {
     static let card: CGFloat = GeneratedDesignTokens.cardRadius
+    static let surfaceCard: CGFloat = 16
+    static let tile: CGFloat = 14
+    static let field: CGFloat = 12
     static let control: CGFloat = 10
     static let compact: CGFloat = 6
 
     static var cardShape: RoundedRectangle {
         RoundedRectangle(cornerRadius: card, style: .continuous)
+    }
+
+    static var surfaceCardShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: surfaceCard, style: .continuous)
     }
 
     static var controlShape: RoundedRectangle {
@@ -26,8 +33,10 @@ enum DSRadius {
 
 enum DSTypography {
     static let displaySerif: Font = .system(.largeTitle, design: .serif).weight(.semibold)
+    static let pageTitleSerif: Font = .system(.title, design: .serif).weight(.semibold)
     static let title2Serif: Font = .system(.title2, design: .serif).weight(.semibold)
     static let title3Serif: Font = .system(.title3, design: .serif).weight(.semibold)
+    static let sectionTitleSerif: Font = .system(.headline, design: .serif).weight(.semibold)
     static let headlineSerif: Font = .system(.headline, design: .serif).weight(.semibold)
     static let pullQuoteSerif: Font = .system(.body, design: .serif)
 
@@ -35,6 +44,16 @@ enum DSTypography {
     static let footnoteMono: Font = .footnote.monospacedDigit()
     static let subheadlineMono: Font = .subheadline.monospacedDigit()
     static let headlineMono: Font = .headline.monospacedDigit()
+
+    /// Platform CJK serif display font at a scaled point size (New York + Songti SC on iOS).
+    static func serif(_ size: CGFloat, weight: Font.Weight = .semibold) -> Font {
+        .system(size: size, weight: weight, design: .serif)
+    }
+
+    /// Tabular serif font for key numbers (GPA, card balance, room codes, counts).
+    static func keyNumberSerif(_ size: CGFloat, weight: Font.Weight = .semibold) -> Font {
+        .system(size: size, weight: weight, design: .serif).monospacedDigit()
+    }
 }
 
 enum DSMotion {

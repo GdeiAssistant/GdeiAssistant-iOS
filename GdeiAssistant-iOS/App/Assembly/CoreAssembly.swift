@@ -35,7 +35,15 @@ struct CoreAssembly {
         LoginViewModel(authManager: authManager)
     }
 
-    func makeHomeViewModel(scheduleRepository: any ScheduleRepository) -> HomeViewModel {
-        HomeViewModel(scheduleRepository: scheduleRepository)
+    func makeHomeViewModel(
+        scheduleRepository: any ScheduleRepository,
+        messagesRepository: any MessagesRepository,
+        deliveryRepository: any DeliveryRepository
+    ) -> HomeViewModel {
+        HomeViewModel(
+            scheduleRepository: scheduleRepository,
+            messagesRepository: messagesRepository,
+            deliveryRepository: deliveryRepository
+        )
     }
 }

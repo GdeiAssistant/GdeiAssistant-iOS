@@ -218,7 +218,7 @@
 "schedule.weekday.unknown" = "未知";
 
 "login.account" = "帳號";
-"login.accountPlaceholder" = "請輸入使用者名稱";
+"login.accountPlaceholder" = "請輸入校園網帳號";
 "login.password" = "密碼";
 "login.passwordPlaceholder" = "請輸入密碼";
 "login.submit" = "登入";
@@ -1850,9 +1850,9 @@
 "social.error.clientMessageConflict" = "訊息衝突，請重新整理後重試";
 "social.error.rateLimited" = "操作過於頻繁，請稍後再試";
 
-"home.commonServices" = "常用";
+"home.commonServices" = "常用服務";
 "home.allFunctions" = "全部功能";
-"home.scheduleAction" = "查看整週課表";
+"home.scheduleAction" = "查看課表";
 
 "home.greeting.named" = "你好，%@";
 "home.greeting.default" = "嶺南書聲，今日開啟";
@@ -1870,3 +1870,34 @@
 "schedule.firstOfDay" = "今天第一節";
 "schedule.weekRuler.accessibility" = "第 %d 週，共 20 週";
 "schedule.teachingWeek" = "教學週";
+
+/* Mobile design v4 — Home & Login */
+"home.greeting.morning" = "早上好";
+"home.greeting.afternoon" = "下午好";
+"home.greeting.evening" = "晚上好";
+"home.greeting.courses.none" = "今日無課";
+"home.greeting.courses.one" = "今日有 1 節課";
+"home.greeting.courses.count" = "今日有 %d 節課";
+"home.greeting.namedWithCourses" = "%@，%@。%@。";
+"home.greeting.unnamedWithCourses" = "%@。%@。";
+"home.greeting.namedOnly" = "%@，%@。";
+"home.firstClassTitle" = "今日第一節";
+"home.firstClass.section" = "第 %@ 節";
+"home.remainingCourses" = "其餘課程";
+"home.remainingCourses.section" = "%@ 節";
+"home.weekOfTotal" = "第 %d 週 · 共 %d 週";
+"home.todoTitle" = "待辦事項";
+"home.todoCount.one" = "1 項";
+"home.todoCount" = "%d 項";
+"home.todoDelivery" = "快遞代取";
+"home.todoDeliveryMeta" = "%d 單待完成";
+"home.todoTagDelivery" = "代取";
+"home.todoInteraction" = "互動訊息";
+"home.todoUnread" = "%d 則未讀";
+"home.todoTagMessage" = "訊息";
+"home.todoService" = "服務通知";
+"home.todoAnnouncements" = "通知公告";
+"home.todoTagNotice" = "公告";
+"home.todoLoading" = "正在載入待辦事項";
+"login.brandName" = "廣東二師助手";
+"login.brandSubtitle" = "校園服務 · 課表 · 成績 · 生活";

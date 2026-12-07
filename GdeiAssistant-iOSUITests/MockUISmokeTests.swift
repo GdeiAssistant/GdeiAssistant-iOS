@@ -85,14 +85,17 @@ final class MockUISmokeTests: XCTestCase {
     func testHomeCommonServicesOrderAndPickupRouting() throws {
         let app = launchApp(authenticated: true, initialScreen: .home)
         let commonIDs = ["card", "grade", "library", "delivery"]
-        var previousY: CGFloat?
+        var previousFrame: CGRect?
         for id in commonIDs {
             let entry = app.buttons["home.entry.\(id)"]
             XCTAssertTrue(entry.waitForExistence(timeout: 10), id)
-            if let previousY {
-                XCTAssertLessThan(previousY, entry.frame.minY, id)
+            if let previousFrame {
+                let isNextRow = entry.frame.minY > previousFrame.minY + 1
+                let isSameRowRight = abs(entry.frame.minY - previousFrame.minY) <= 1
+                    && entry.frame.minX > previousFrame.minX
+                XCTAssertTrue(isNextRow || isSameRowRight, id)
             }
-            previousY = entry.frame.minY
+            previousFrame = entry.frame
         }
         XCTAssertFalse(app.buttons["home.entry.express"].exists)
         scrollToVisible(app.buttons["home.entry.delivery"], in: app)
@@ -100,6 +103,16 @@ final class MockUISmokeTests: XCTestCase {
         app.buttons["home.entry.delivery"].tap()
         XCTAssertTrue(app.navigationBars["快递代取"].waitForExistence(timeout: 10))
         attachScreenshot(app, name: "home-common-delivery-destination")
+    }
+
+    func testHomeChecklistOpensDelivery() throws {
+        let app = launchApp(authenticated: true, initialScreen: .home)
+        let delivery = app.buttons["home.todo.delivery"]
+        XCTAssertTrue(delivery.waitForExistence(timeout: 10))
+        scrollToVisible(delivery, in: app)
+        delivery.tap()
+        XCTAssertTrue(app.navigationBars["快递代取"].waitForExistence(timeout: 10))
+        attachScreenshot(app, name: "home-checklist-delivery-destination")
     }
 
     func testHomeAllFunctionsExposesEveryOriginalEntry() throws {

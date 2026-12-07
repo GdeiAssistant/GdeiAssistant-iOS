@@ -5,142 +5,203 @@ struct LoginView: View {
     @EnvironmentObject private var preferences: UserPreferences
     @EnvironmentObject private var environment: AppEnvironment
 
+    @ScaledMetric(relativeTo: .largeTitle) private var brandTitleSize: CGFloat = 30
+
     init(viewModel: LoginViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
     }
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    EmptyView()
-                } header: {
-                    VStack(spacing: DSSpacing.sm) {
-                        DSIconTile(
-                            systemName: "graduationcap.fill",
-                            size: 52,
-                            tint: DSColor.primary,
-                            background: DSColor.primarySoft
-                        )
-                        .dsHairlineBorder(12, color: DSColor.primary.opacity(0.24))
+            ZStack(alignment: .bottom) {
+                DSColor.background
+                    .ignoresSafeArea()
 
-                        Text(AppConstants.Brand.shortDisplayName)
-                            .dsEditorialTitle()
-                            .foregroundStyle(DSColor.title)
-                            .accessibilityAddTraits(.isHeader)
+                DSLoginSkyline()
 
-                        Text(AppConstants.Brand.displayName)
-                            .font(.subheadline)
-                            .foregroundStyle(DSColor.subtitle)
-                            .multilineTextAlignment(.center)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, DSSpacing.md)
-                    .textCase(nil)
-                }
+                ScrollView {
+                    HStack(spacing: 0) {
+                        Spacer(minLength: 0)
 
-                Section {
-                    DSInputField(
-                        title: localizedString("login.account"),
-                        placeholder: localizedString("login.accountPlaceholder"),
-                        text: $viewModel.username,
-                        accessibilityIdentifier: "login.username",
-                        textContentType: .username
-                    )
-
-                    DSInputField(
-                        title: localizedString("login.password"),
-                        placeholder: localizedString("login.passwordPlaceholder"),
-                        text: $viewModel.password,
-                        isSecureEntry: $viewModel.isPasswordSecure,
-                        accessibilityIdentifier: "login.password",
-                        textContentType: .password
-                    )
-                } header: {
-                    Text(LocalizedStringKey("login.account"))
-                }
-
-                if viewModel.requiresCampusCredentialConsent {
-                    Section {
-                        Toggle(isOn: $viewModel.campusCredentialConsentChecked) {
-                            Text(localizedString("login.campusCredentialConsentText"))
-                                .font(.footnote)
-                                .foregroundStyle(DSColor.title)
-                                .fixedSize(horizontal: false, vertical: true)
+                        VStack(spacing: 0) {
+                            brandHeader
+                            loginForm
+                                .padding(.top, 36)
                         }
-                        .tint(DSColor.primary)
-                        .disabled(viewModel.isLoading)
-                        .accessibilityIdentifier("login.campusCredentialConsent")
+                        .padding(.horizontal, DSSpacing.lg)
+                        .padding(.top, 36)
+                        .padding(.bottom, 112)
+                        .frame(maxWidth: 440)
+
+                        Spacer(minLength: 0)
                     }
                 }
-
-                if let errorMessage = viewModel.errorMessage {
-                    Section {
-                        Label(errorMessage, systemImage: "exclamationmark.circle")
-                            .font(.footnote)
-                            .foregroundStyle(DSColor.danger)
-                    }
-                }
-
-                Section {
-                    DSButton(
-                        title: localizedString("login.submit"),
-                        variant: .primary,
-                        isLoading: viewModel.isLoading,
-                        isDisabled: !viewModel.canSubmit,
-                        accessibilityIdentifier: "login.submit"
-                    ) {
-                        Task {
-                            await viewModel.login()
-                        }
-                    }
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-                } footer: {
-                    if viewModel.shouldShowMockHint {
-                        Text(localizedString("login.mockCredentialsHint"))
-                            .font(.caption)
-                            .foregroundStyle(DSColor.tertiaryText)
-                    }
-                }
-
-                Section {
-                    Text(LocalizedStringKey("login.privacyNote"))
-                        .font(.footnote)
-                        .foregroundStyle(DSColor.tertiaryText)
-                }
-
-                if environment.isDebug {
-                    Section {
-                        Toggle(isOn: Binding(
-                            get: { preferences.useMockData },
-                            set: { newValue in
-                                preferences.setUseMockData(newValue)
-                                environment.updateDataSourceMode(newValue ? .mock : .remote)
-                            }
-                        )) {
-                            Text(LocalizedStringKey("settings.useMockData"))
-                        }
-                        .tint(DSColor.primary)
-                        .accessibilityIdentifier("login.mock.toggle")
-
-                        if preferences.useMockData {
-                            Text(localizedString("login.mockCredentialsHint"))
-                                .font(.caption)
-                                .foregroundStyle(DSColor.subtitle)
-                                .accessibilityIdentifier("login.mock.hint")
-                        }
-                    }
-                }
+                .scrollDismissesKeyboard(.interactively)
             }
-            .background(alignment: .bottom) { DSLoginSkyline() }
-            .dsListBackground()
-            .scrollDismissesKeyboard(.interactively)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     languageMenuButton
                 }
+            }
+        }
+    }
+
+    private var brandHeader: some View {
+        VStack(spacing: 0) {
+            DSAppIconMark(size: 72)
+
+            Text(localizedString("login.brandName"))
+                .font(DSTypography.serif(brandTitleSize, weight: .semibold))
+                .foregroundStyle(DSColor.title)
+                .multilineTextAlignment(.center)
+                .padding(.top, 12)
+                .accessibilityAddTraits(.isHeader)
+
+            Text(localizedString("login.brandSubtitle"))
+                .font(.subheadline)
+                .foregroundStyle(DSColor.subtitle)
+                .multilineTextAlignment(.center)
+                .padding(.top, 4)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private var loginForm: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(localizedString("login.account"))
+                    .font(.footnote)
+                    .foregroundStyle(DSColor.subtitle)
+
+                DSInputField(
+                    title: localizedString("login.account"),
+                    placeholder: localizedString("login.accountPlaceholder"),
+                    text: $viewModel.username,
+                    accessibilityIdentifier: "login.username",
+                    textContentType: .username
+                )
+                .font(.subheadline)
+                .foregroundStyle(DSColor.title)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 12)
+                .frame(minHeight: 48)
+                .background(
+                    DSColor.surface,
+                    in: RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+                )
+                .dsHairlineBorder(DSRadius.field, color: DSColor.border)
+            }
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text(localizedString("login.password"))
+                    .font(.footnote)
+                    .foregroundStyle(DSColor.subtitle)
+
+                DSInputField(
+                    title: localizedString("login.password"),
+                    placeholder: localizedString("login.passwordPlaceholder"),
+                    text: $viewModel.password,
+                    isSecureEntry: $viewModel.isPasswordSecure,
+                    accessibilityIdentifier: "login.password",
+                    textContentType: .password
+                )
+                .font(.subheadline)
+                .foregroundStyle(DSColor.title)
+                .padding(.leading, 14)
+                .padding(.trailing, 4)
+                .padding(.vertical, 2)
+                .frame(minHeight: 48)
+                .background(
+                    DSColor.surface,
+                    in: RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+                )
+                .dsHairlineBorder(DSRadius.field, color: DSColor.border)
+            }
+
+            agreementRow
+
+            if let errorMessage = viewModel.errorMessage {
+                Label(errorMessage, systemImage: "exclamationmark.circle")
+                    .font(.footnote)
+                    .foregroundStyle(DSColor.danger)
+            }
+
+            DSButton(
+                title: localizedString("login.submit"),
+                variant: .primary,
+                isLoading: viewModel.isLoading,
+                isDisabled: !viewModel.canSubmit,
+                cornerRadius: DSRadius.tile,
+                accessibilityIdentifier: "login.submit"
+            ) {
+                Task {
+                    await viewModel.login()
+                }
+            }
+
+            if viewModel.requiresCampusCredentialConsent {
+                Text(LocalizedStringKey("login.privacyNote"))
+                    .font(.caption)
+                    .foregroundStyle(DSColor.tertiaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            if viewModel.shouldShowMockHint {
+                Text(localizedString("login.mockCredentialsHint"))
+                    .font(.caption)
+                    .foregroundStyle(DSColor.tertiaryText)
+                    .frame(maxWidth: .infinity, alignment: .center)
+            }
+
+            if environment.isDebug {
+                debugMockControls
+                    .padding(.top, DSSpacing.xs)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var agreementRow: some View {
+        if viewModel.requiresCampusCredentialConsent {
+            Toggle(isOn: $viewModel.campusCredentialConsentChecked) {
+                Text(localizedString("login.campusCredentialConsentText"))
+                    .font(.caption)
+                    .foregroundStyle(DSColor.subtitle)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .toggleStyle(LoginCheckboxToggleStyle())
+            .disabled(viewModel.isLoading)
+            .accessibilityIdentifier("login.campusCredentialConsent")
+        } else {
+            Text(LocalizedStringKey("login.privacyNote"))
+                .font(.caption)
+                .foregroundStyle(DSColor.subtitle)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var debugMockControls: some View {
+        DSFlatCard(horizontalPadding: 14, verticalPadding: 12, spacing: DSSpacing.xs) {
+            Toggle(isOn: Binding(
+                get: { preferences.useMockData },
+                set: { newValue in
+                    preferences.setUseMockData(newValue)
+                    environment.updateDataSourceMode(newValue ? .mock : .remote)
+                }
+            )) {
+                Text(LocalizedStringKey("settings.useMockData"))
+                    .font(.subheadline)
+                    .foregroundStyle(DSColor.title)
+            }
+            .tint(DSColor.primary)
+            .accessibilityIdentifier("login.mock.toggle")
+
+            if preferences.useMockData {
+                Text(localizedString("login.mockCredentialsHint"))
+                    .font(.caption)
+                    .foregroundStyle(DSColor.subtitle)
+                    .accessibilityIdentifier("login.mock.hint")
             }
         }
     }
@@ -163,6 +224,41 @@ struct LoginView: View {
             Image(systemName: "globe")
         }
         .accessibilityLabel(Text(LocalizedStringKey("appearance.language.label")))
+    }
+}
+
+private struct LoginCheckboxToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button {
+            configuration.isOn.toggle()
+        } label: {
+            HStack(alignment: .top, spacing: DSSpacing.xs) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        .fill(configuration.isOn ? DSColor.primary : Color.clear)
+                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        .strokeBorder(
+                            configuration.isOn ? DSColor.primary : DSColor.subtitle,
+                            lineWidth: 1.5
+                        )
+                    if configuration.isOn {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(DSColor.onPrimary)
+                    }
+                }
+                .frame(width: 16, height: 16)
+                .padding(.top, 1)
+                .accessibilityHidden(true)
+
+                configuration.label
+                    .multilineTextAlignment(.leading)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(configuration.isOn ? .isSelected : [])
     }
 }
 

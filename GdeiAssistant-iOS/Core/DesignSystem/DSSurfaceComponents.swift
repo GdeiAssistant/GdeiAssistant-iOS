@@ -1,0 +1,190 @@
+import SwiftUI
+import UIKit
+
+/// Flat surface card for the v4 mobile design: surface fill, 16pt continuous radius,
+/// no border and no shadow.
+struct DSFlatCard<Content: View>: View {
+    var horizontalPadding: CGFloat
+    var verticalPadding: CGFloat
+    var cornerRadius: CGFloat
+    var spacing: CGFloat
+    private let content: Content
+
+    init(
+        horizontalPadding: CGFloat = DSSpacing.md,
+        verticalPadding: CGFloat = 14,
+        cornerRadius: CGFloat = DSRadius.surfaceCard,
+        spacing: CGFloat = 0,
+        @ViewBuilder content: () -> Content
+    ) {
+        self.horizontalPadding = horizontalPadding
+        self.verticalPadding = verticalPadding
+        self.cornerRadius = cornerRadius
+        self.spacing = spacing
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: spacing) {
+            content
+        }
+        .padding(.horizontal, horizontalPadding)
+        .padding(.vertical, verticalPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            DSColor.surface,
+            in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        )
+    }
+}
+
+/// Editorial section title: 17pt semibold serif with optional muted baseline detail.
+struct DSSectionTitle: View {
+    let title: String
+    var detail: String? = nil
+
+    @ScaledMetric(relativeTo: .headline) private var titleSize: CGFloat = 17
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: DSSpacing.xs) {
+            Text(title)
+                .font(DSTypography.serif(titleSize, weight: .semibold))
+                .foregroundStyle(DSColor.title)
+                .accessibilityAddTraits(.isHeader)
+
+            if let detail, !detail.isEmpty {
+                Text(detail)
+                    .font(.caption)
+                    .monospacedDigit()
+                    .foregroundStyle(DSColor.subtitle)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Hairline-separated list row container with standard editorial vertical padding.
+struct DSHairlineRow<Content: View>: View {
+    var verticalPadding: CGFloat
+    private let content: Content
+
+    init(
+        verticalPadding: CGFloat = 11,
+        @ViewBuilder content: () -> Content
+    ) {
+        self.verticalPadding = verticalPadding
+        self.content = content()
+    }
+
+    var body: some View {
+        content
+            .padding(.vertical, verticalPadding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+    }
+}
+
+/// Vertical list of rows separated by hairline rules directly on the canvas.
+struct DSHairlineList<Items: RandomAccessCollection, RowContent: View>: View
+where Items.Element: Identifiable {
+    let items: Items
+    var showsBottomDivider: Bool
+    var dividerLeadingInset: CGFloat
+    private let rowContent: (Items.Element) -> RowContent
+
+    init(
+        _ items: Items,
+        showsBottomDivider: Bool = true,
+        dividerLeadingInset: CGFloat = 0,
+        @ViewBuilder rowContent: @escaping (Items.Element) -> RowContent
+    ) {
+        self.items = items
+        self.showsBottomDivider = showsBottomDivider
+        self.dividerLeadingInset = dividerLeadingInset
+        self.rowContent = rowContent
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                rowContent(item)
+
+                if showsBottomDivider || index < items.count - 1 {
+                    DSHairlineDivider(
+                        leadingInset: dividerLeadingInset,
+                        thickness: 1,
+                        color: DSColor.divider
+                    )
+                }
+            }
+        }
+    }
+}
+
+/// Room seal badge: kapok 1.5pt outline, 4pt radius, semibold serif room code.
+struct DSRoomSeal: View {
+    let code: String
+
+    @ScaledMetric(relativeTo: .headline) private var fontSize: CGFloat = 17
+
+    var body: some View {
+        Text(code)
+            .font(DSTypography.keyNumberSerif(fontSize, weight: .semibold))
+            .foregroundStyle(DSColor.kapok)
+            .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .overlay(
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .strokeBorder(DSColor.kapok, lineWidth: 1.5)
+            )
+    }
+}
+
+/// Displays the app's primary icon asset clipped to a continuous rounded square,
+/// with a faithful brand fallback when running outside a full app bundle.
+struct DSAppIconMark: View {
+    var size: CGFloat = 72
+
+    private var cornerRadius: CGFloat {
+        size * 224 / 1024
+    }
+
+    private static var bundleAppIcon: UIImage? {
+        guard let icons = Bundle.main.infoDictionary?["CFBundleIcons"] as? [String: Any],
+              let primary = icons["CFBundlePrimaryIcon"] as? [String: Any],
+              let files = primary["CFBundleIconFiles"] as? [String],
+              let lastName = files.last else {
+            return nil
+        }
+        return UIImage(named: lastName)
+    }
+
+    var body: some View {
+        Group {
+            if let icon = Self.bundleAppIcon {
+                Image(uiImage: icon)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                ZStack {
+                    LinearGradient(
+                        colors: [
+                            Color(red: 16 / 255, green: 160 / 255, blue: 123 / 255),
+                            Color(red: 10 / 255, green: 117 / 255, blue: 89 / 255)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                    Image(systemName: "graduationcap.fill")
+                        .font(.system(size: size * 0.48, weight: .medium))
+                        .foregroundStyle(.white)
+                }
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        .accessibilityHidden(true)
+    }
+}
