@@ -3,6 +3,8 @@ import Combine
 
 struct HomeView: View {
     @StateObject private var viewModel: HomeViewModel
+    /// The overview that drives the tab badge; interaction lists opened here report read changes to it.
+    private let messagesViewModel: MessagesViewModel
     @State private var isSchedulePresented = false
     @State private var isAllFunctionsPresented = false
     @State private var selectedDestination: AppDestination?
@@ -14,8 +16,9 @@ struct HomeView: View {
 
     @ScaledMetric(relativeTo: .title2) private var weekdaySize: CGFloat = 24
 
-    init(viewModel: HomeViewModel) {
+    init(viewModel: HomeViewModel, messagesViewModel: MessagesViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
+        self.messagesViewModel = messagesViewModel
     }
 
     var body: some View {
@@ -258,7 +261,9 @@ struct HomeView: View {
         case .delivery:
             destinationView(for: .delivery)
         case .interaction:
-            InteractionMessagesListView(viewModel: container.makeInteractionMessageListViewModel())
+            InteractionMessagesListView(
+                viewModel: messagesViewModel.makeInteractionListViewModel(using: container.makeInteractionMessageListViewModel)
+            )
         case .systemNotice:
             SystemNoticeListView(viewModel: container.makeSystemNoticeListViewModel())
         }
@@ -320,7 +325,7 @@ struct HomeView: View {
         scheduleRepository: MockScheduleRepository(),
         messagesRepository: MockMessagesRepository(),
         deliveryRepository: MockDeliveryRepository()
-    ))
+    ), messagesViewModel: container.makeMessagesViewModel())
     .environmentObject(container)
 }
 #endif
