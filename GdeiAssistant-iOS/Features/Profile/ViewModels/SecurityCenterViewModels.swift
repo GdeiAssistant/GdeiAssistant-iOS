@@ -6,8 +6,10 @@ final class LoginRecordViewModel: ObservableObject {
     @Published var records: [LoginRecordItem] = []
     @Published var isLoading = false
     @Published var errorMessage: String?
+    @Published private(set) var hasLoadedOnce = false
 
     private let repository: any AccountCenterRepository
+    private var requestSeq: UInt64 = 0
 
     init(repository: any AccountCenterRepository) {
         self.repository = repository
@@ -18,13 +20,23 @@ final class LoginRecordViewModel: ObservableObject {
     nonisolated deinit {}
 
     func load() async {
+        requestSeq &+= 1
+        let seq = requestSeq
         isLoading = true
         errorMessage = nil
-        defer { isLoading = false }
+        defer {
+            if seq == requestSeq {
+                isLoading = false
+            }
+        }
 
         do {
-            records = try await repository.fetchLoginRecords()
+            let fetched = try await repository.fetchLoginRecords()
+            guard seq == requestSeq else { return }
+            records = fetched
+            hasLoadedOnce = true
         } catch {
+            guard seq == requestSeq, !error.isCancellationLike else { return }
             errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("security.loginRecordFailed")
         }
     }

@@ -25,38 +25,53 @@ struct InteractionMessagesListView: View {
                     action: viewModel.canLoadMore ? { Task { await viewModel.loadNextPage() } } : nil
                 )
             } else {
-                List {
-                    ForEach(viewModel.items) { item in
-                        interactionRow(item)
-                            .task {
-                                await viewModel.loadMoreIfNeeded(currentItem: item)
-                            }
-                    }
-
-                    if viewModel.isLoadingMore {
-                        loadingMoreRow
-                    } else if let loadMoreErrorMessage = viewModel.loadMoreErrorMessage {
-                        loadMoreErrorRow(message: loadMoreErrorMessage) {
-                            if let lastItem = viewModel.items.last {
-                                Task { await viewModel.loadMoreIfNeeded(currentItem: lastItem) }
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: DSSpacing.sm) {
+                        if let bannerMessage = viewModel.errorMessage ?? viewModel.loadMoreErrorMessage ?? viewModel.unreadCountErrorMessage {
+                            DSInlineRetryBanner(message: bannerMessage) {
+                                Task {
+                                    if viewModel.loadMoreErrorMessage != nil {
+                                        await viewModel.loadNextPage()
+                                    } else {
+                                        await viewModel.refresh()
+                                    }
+                                }
                             }
                         }
+
+                        DSHairlineList(viewModel.items) { item in
+                            interactionRow(item)
+                                .task {
+                                    await viewModel.loadMoreIfNeeded(currentItem: item)
+                                }
+                        }
+
+                        DSPaginationFooter(
+                            isLoadingMore: viewModel.isLoadingMore,
+                            hasMore: viewModel.canLoadMore
+                        ) {
+                            Task { await viewModel.loadNextPage() }
+                        }
                     }
+                    .padding(.horizontal, DSSpacing.lg)
+                    .padding(.top, DSSpacing.sm)
+                    .padding(.bottom, DSSpacing.xxl)
                 }
-                .dsListBackground()
-                .listStyle(.insetGrouped)
+                .dsScreenBackground()
                 .refreshable {
                     await viewModel.refresh()
                 }
             }
         }
         .navigationTitle(localizedString("messages.interactionTitle"))
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 if viewModel.interactionUnreadCount > 0 {
                     Button(localizedString("messages.markAllReadButton")) {
                         Task { await viewModel.markAllNotificationsRead() }
                     }
+                    .foregroundStyle(DSColor.primary)
                 }
             }
         }
@@ -83,80 +98,53 @@ struct InteractionMessagesListView: View {
     }
 
     private func interactionContent(_ item: AppNotificationItem) -> some View {
-        VStack(alignment: .leading, spacing: DSSpacing.xs) {
-            HStack(alignment: .top, spacing: DSSpacing.xs) {
-                if !item.isRead {
-                    Circle()
-                        .fill(DSColor.primary)
-                        .frame(width: 8, height: 8)
-                        .padding(.top, DSSpacing.xs)
+        DSHairlineRow {
+            VStack(alignment: .leading, spacing: 5) {
+                HStack(alignment: .firstTextBaseline, spacing: DSSpacing.xs) {
+                    if !item.isRead {
+                        Circle()
+                            .fill(DSColor.kapok)
+                            .frame(width: 8, height: 8)
+                    }
+
+                    Text(item.title)
+                        .font(.body.weight(item.isRead ? .medium : .semibold))
+                        .foregroundStyle(DSColor.title)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+
+                    Text(item.createdAt)
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(DSColor.subtitle)
+                        .fixedSize()
                 }
 
-                Text(item.title)
-                    .font(.headline)
-                    .foregroundStyle(DSColor.title)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                Text(item.createdAt)
-                    .font(.caption)
+                Text(item.message)
+                    .font(.subheadline)
                     .foregroundStyle(DSColor.subtitle)
-            }
+                    .lineLimit(3)
 
-            Text(item.message)
-                .font(.subheadline)
-                .foregroundStyle(DSColor.subtitle)
-                .lineLimit(3)
-
-            HStack(spacing: DSSpacing.xs) {
-                if let moduleBadge = item.moduleBadgeText {
-                    badge(title: moduleBadge, tint: DSColor.subtitle)
-                }
-                if let actionBadge = item.actionBadgeText {
-                    badge(title: actionBadge, tint: DSColor.primary)
-                }
-                if let readBadge = item.readBadgeText {
-                    badge(title: readBadge, tint: item.isRead ? DSColor.subtitle : DSColor.primary)
+                HStack(spacing: DSSpacing.xs) {
+                    if let moduleBadge = item.moduleBadgeText {
+                        badge(title: moduleBadge, tint: DSColor.subtitle)
+                    }
+                    if let actionBadge = item.actionBadgeText {
+                        badge(title: actionBadge, tint: DSColor.primary)
+                    }
+                    if let readBadge = item.readBadgeText {
+                        badge(title: readBadge, tint: item.isRead ? DSColor.subtitle : DSColor.kapok)
+                    }
                 }
             }
         }
-        .padding(.vertical, DSSpacing.xs)
     }
 
     private func badge(title: String, tint: Color) -> some View {
         Text(title)
-            .font(.caption2.weight(.semibold))
+            .font(.caption2.weight(.medium))
             .foregroundStyle(tint)
-            .padding(.horizontal, DSSpacing.xs)
-            .padding(.vertical, DSSpacing.xxs)
-            .background(tint.opacity(0.12))
-            .clipShape(Capsule())
-    }
-
-    private var loadingMoreRow: some View {
-        HStack {
-            Spacer()
-            ProgressView()
-                .padding(.vertical, DSSpacing.xs)
-            Spacer()
-        }
-        .listRowSeparator(.hidden)
-    }
-
-    private func loadMoreErrorRow(message: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: DSSpacing.xxs) {
-                Text(message)
-                    .font(.subheadline)
-                    .foregroundStyle(DSColor.subtitle)
-                Text(localizedString("messages.tapRetry"))
-                    .font(.caption)
-                    .foregroundStyle(DSColor.primary)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, DSSpacing.xs)
-        }
-        .buttonStyle(.plain)
-        .listRowSeparator(.hidden)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 2)
+            .background(tint.opacity(0.12), in: Capsule())
     }
 }
 

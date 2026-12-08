@@ -371,8 +371,12 @@ final class CampusCredentialViewModelTests: XCTestCase {
     func testQuickAuthEnableFailureShowsBackendReason() async {
         let repository = CampusCredentialAccountRepositorySpy()
         repository.quickAuthError = NetworkError.server(code: 400, message: "No saved campus credential")
+        // The client gate passes (consent and a saved credential reported), so the backend decides.
+        repository.status.hasActiveConsent = true
+        repository.status.hasSavedCredential = true
         let viewModel = CampusCredentialViewModel(repository: repository)
         TestLifetimeRetainer.retain(viewModel)
+        await viewModel.load()
 
         await viewModel.setQuickAuthEnabled(true)
 

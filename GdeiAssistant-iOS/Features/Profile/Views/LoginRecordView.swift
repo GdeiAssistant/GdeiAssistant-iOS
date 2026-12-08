@@ -17,32 +17,55 @@ struct LoginRecordView: View {
                     Task { await viewModel.load() }
                 }
             } else if viewModel.records.isEmpty {
-                DSEmptyStateView(icon: "clock.arrow.circlepath", category: .messages, title: localizedString("loginRecord.emptyTitle"), message: localizedString("loginRecord.emptyMsg"))
+                DSEmptyStateView(
+                    icon: "clock.arrow.circlepath",
+                    category: .messages,
+                    title: localizedString("loginRecord.emptyTitle"),
+                    message: localizedString("loginRecord.emptyMsg")
+                )
             } else {
-                List(viewModel.records) { record in
-                    VStack(alignment: .leading, spacing: DSSpacing.xs) {
-                        HStack {
-                            Text(record.timeText)
-                                .font(.headline)
-                            Spacer()
-                            Text(record.statusText)
-                                .font(.caption)
-                                .foregroundStyle(DSColor.primary)
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: DSSpacing.sm) {
+                        if let errorMessage = viewModel.errorMessage {
+                            DSInlineRetryBanner(message: errorMessage) {
+                                Task { await viewModel.load() }
+                            }
                         }
-                        Text("\(ProfileLocationCatalog.areaDisplayName(record.area, localeIdentifier: locale.identifier)) · \(record.ip)")
-                            .font(.subheadline)
-                            .foregroundStyle(DSColor.subtitle)
-                        Text(record.device)
-                            .font(.caption)
-                            .foregroundStyle(DSColor.subtitle)
+
+                        DSHairlineList(viewModel.records) { record in
+                            DSHairlineRow(verticalPadding: 12) {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    HStack(alignment: .firstTextBaseline, spacing: DSSpacing.xs) {
+                                        Text(record.timeText)
+                                            .font(.subheadline.weight(.medium).monospacedDigit())
+                                            .foregroundStyle(DSColor.title)
+                                        Spacer(minLength: DSSpacing.xs)
+                                        Text(record.statusText)
+                                            .font(.caption.weight(.medium))
+                                            .foregroundStyle(DSColor.primary)
+                                    }
+                                    Text("\(ProfileLocationCatalog.areaDisplayName(record.area, localeIdentifier: locale.identifier)) · \(record.ip)")
+                                        .font(.subheadline)
+                                        .foregroundStyle(DSColor.subtitle)
+                                    Text(record.device)
+                                        .font(.caption)
+                                        .foregroundStyle(DSColor.tertiaryText)
+                                }
+                            }
+                        }
                     }
-                    .padding(.vertical, DSSpacing.xxs)
+                    .padding(.horizontal, DSSpacing.lg)
+                    .padding(.top, DSSpacing.sm)
+                    .padding(.bottom, DSSpacing.xxl)
                 }
-                .dsListBackground()
-                .listStyle(.insetGrouped)
+                .dsScreenBackground()
+                .refreshable {
+                    await viewModel.load()
+                }
             }
         }
         .navigationTitle(localizedString("loginRecord.title"))
+        .navigationBarTitleDisplayMode(.inline)
         .task {
             await viewModel.load()
         }

@@ -1995,3 +1995,15 @@
 "secret.eyebrow" = "匿名發佈 · 只說給樹聽";
 "dating.eyebrow" = "女生區 · 男生區 · 室友推薦";
 "photograph.eyebrow" = "最美校園 · 最美生活";
+"messages.eyebrow" = "通知 · 互動 · 私訊";
+"messages.tab.all" = "全部";
+"messages.tab.notices" = "通知";
+"messages.tab.interaction" = "互動";
+"messages.tab.directMessages" = "私訊";
+"messages.announcementLoadFailed" = "載入公告詳情失敗";
+"settings.eyebrow" = "偏好 · 帳號 · 資料";
+"settings.section.preferences" = "偏好";
+"settings.section.accountSecurity" = "帳號與安全";
+"settings.section.data" = "資料";
+"appearance.eyebrow" = "主題 · 字體大小 · 語言";
+"social.blockList.emptyHint" = "您封鎖的使用者會顯示在此處";

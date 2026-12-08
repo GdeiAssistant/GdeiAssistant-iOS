@@ -16,91 +16,87 @@ struct NewsView: View {
                     Task { await viewModel.refresh() }
                 }
             } else if viewModel.items.isEmpty {
-                DSEmptyStateView(icon: "newspaper", category: .messages, title: localizedString("news.emptyTitle"), message: localizedString("news.emptyMsg"))
+                DSEmptyStateView(
+                    icon: "newspaper",
+                    category: .messages,
+                    title: localizedString("news.emptyTitle"),
+                    message: localizedString("news.emptyMsg")
+                )
             } else {
-                List {
-                    ForEach(viewModel.items) { item in
-                        NavigationLink {
-                            NewsDetailView(
-                                newsID: item.id,
-                                fallbackTitle: item.title,
-                                fallbackContent: item.content,
-                                fallbackPublishDate: item.publishDate,
-                                fallbackType: item.type,
-                                fallbackSourceURL: item.sourceURL
-                            )
-                        } label: {
-                            VStack(alignment: .leading, spacing: DSSpacing.xs) {
-                                Text(item.sourceTitle)
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(DSColor.primary)
-                                Text(item.title)
-                                    .font(.headline)
-                                    .foregroundStyle(DSColor.title)
-                                Text(item.content)
-                                    .font(.subheadline)
-                                    .foregroundStyle(DSColor.subtitle)
-                                    .lineLimit(3)
-                                Text(item.publishDate)
-                                    .font(.caption)
-                                    .foregroundStyle(DSColor.subtitle)
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: DSSpacing.sm) {
+                        if let bannerMessage = viewModel.errorMessage ?? viewModel.loadMoreErrorMessage {
+                            DSInlineRetryBanner(message: bannerMessage) {
+                                Task {
+                                    if viewModel.loadMoreErrorMessage != nil {
+                                        await viewModel.loadNextPage()
+                                    } else {
+                                        await viewModel.refresh()
+                                    }
+                                }
                             }
-                            .padding(.vertical, DSSpacing.xs)
                         }
-                        .buttonStyle(.plain)
-                        .task {
-                            await viewModel.loadMoreIfNeeded(currentItem: item)
-                        }
-                    }
 
-                    if viewModel.isLoadingMore {
-                        loadingMoreRow
-                    } else if let loadMoreErrorMessage = viewModel.loadMoreErrorMessage {
-                        loadMoreErrorRow(message: loadMoreErrorMessage) {
-                            if let lastItem = viewModel.items.last {
-                                Task { await viewModel.loadMoreIfNeeded(currentItem: lastItem) }
+                        DSHairlineList(viewModel.items) { item in
+                            NavigationLink {
+                                NewsDetailView(
+                                    newsID: item.id,
+                                    fallbackTitle: item.title,
+                                    fallbackContent: item.content,
+                                    fallbackPublishDate: item.publishDate,
+                                    fallbackType: item.type,
+                                    fallbackSourceURL: item.sourceURL
+                                )
+                            } label: {
+                                DSHairlineRow {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        HStack(alignment: .firstTextBaseline, spacing: DSSpacing.xs) {
+                                            Text(item.sourceTitle)
+                                                .font(.caption.weight(.semibold))
+                                                .foregroundStyle(DSColor.primary)
+                                            Spacer(minLength: DSSpacing.xs)
+                                            Text(item.publishDate)
+                                                .font(.caption.monospacedDigit())
+                                                .foregroundStyle(DSColor.subtitle)
+                                        }
+                                        Text(item.title)
+                                            .font(.body.weight(.medium))
+                                            .foregroundStyle(DSColor.title)
+                                        Text(item.content)
+                                            .font(.subheadline)
+                                            .foregroundStyle(DSColor.subtitle)
+                                            .lineLimit(3)
+                                    }
+                                }
+                            }
+                            .buttonStyle(.plain)
+                            .task {
+                                await viewModel.loadMoreIfNeeded(currentItem: item)
                             }
                         }
+
+                        DSPaginationFooter(
+                            isLoadingMore: viewModel.isLoadingMore,
+                            hasMore: viewModel.canLoadMore
+                        ) {
+                            Task { await viewModel.loadNextPage() }
+                        }
                     }
+                    .padding(.horizontal, DSSpacing.lg)
+                    .padding(.top, DSSpacing.sm)
+                    .padding(.bottom, DSSpacing.xxl)
                 }
-                .dsListBackground()
-                .listStyle(.insetGrouped)
+                .dsScreenBackground()
                 .refreshable {
                     await viewModel.refresh()
                 }
             }
         }
         .navigationTitle(localizedString("news.title"))
+        .navigationBarTitleDisplayMode(.inline)
         .task {
             await viewModel.loadIfNeeded()
         }
-    }
-
-    private var loadingMoreRow: some View {
-        HStack {
-            Spacer()
-            ProgressView()
-                .padding(.vertical, DSSpacing.xs)
-            Spacer()
-        }
-        .listRowSeparator(.hidden)
-    }
-
-    private func loadMoreErrorRow(message: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: DSSpacing.xxs) {
-                Text(message)
-                    .font(.subheadline)
-                    .foregroundStyle(DSColor.subtitle)
-                Text(localizedString("news.retry"))
-                    .font(.caption)
-                    .foregroundStyle(DSColor.primary)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, DSSpacing.xs)
-        }
-        .buttonStyle(.plain)
-        .listRowSeparator(.hidden)
     }
 }
 

@@ -11,12 +11,25 @@ struct CampusCredentialView: View {
     }
 
     var body: some View {
-        Form {
-            statusCard
-            actionCard
+        ScrollView {
+            VStack(alignment: .leading, spacing: DSSpacing.lg) {
+                if let errorMessage = viewModel.errorMessage {
+                    DSInlineRetryBanner(message: errorMessage) {
+                        Task { await viewModel.load() }
+                    }
+                }
+
+                statusSection
+                quickAuthSection
+                actionSection
+            }
+            .padding(.horizontal, DSSpacing.lg)
+            .padding(.top, DSSpacing.sm)
+            .padding(.bottom, DSSpacing.xxl)
         }
-        .dsForm()
+        .dsScreenBackground()
         .navigationTitle(localizedString("campusCredential.title"))
+        .navigationBarTitleDisplayMode(.inline)
         .task {
             await viewModel.load()
         }
@@ -69,74 +82,82 @@ struct CampusCredentialView: View {
         }
     }
 
-    private var statusCard: some View {
-        Section {
-            statusRow(
-                localizedString("campusCredential.authStatus"),
-                viewModel.status.hasActiveConsent
-                    ? localizedString("campusCredential.authorized")
-                    : localizedString("campusCredential.unauthorized")
-            )
-            statusRow(
-                localizedString("campusCredential.saved"),
-                viewModel.status.hasSavedCredential
-                    ? localizedString("campusCredential.yes")
-                    : localizedString("campusCredential.no")
-            )
-            statusRow(
-                localizedString("campusCredential.quickAuth"),
-                viewModel.status.quickAuthEnabled
-                    ? localizedString("campusCredential.enabled")
-                    : localizedString("campusCredential.disabled")
-            )
-
-            if let consentedAt = viewModel.status.consentedAt {
-                statusRow(localizedString("campusCredential.consentedAt"), consentedAt)
-            }
-            if let revokedAt = viewModel.status.revokedAt {
-                statusRow(localizedString("campusCredential.revokedAt"), revokedAt)
-            }
-            if let policyDate = viewModel.status.policyDate {
-                statusRow(localizedString("campusCredential.policyDate"), policyDate)
-            }
-            if let effectiveDate = viewModel.status.effectiveDate {
-                statusRow(localizedString("campusCredential.effectiveDate"), effectiveDate)
-            }
-            if let maskedCampusAccount = viewModel.status.maskedCampusAccount {
-                statusRow(localizedString("campusCredential.account"), maskedCampusAccount)
-            }
-
-        } header: {
+    private var statusSection: some View {
+        VStack(alignment: .leading, spacing: DSSpacing.xs) {
             HStack(spacing: DSSpacing.xs) {
-                Text(localizedString("campusCredential.title"))
+                DSSectionTitle(title: localizedString("campusCredential.title"))
                 if viewModel.isLoading {
                     ProgressView()
                         .controlSize(.mini)
                 }
             }
-        } footer: {
-            if let errorMessage = viewModel.errorMessage {
-                Text(errorMessage)
-                    .foregroundStyle(DSColor.danger)
+
+            DSFlatCard(horizontalPadding: 16, verticalPadding: 6, spacing: 0) {
+                statusRow(
+                    localizedString("campusCredential.authStatus"),
+                    viewModel.status.hasActiveConsent
+                        ? localizedString("campusCredential.authorized")
+                        : localizedString("campusCredential.unauthorized")
+                )
+                DSHairlineDivider()
+                statusRow(
+                    localizedString("campusCredential.saved"),
+                    viewModel.status.hasSavedCredential
+                        ? localizedString("campusCredential.yes")
+                        : localizedString("campusCredential.no")
+                )
+                DSHairlineDivider()
+                statusRow(
+                    localizedString("campusCredential.quickAuth"),
+                    viewModel.status.quickAuthEnabled
+                        ? localizedString("campusCredential.enabled")
+                        : localizedString("campusCredential.disabled")
+                )
+
+                if let consentedAt = viewModel.status.consentedAt {
+                    DSHairlineDivider()
+                    statusRow(localizedString("campusCredential.consentedAt"), consentedAt)
+                }
+                if let revokedAt = viewModel.status.revokedAt {
+                    DSHairlineDivider()
+                    statusRow(localizedString("campusCredential.revokedAt"), revokedAt)
+                }
+                if let policyDate = viewModel.status.policyDate {
+                    DSHairlineDivider()
+                    statusRow(localizedString("campusCredential.policyDate"), policyDate)
+                }
+                if let effectiveDate = viewModel.status.effectiveDate {
+                    DSHairlineDivider()
+                    statusRow(localizedString("campusCredential.effectiveDate"), effectiveDate)
+                }
+                if let maskedCampusAccount = viewModel.status.maskedCampusAccount {
+                    DSHairlineDivider()
+                    statusRow(localizedString("campusCredential.account"), maskedCampusAccount)
+                }
             }
         }
     }
 
-    @ViewBuilder
-    private var actionCard: some View {
-        Section {
-            Toggle(isOn: quickAuthBinding) {
-                Text(localizedString("campusCredential.quickAuth"))
-                    .foregroundStyle(DSColor.title)
+    private var quickAuthSection: some View {
+        VStack(alignment: .leading, spacing: DSSpacing.xs) {
+            DSHairlineRow(verticalPadding: 10) {
+                Toggle(isOn: quickAuthBinding) {
+                    Text(localizedString("campusCredential.quickAuth"))
+                        .foregroundStyle(DSColor.title)
+                }
+                .tint(DSColor.primary)
+                .disabled(!viewModel.canRunAction)
+                .accessibilityIdentifier("campusCredential.quickAuth")
             }
-            .tint(DSColor.primary)
-            .disabled(!viewModel.canRunAction)
-            .accessibilityIdentifier("campusCredential.quickAuth")
-        } footer: {
+            DSHairlineDivider()
             Text(localizedString("campusCredential.quickAuthHint"))
+                .font(.footnote)
+                .foregroundStyle(DSColor.subtitle)
         }
+    }
 
-        Section {
+    private var actionSection: some View {
+        VStack(spacing: DSSpacing.sm) {
             if !viewModel.status.hasActiveConsent {
                 DSButton(
                     title: localizedString("campusCredential.reauthorize"),
@@ -172,9 +193,6 @@ struct CampusCredentialView: View {
                 showDeleteConfirmation = true
             }
         }
-        .listRowInsets(EdgeInsets(top: DSSpacing.xs, leading: 0, bottom: DSSpacing.xs, trailing: 0))
-        .listRowBackground(Color.clear)
-        .listRowSeparator(.hidden)
     }
 
     private var quickAuthBinding: Binding<Bool> {
@@ -187,8 +205,7 @@ struct CampusCredentialView: View {
     }
 
     private func statusRow(_ title: String, _ value: String) -> some View {
-        LabeledContent(title, value: value)
-            .foregroundStyle(DSColor.title)
+        DSValueRow(title: title, value: value)
     }
 }
 

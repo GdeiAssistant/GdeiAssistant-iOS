@@ -78,9 +78,13 @@ final class AppContainerBootstrapTests: XCTestCase {
             at: "GdeiAssistant-iOS/Features/Profile/Views/SettingsView.swift"
         )
 
+        let componentsSource = try sourceFileContents(
+            at: "GdeiAssistant-iOS/Features/Profile/Views/ProfileComponents.swift"
+        )
+        // The profile menu keeps the appearance entry; ProfileScreen maps it to AppearanceView.
         XCTAssertTrue(
             profileSource.contains("accessibilityIdentifier: \"profile.entry.appearance\"")
-                && profileSource.contains("AppearanceView()"),
+                && componentsSource.contains("AppearanceView()"),
             "Appearance 应该保留在个人中心 More 区域。"
         )
         XCTAssertFalse(
@@ -97,18 +101,19 @@ final class AppContainerBootstrapTests: XCTestCase {
         XCTAssertEqual(privacySource.components(separatedBy: "DirectMessagePrivacyView(").count - 1, 1)
         XCTAssertEqual(privacySource.components(separatedBy: "SocialBlockListView(").count - 1, 1)
         let menu = try XCTUnwrap(profileSource.range(of: "private func profileMenuLink"))
-        let menuEnd = try XCTUnwrap(profileSource.range(of: "// MARK: - Editor field enum"))
-        XCTAssertTrue(profileSource[menu.lowerBound..<menuEnd.lowerBound].contains(".contentShape(Rectangle())"), "The menu row must make its Spacer tappable")
-        let stats = try XCTUnwrap(profileSource.range(of: "SocialProfileStatsRow(viewModel:"))
+        XCTAssertTrue(profileSource[menu.lowerBound...].contains(".contentShape(Rectangle())"), "The menu row must make its Spacer tappable")
+        // Social stats sit inside the profile header block, after the identity fields.
         let fields = try XCTUnwrap(profileSource.range(of: "profileFields(profile)"))
-        let header = try XCTUnwrap(profileSource.range(of: "profile.header"))
+        let stats = try XCTUnwrap(profileSource.range(of: "SocialProfileStatsRow("))
+        let header = try XCTUnwrap(profileSource.range(of: "accessibilityIdentifier(\"profile.header\")"))
+        XCTAssertLessThan(fields.lowerBound, stats.lowerBound)
         XCTAssertLessThan(stats.lowerBound, header.lowerBound)
-        XCTAssertLessThan(header.lowerBound, fields.lowerBound)
         XCTAssertTrue(profileSource[stats.lowerBound..<header.lowerBound].contains(".accessibilityElement(children: .contain)"))
-        let row = try XCTUnwrap(profileSource.range(of: "private struct SocialProfileStatsRow"))
-        XCTAssertFalse(profileSource[row.lowerBound...].contains("DSCard"))
-        XCTAssertTrue(profileSource[row.lowerBound...].contains("VStack(spacing: 0)"))
-        XCTAssertFalse(profileSource[row.lowerBound...].contains("Group {"), "An initially empty Group has no child to run the load task")
+        let statsRowSource = try sourceFileContents(at: "GdeiAssistant-iOS/Features/Profile/Views/ProfileComponents.swift")
+        let row = try XCTUnwrap(statsRowSource.range(of: "struct SocialProfileStatsRow"))
+        XCTAssertFalse(statsRowSource[row.lowerBound...].contains("DSCard"))
+        XCTAssertTrue(statsRowSource[row.lowerBound...].contains("VStack(spacing: 0)"))
+        XCTAssertFalse(statsRowSource[row.lowerBound...].contains("Group {"), "An initially empty Group has no child to run the load task")
     }
 
     func testKnownHardCodedLocalizedStringsAreRemovedFromSharedUI() throws {

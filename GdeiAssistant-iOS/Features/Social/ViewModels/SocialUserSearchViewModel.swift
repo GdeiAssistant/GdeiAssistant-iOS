@@ -8,11 +8,14 @@ final class SocialUserSearchViewModel: ObservableObject {
     @Published private(set) var isLoading = false
     @Published private(set) var isLoadingMore = false
     @Published private(set) var hasMore = false
+    @Published private(set) var hasLoadedOnce = false
     @Published var errorMessage: String?
+    @Published var loadMoreErrorMessage: String?
 
     private let repository: any SocialRepository
     private var nextCursor: String?
     private var searchTask: Task<Void, Never>?
+    private var requestSeq: UInt64 = 0
 
     init(repository: any SocialRepository) {
         self.repository = repository
@@ -31,16 +34,35 @@ final class SocialUserSearchViewModel: ObservableObject {
         }
     }
 
+    func clearSearch() async {
+        searchTask?.cancel()
+        query = ""
+        await reload()
+    }
+
     func reload() async {
+        requestSeq &+= 1
+        let seq = requestSeq
+        let currentQuery = query
         isLoading = true
+        isLoadingMore = false
         errorMessage = nil
-        defer { isLoading = false }
+        loadMoreErrorMessage = nil
+        defer {
+            if seq == requestSeq {
+                isLoading = false
+            }
+        }
         do {
-            let page = try await repository.searchUsers(query: query, cursor: nil, limit: 20)
+            let page = try await repository.searchUsers(query: currentQuery, cursor: nil, limit: 20)
+            guard seq == requestSeq else { return }
             users = page.items
             nextCursor = page.nextCursor
             hasMore = page.hasMore
+            hasLoadedOnce = true
         } catch {
+            guard seq == requestSeq else { return }
+            if error.isCancellationLike { return }
             errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("social.search.failed")
         }
     }
@@ -48,15 +70,30 @@ final class SocialUserSearchViewModel: ObservableObject {
     func loadMoreIfNeeded(currentItem: SocialUser?) async {
         guard hasMore, !isLoadingMore, !isLoading else { return }
         guard let currentItem, currentItem.id == users.last?.id else { return }
+        await loadMore()
+    }
+
+    func loadMore() async {
+        guard hasMore, !isLoadingMore, !isLoading else { return }
+        let seq = requestSeq
+        let currentQuery = query
         isLoadingMore = true
-        defer { isLoadingMore = false }
+        loadMoreErrorMessage = nil
+        defer {
+            if seq == requestSeq {
+                isLoadingMore = false
+            }
+        }
         do {
-            let page = try await repository.searchUsers(query: query, cursor: nextCursor, limit: 20)
+            let page = try await repository.searchUsers(query: currentQuery, cursor: nextCursor, limit: 20)
+            guard seq == requestSeq else { return }
             users = mergeUnique(users, page.items)
             nextCursor = page.nextCursor
             hasMore = page.hasMore
         } catch {
-            errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("social.search.failed")
+            guard seq == requestSeq else { return }
+            if error.isCancellationLike { return }
+            loadMoreErrorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("social.search.failed")
         }
     }
 

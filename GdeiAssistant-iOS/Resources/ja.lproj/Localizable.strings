@@ -1995,3 +1995,15 @@
 "secret.eyebrow" = "匿名投稿 · 秘密をそっと打ち明ける";
 "dating.eyebrow" = "女子エリア · 男子エリア · ルームメイト紹介";
 "photograph.eyebrow" = "美しいキャンパス · 素敵な日常";
+"messages.eyebrow" = "お知らせ · 通知 · メッセージ";
+"messages.tab.all" = "すべて";
+"messages.tab.notices" = "お知らせ";
+"messages.tab.interaction" = "インタラクション";
+"messages.tab.directMessages" = "メッセージ";
+"messages.announcementLoadFailed" = "お知らせの詳細の読み込みに失敗しました";
+"settings.eyebrow" = "設定 · アカウント · データ";
+"settings.section.preferences" = "一般";
+"settings.section.accountSecurity" = "アカウントとセキュリティ";
+"settings.section.data" = "データ";
+"appearance.eyebrow" = "テーマ · 文字サイズ · 言語";
+"social.blockList.emptyHint" = "ブロックしたユーザーはここに表示されます";

@@ -1995,3 +1995,15 @@
 "secret.eyebrow" = "Anonymous · Whisper to the Tree Hole";
 "dating.eyebrow" = "Women · Men · Roommate Picks";
 "photograph.eyebrow" = "Best of Campus · Best of Life";
+"messages.eyebrow" = "Notices · Activity · Messages";
+"messages.tab.all" = "All";
+"messages.tab.notices" = "Notices";
+"messages.tab.interaction" = "Activity";
+"messages.tab.directMessages" = "Chats";
+"messages.announcementLoadFailed" = "Failed to load announcement details";
+"settings.eyebrow" = "Preferences · Account · Data";
+"settings.section.preferences" = "Preferences";
+"settings.section.accountSecurity" = "Account & Security";
+"settings.section.data" = "Data";
+"appearance.eyebrow" = "Theme · Text Size · Language";
+"social.blockList.emptyHint" = "Users you block will appear here";
