@@ -9,10 +9,12 @@ final class SystemNoticeListViewModel: ObservableObject {
     @Published var canLoadMore = true
     @Published var errorMessage: String?
     @Published var loadMoreErrorMessage: String?
+    @Published private(set) var hasLoadedOnce = false
 
     private let repository: any MessagesRepository
     private let pageSize = 5
     private var nextStart = 0
+    private var requestSeq: UInt64 = 0
 
     init(repository: any MessagesRepository) {
         self.repository = repository
@@ -23,26 +25,36 @@ final class SystemNoticeListViewModel: ObservableObject {
     nonisolated deinit {}
 
     func loadIfNeeded() async {
-        guard items.isEmpty else { return }
+        guard !hasLoadedOnce, items.isEmpty else { return }
         await refresh()
     }
 
     func refresh() async {
+        requestSeq &+= 1
+        let seq = requestSeq
         isLoading = true
+        isLoadingMore = false
         errorMessage = nil
         loadMoreErrorMessage = nil
-        nextStart = 0
-        canLoadMore = true
-        defer { isLoading = false }
+        defer {
+            if seq == requestSeq {
+                isLoading = false
+            }
+        }
 
         do {
             let page = try await fetchNextNonEmptyPage(from: 0)
+            guard seq == requestSeq else { return }
             items = page.items
             nextStart = page.nextStart
             canLoadMore = page.canLoadMore
+            hasLoadedOnce = true
         } catch {
-            items = []
-            canLoadMore = false
+            guard seq == requestSeq else { return }
+            if error.isCancellationLike { return }
+            if items.isEmpty {
+                canLoadMore = false
+            }
             errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("messages.systemNoticeLoadFailed")
         }
     }
@@ -55,17 +67,30 @@ final class SystemNoticeListViewModel: ObservableObject {
     func loadNextPage() async {
         guard canLoadMore, !isLoading, !isLoadingMore else { return }
 
+        let seq = requestSeq
         isLoadingMore = true
         errorMessage = nil
         loadMoreErrorMessage = nil
-        defer { isLoadingMore = false }
+        defer {
+            if seq == requestSeq {
+                isLoadingMore = false
+            }
+        }
 
         do {
             let page = try await fetchNextNonEmptyPage(from: nextStart)
-            items.append(contentsOf: page.items)
+            guard seq == requestSeq else { return }
+            var seen = Set(items.map(\.id))
+            for item in page.items where !seen.contains(item.id) {
+                seen.insert(item.id)
+                items.append(item)
+            }
             nextStart = page.nextStart
             canLoadMore = page.canLoadMore
+            hasLoadedOnce = true
         } catch {
+            guard seq == requestSeq else { return }
+            if error.isCancellationLike { return }
             let message = (error as? LocalizedError)?.errorDescription ?? localizedString("messages.systemNoticeLoadFailed")
             if items.isEmpty {
                 errorMessage = message

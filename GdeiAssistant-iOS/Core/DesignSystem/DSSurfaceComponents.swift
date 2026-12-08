@@ -260,3 +260,187 @@ struct DSAppIconMark: View {
         .accessibilityHidden(true)
     }
 }
+
+/// Editorial underline tab strip (v4 `seg u`): semibold active label with a 2pt primary underline
+/// and a full-width hairline rule underneath.
+struct DSUnderlineTabs<Tab: Identifiable & Hashable>: View {
+    let tabs: [Tab]
+    @Binding var selected: Tab
+    let title: (Tab) -> String
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: DSSpacing.md) {
+                ForEach(tabs) { tab in
+                    let isSelected = selected == tab
+                    Button {
+                        selected = tab
+                    } label: {
+                        VStack(spacing: 8) {
+                            Text(title(tab))
+                                .font(.subheadline.weight(isSelected ? .semibold : .regular))
+                                .foregroundStyle(isSelected ? DSColor.title : DSColor.subtitle)
+                            Rectangle()
+                                .fill(isSelected ? DSColor.primary : Color.clear)
+                                .frame(height: 2)
+                        }
+                        .fixedSize(horizontal: true, vertical: false)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                }
+                Spacer(minLength: 0)
+            }
+            DSHairlineDivider()
+        }
+    }
+}
+
+/// Inline error retry banner shown above existing content when a refresh or load-more fails.
+struct DSInlineRetryBanner: View {
+    let message: String
+    let retryAction: () -> Void
+
+    var body: some View {
+        DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.field) {
+            HStack(spacing: DSSpacing.sm) {
+                Text(message)
+                    .font(.footnote)
+                    .foregroundStyle(DSColor.danger)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                Button(localizedString("common.retry"), action: retryAction)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(DSColor.primary)
+            }
+        }
+    }
+}
+
+/// Circular v4 floating publish button positioned at the bottom-trailing corner of feed screens.
+struct DSPublishFloatingButton: View {
+    var systemImage: String = "plus"
+    let accessibilityLabel: String
+    var accessibilityIdentifier: String? = nil
+    let action: () -> Void
+
+    var body: some View {
+        Group {
+            if let accessibilityIdentifier {
+                buttonBody
+                    .accessibilityIdentifier(accessibilityIdentifier)
+            } else {
+                buttonBody
+            }
+        }
+        .padding(.trailing, DSSpacing.lg)
+        .padding(.bottom, DSSpacing.md)
+    }
+
+    private var buttonBody: some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(DSColor.onPrimary)
+                .frame(width: 56, height: 56)
+                .background(DSColor.primary, in: Circle())
+                .shadow(color: Color.black.opacity(0.16), radius: 8, x: 0, y: 4)
+        }
+        .buttonStyle(DSPressableButtonStyle())
+        .accessibilityLabel(accessibilityLabel)
+    }
+}
+
+/// Footer row for paginated feeds: loading indicator, explicit load-more button, or end-of-list caption.
+struct DSPaginationFooter: View {
+    let isLoadingMore: Bool
+    let hasMore: Bool
+    let loadMoreAction: () -> Void
+
+    var body: some View {
+        HStack {
+            Spacer()
+            if isLoadingMore {
+                HStack(spacing: DSSpacing.xs) {
+                    ProgressView()
+                        .controlSize(.small)
+                    Text(localizedString("common.loadingMore"))
+                        .font(.caption)
+                        .foregroundStyle(DSColor.subtitle)
+                }
+            } else if hasMore {
+                Button(localizedString("common.loadMore"), action: loadMoreAction)
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(DSColor.primary)
+            } else {
+                Text(localizedString("common.noMore"))
+                    .font(.caption)
+                    .foregroundStyle(DSColor.tertiaryText)
+            }
+            Spacer()
+        }
+        .padding(.vertical, DSSpacing.sm)
+    }
+}
+
+struct DSRemotePreviewImageItem: Identifiable {
+    let id = UUID()
+    let urlString: String
+}
+
+/// Full-screen remote image preview sheet shared by social detail screens.
+struct DSRemoteImagePreviewSheet: View {
+    let urlString: String
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                DSColor.background.ignoresSafeArea()
+                DSRemoteImageView(urlString: urlString, cornerRadius: 0)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .navigationTitle(localizedString("common.imagePreview"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(localizedString("common.done")) {
+                        dismiss()
+                    }
+                    .foregroundStyle(DSColor.primary)
+                }
+            }
+        }
+    }
+}
+
+/// Full-screen local upload image preview sheet shared by social publish forms.
+struct DSLocalImagePreviewSheet: View {
+    let asset: UploadImageAsset
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                DSColor.background.ignoresSafeArea()
+                if let uiImage = UIImage(data: asset.data) {
+                    Image(uiImage: uiImage)
+                        .resizable()
+                        .scaledToFit()
+                        .padding(DSSpacing.md)
+                }
+            }
+            .navigationTitle(localizedString("common.imagePreview"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(localizedString("common.done")) {
+                        dismiss()
+                    }
+                    .foregroundStyle(DSColor.primary)
+                }
+            }
+        }
+    }
+}

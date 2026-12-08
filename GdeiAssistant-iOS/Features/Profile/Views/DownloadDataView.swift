@@ -8,47 +8,51 @@ struct DownloadDataView: View {
     }
 
     var body: some View {
-        Form {
-            Section {
-                VStack(alignment: .leading, spacing: DSSpacing.xs) {
-                    Label {
+        ScrollView {
+            VStack(alignment: .leading, spacing: DSSpacing.lg) {
+                if let errorMessage = viewModel.errorMessage {
+                    DSInlineRetryBanner(message: errorMessage) {
+                        Task { await viewModel.load() }
+                    }
+                }
+
+                DSFlatCard(horizontalPadding: 16, verticalPadding: 16, spacing: DSSpacing.sm) {
+                    HStack(spacing: DSSpacing.sm) {
+                        Image(systemName: iconName)
+                            .font(.title3)
+                            .foregroundStyle(DSColor.primary)
+                            .frame(width: 32, height: 32)
+                            .background(DSColor.primarySoft, in: RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous))
+                            .accessibilityHidden(true)
+
                         Text(viewModel.status.state.title)
-                            .font(.headline)
+                            .font(DSTypography.headlineSerif)
                             .foregroundStyle(DSColor.title)
-                    } icon: {
-                        DSIconTile(systemName: iconName)
                     }
 
                     Text(viewModel.status.localizedMessage)
                         .font(.subheadline)
                         .foregroundStyle(DSColor.subtitle)
                         .lineSpacing(3)
-                }
-                .padding(.vertical, DSSpacing.xxs)
 
-                if let url = viewModel.status.downloadURL, !url.isEmpty {
-                    Text(url)
-                        .font(.footnote.monospaced())
-                        .foregroundStyle(DSColor.primary)
-                        .textSelection(.enabled)
+                    if let url = viewModel.status.downloadURL, !url.isEmpty {
+                        DSHairlineDivider()
+                        Text(url)
+                            .font(.footnote.monospaced())
+                            .foregroundStyle(DSColor.primary)
+                            .textSelection(.enabled)
+                    }
                 }
-            }
 
-            if let errorMessage = viewModel.errorMessage {
-                Section {
-                    Label(errorMessage, systemImage: "exclamationmark.triangle")
-                        .font(.footnote)
-                        .foregroundStyle(DSColor.danger)
-                }
-            }
-
-            Section {
                 actionButton
-                    .dsActionRow()
             }
+            .padding(.horizontal, DSSpacing.lg)
+            .padding(.top, DSSpacing.sm)
+            .padding(.bottom, DSSpacing.xxl)
         }
-        .dsForm()
+        .dsScreenBackground()
         .navigationTitle(localizedString("downloadData.title"))
+        .navigationBarTitleDisplayMode(.inline)
         .task {
             await viewModel.load()
         }

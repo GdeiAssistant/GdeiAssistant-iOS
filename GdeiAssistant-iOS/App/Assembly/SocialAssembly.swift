@@ -11,12 +11,16 @@ struct SocialAssembly {
     let realtimeManager: SocialRealtimeManager
     private let tokenProvider: @MainActor () -> String?
 
-    var socialRepository: any SocialRepository {
+    func socialRepository(for mode: DataSourceMode) -> any SocialRepository {
         #if DEBUG
-        return environment.dataSourceMode == .mock ? mockSocialRepository : remoteSocialRepository
+        return mode == .mock ? mockSocialRepository : remoteSocialRepository
         #else
         return remoteSocialRepository
         #endif
+    }
+
+    var socialRepository: any SocialRepository {
+        socialRepository(for: environment.dataSourceMode)
     }
 
     init(

@@ -6,8 +6,11 @@ final class ConversationListViewModel: ObservableObject {
     @Published private(set) var conversations: [ConversationSummary] = []
     @Published private(set) var unreadTotal = 0
     @Published private(set) var isLoading = false
+    @Published private(set) var isLoadingMore = false
     @Published private(set) var hasMore = false
+    @Published private(set) var hasLoadedOnce = false
     @Published var errorMessage: String?
+    @Published var loadMoreErrorMessage: String?
 
     private let repository: any SocialRepository
     private let realtimeManager: any SocialRealtimeManaging
@@ -44,14 +47,33 @@ final class ConversationListViewModel: ObservableObject {
         eventCancellable = nil
         isReloadingQuietly = false
         hasPendingQuietReload = false
+        isLoading = false
+        isLoadingMore = false
+    }
+
+    func clearSessionState() {
+        stop()
+        conversations = []
+        unreadTotal = 0
+        nextCursor = nil
+        hasMore = false
+        hasLoadedOnce = false
+        errorMessage = nil
+        loadMoreErrorMessage = nil
     }
 
     func reload() async {
         reloadGeneration &+= 1
         let generation = reloadGeneration
         isLoading = true
+        isLoadingMore = false
         errorMessage = nil
-        defer { isLoading = false }
+        loadMoreErrorMessage = nil
+        defer {
+            if generation == reloadGeneration {
+                isLoading = false
+            }
+        }
         do {
             async let pageTask = repository.fetchConversations(cursor: nil, limit: 20)
             async let unreadTask = repository.fetchUnreadCount()
@@ -61,16 +83,28 @@ final class ConversationListViewModel: ObservableObject {
             conversations = page.items
             nextCursor = page.nextCursor
             hasMore = page.hasMore
-            unreadTotal = unread.total
+            unreadTotal = max(0, unread.total)
+            hasLoadedOnce = true
         } catch {
+            guard generation == reloadGeneration else { return }
+            if error.isCancellationLike { return }
             errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("social.conversations.loadFailed")
         }
     }
 
     func loadMore() async {
-        guard hasMore, !isLoading else { return }
+        guard hasMore, !isLoading, !isLoadingMore else { return }
+        let generation = reloadGeneration
+        isLoadingMore = true
+        loadMoreErrorMessage = nil
+        defer {
+            if generation == reloadGeneration {
+                isLoadingMore = false
+            }
+        }
         do {
             let page = try await repository.fetchConversations(cursor: nextCursor, limit: 20)
+            guard generation == reloadGeneration else { return }
             var seen = Set(conversations.map(\.id))
             for item in page.items where !seen.contains(item.id) {
                 seen.insert(item.id)
@@ -79,7 +113,9 @@ final class ConversationListViewModel: ObservableObject {
             nextCursor = page.nextCursor
             hasMore = page.hasMore
         } catch {
-            errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("social.conversations.loadFailed")
+            guard generation == reloadGeneration else { return }
+            if error.isCancellationLike { return }
+            loadMoreErrorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("social.conversations.loadFailed")
         }
     }
 
@@ -133,7 +169,8 @@ final class ConversationListViewModel: ObservableObject {
             conversations = page.items
             nextCursor = page.nextCursor
             hasMore = page.hasMore
-            unreadTotal = unread.total
+            unreadTotal = max(0, unread.total)
+            hasLoadedOnce = true
         } catch {
             // Keep existing list on background refresh failure.
         }

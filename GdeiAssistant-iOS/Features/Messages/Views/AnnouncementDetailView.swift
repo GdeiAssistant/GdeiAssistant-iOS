@@ -11,39 +11,52 @@ struct AnnouncementDetailView: View {
 
     @State private var detail: AnnouncementDetailItem?
     @State private var isLoading = false
+    @State private var errorMessage: String?
+
+    @ScaledMetric(relativeTo: .title2) private var headlineSize: CGFloat = 23
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: DSSpacing.sm) {
-                if isLoading {
-                    ProgressView()
+            VStack(alignment: .leading, spacing: DSSpacing.md) {
+                if let errorMessage {
+                    DSInlineRetryBanner(message: errorMessage) {
+                        Task { await loadDetail(force: true) }
+                    }
                 }
 
-                Text(displayedTitle)
-                    .font(.title2.weight(.bold))
-                    .foregroundStyle(DSColor.title)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
+                VStack(alignment: .leading, spacing: DSSpacing.xs) {
+                    HStack(spacing: DSSpacing.xs) {
+                        Text("\(navigationTitleText) · \(displayedCreatedAt)")
+                            .font(.footnote)
+                            .monospacedDigit()
+                            .foregroundStyle(DSColor.subtitle)
 
-                Label(displayedCreatedAt, systemImage: "clock")
-                    .font(.footnote)
-                    .monospacedDigit()
-                    .foregroundStyle(DSColor.subtitle)
+                        if isLoading {
+                            ProgressView()
+                                .controlSize(.mini)
+                        }
+                    }
 
-                Rectangle()
-                    .fill(DSColor.divider)
-                    .frame(height: 0.5)
-                    .padding(.vertical, DSSpacing.xxs)
+                    Text(displayedTitle)
+                        .font(DSTypography.serif(headlineSize, weight: .semibold))
+                        .foregroundStyle(DSColor.title)
+                        .lineSpacing(4)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                }
+
+                DSHairlineDivider()
 
                 Text(displayedContent)
-                    .font(.body)
-                    .lineSpacing(6)
+                    .font(DSTypography.pullQuoteSerif)
+                    .lineSpacing(8)
                     .foregroundStyle(DSColor.title)
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.horizontal, DSSpacing.lg)
-            .padding(.vertical, DSSpacing.md)
+            .padding(.top, DSSpacing.sm)
+            .padding(.bottom, DSSpacing.xxl)
             .frame(maxWidth: 720, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
@@ -51,7 +64,7 @@ struct AnnouncementDetailView: View {
         .navigationTitle(navigationTitleText)
         .navigationBarTitleDisplayMode(.inline)
         .task {
-            await loadDetail()
+            await loadDetail(force: false)
         }
     }
 
@@ -67,15 +80,17 @@ struct AnnouncementDetailView: View {
         detail?.createdAt ?? fallbackCreatedAt
     }
 
-    private func loadDetail() async {
-        guard detail == nil else { return }
+    private func loadDetail(force: Bool) async {
+        guard force || detail == nil else { return }
         isLoading = true
+        errorMessage = nil
         defer { isLoading = false }
 
         do {
             detail = try await container.messagesRepository.fetchAnnouncementDetail(id: announcementID)
         } catch {
-            detail = nil
+            if error.isCancellationLike { return }
+            errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("messages.announcementLoadFailed")
         }
     }
 }

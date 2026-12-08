@@ -43,6 +43,36 @@ enum LostFoundItemState: Int, Codable, Hashable {
     }
 }
 
+enum LostFoundListFilter: String, CaseIterable, Identifiable, Hashable {
+    case all
+    case lost
+    case found
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .all:
+            return localizedString("lostFound.filter.all")
+        case .lost:
+            return LostFoundType.lost.displayName
+        case .found:
+            return LostFoundType.found.displayName
+        }
+    }
+
+    var lostType: LostFoundType? {
+        switch self {
+        case .all:
+            return nil
+        case .lost:
+            return .lost
+        case .found:
+            return .found
+        }
+    }
+}
+
 struct LostFoundItem: Codable, Identifiable, Hashable {
     let id: String
     let title: String
@@ -53,6 +83,11 @@ struct LostFoundItem: Codable, Identifiable, Hashable {
     let createdAt: String
     let state: LostFoundItemState
     let previewImageURL: String?
+    var fullDescription: String? = nil
+
+    func itemTypeDisplayName() -> String {
+        LostFoundRemoteMapper.displayName(forItemType: itemTypeID)
+    }
 }
 
 struct LostFoundDetail: Codable, Identifiable, Hashable {

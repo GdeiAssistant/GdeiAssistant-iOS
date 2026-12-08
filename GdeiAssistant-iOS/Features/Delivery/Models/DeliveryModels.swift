@@ -55,6 +55,25 @@ enum DeliveryOrderFilter: String, CaseIterable, Identifiable {
     }
 }
 
+enum DeliveryHallTab: String, CaseIterable, Identifiable {
+    case hall
+    case published
+    case accepted
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .hall:
+            return localizedString("delivery.hall")
+        case .published:
+            return localizedString("delivery.publishedTab")
+        case .accepted:
+            return localizedString("delivery.acceptedTab")
+        }
+    }
+}
+
 enum DeliveryMineTab: String, CaseIterable, Identifiable {
     case published
     case accepted
@@ -89,6 +108,19 @@ enum DeliveryMineStatusFilter: String, CaseIterable, Identifiable {
             return localizedString("delivery.state.delivering")
         case .completed:
             return localizedString("delivery.state.completed")
+        }
+    }
+
+    func matches(_ state: DeliveryOrderState) -> Bool {
+        switch self {
+        case .all:
+            return true
+        case .pending:
+            return state == .pending
+        case .delivering:
+            return state == .delivering
+        case .completed:
+            return state == .completed
         }
     }
 }

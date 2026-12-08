@@ -144,7 +144,8 @@ enum LostFoundRemoteMapper {
     }
 
     nonisolated private static func mapItem(_ dto: LostFoundItemDTO, fallbackType: LostFoundType) -> LostFoundItem {
-        LostFoundItem(
+        let fullDescription = RemoteMapperSupport.sanitizedText(dto.description)
+        return LostFoundItem(
             id: String(dto.id ?? 0),
             title: RemoteMapperSupport.firstNonEmpty(dto.name, localizedString("lostFound.mapper.unnamedItem")),
             type: fallbackType,
@@ -153,7 +154,8 @@ enum LostFoundRemoteMapper {
             location: RemoteMapperSupport.firstNonEmpty(dto.location, displayName(in: itemTypes, index: dto.itemType, fallback: localizedString("lostFound.mapper.onCampus"))),
             createdAt: RemoteMapperSupport.dateText(dto.publishTime, fallback: localizedString("lostFound.mapper.justNow")),
             state: mapState(dto.state),
-            previewImageURL: RemoteMapperSupport.sanitizedTextList(dto.pictureURL).first
+            previewImageURL: RemoteMapperSupport.sanitizedTextList(dto.pictureURL).first,
+            fullDescription: fullDescription
         )
     }
 

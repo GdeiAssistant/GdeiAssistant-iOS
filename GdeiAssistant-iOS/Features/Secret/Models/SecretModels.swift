@@ -39,6 +39,8 @@ struct SecretPostDetail: Codable, Identifiable, Hashable {
     let post: SecretPost
     let content: String
     let comments: [SecretComment]
+    /// True when the separate comments request failed and no embedded comments were available.
+    var commentsLoadFailed = false
 }
 
 enum SecretDraftMode: Int, Codable {

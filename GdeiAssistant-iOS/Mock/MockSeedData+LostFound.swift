@@ -13,7 +13,8 @@ extension MockSeedData {
                 location: localizedString("mock.lostFound.seed.item1.location"),
                 createdAt: localizedString("mock.lostFound.seed.item1.createdAt"),
                 state: .active,
-                previewImageURL: "https://example.com/lostfound/umbrella-preview.png"
+                previewImageURL: "https://example.com/lostfound/umbrella-preview.png",
+                fullDescription: localizedString("mock.lostFound.seed.detail1.description")
             ),
             LostFoundItem(
                 id: "lf_002",
@@ -24,7 +25,8 @@ extension MockSeedData {
                 location: localizedString("mock.lostFound.seed.item2.location"),
                 createdAt: localizedString("mock.lostFound.seed.item2.createdAt"),
                 state: .active,
-                previewImageURL: "https://example.com/lostfound/card-preview.png"
+                previewImageURL: "https://example.com/lostfound/card-preview.png",
+                fullDescription: localizedString("mock.lostFound.seed.detail2.description")
             ),
             LostFoundItem(
                 id: "lf_003",
@@ -35,7 +37,8 @@ extension MockSeedData {
                 location: localizedString("mock.lostFound.seed.item3.location"),
                 createdAt: localizedString("mock.lostFound.seed.item3.createdAt"),
                 state: .active,
-                previewImageURL: "https://example.com/lostfound/airpods-preview.png"
+                previewImageURL: "https://example.com/lostfound/airpods-preview.png",
+                fullDescription: localizedString("mock.lostFound.seed.detail3.description")
             )
         ]
     }

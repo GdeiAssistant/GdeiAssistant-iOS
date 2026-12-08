@@ -23,9 +23,10 @@ final class PEGuideTests: XCTestCase {
         XCTAssertNil(PEQRCodeGenerator.makeImage(from: ""))
     }
 
-    func testPEEntryLivesInCampusServicesStudyGroup() {
+    func testPEEntryLivesInStudyGroup() {
         XCTAssertEqual(AppDestination.pe.featureID, "pe")
-        XCTAssertTrue(HomeEntryConfig.campusServices.contains { $0.destination == .pe })
-        XCTAssertFalse(HomeEntryConfig.campusLife.contains { $0.destination == .pe })
+        XCTAssertTrue(HomeEntryConfig.study.contains { $0.destination == .pe })
+        XCTAssertFalse(HomeEntryConfig.lifeServices.contains { $0.destination == .pe })
+        XCTAssertFalse(HomeEntryConfig.campusSocial.contains { $0.destination == .pe })
     }
 }

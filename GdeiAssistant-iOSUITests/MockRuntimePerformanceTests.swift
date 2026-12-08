@@ -44,18 +44,24 @@ final class MockRuntimePerformanceTests: XCTestCase {
         let options = XCTMeasureOptions()
         options.iterationCount = 5
         options.invocationOptions = [.manuallyStart, .manuallyStop]
-        let firstEntry = app.buttons["home.entry.grade"]
+        let searchField = app.textFields["home.allFunctions.search"]
+        let firstEntry = app.buttons["home.entry.schedule"]
+        let lastEntry = app.buttons["home.entry.photograph"]
         measure(metrics: [XCTHitchMetric(application: app), XCTClockMetric()], options: options) {
             // Reset outside the measured interval so every sample scrolls the same existing list.
-            for _ in 0..<4 where !firstEntry.isHittable {
+            for _ in 0..<4 where !searchField.isHittable {
                 app.swipeDown(velocity: .fast)
             }
+            XCTAssertTrue(searchField.isHittable)
             XCTAssertTrue(firstEntry.isHittable)
+            let initialFirstEntryY = firstEntry.frame.minY
             startMeasuring()
             app.swipeUp(velocity: .fast)
             app.swipeUp(velocity: .fast)
             stopMeasuring()
-            XCTAssertFalse(firstEntry.isHittable, "The measured gestures must move the list")
+            XCTAssertTrue(lastEntry.isHittable, "The measured gestures must reach the last group")
+            let movedList = !firstEntry.isHittable || firstEntry.frame.minY < initialFirstEntryY - 1
+            XCTAssertTrue(movedList, "The measured gestures must move the list")
         }
         attachScreenshot(app, name: "runtime-baseline-all-functions-scrolled")
     }
