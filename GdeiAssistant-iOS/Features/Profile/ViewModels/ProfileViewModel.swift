@@ -321,7 +321,9 @@ final class ProfileViewModel: ObservableObject {
         do {
             let updatedProfile = try await repository.updateProfile(request: request)
             guard generation == repositoryGeneration else { return false }
+            // Supersedes any load in flight, whose own cleanup is now skipped.
             profileRequestSeq &+= 1
+            isLoading = false
             profile = updatedProfile
             sessionState.currentUser = updatedProfile
             syncDraft(with: updatedProfile)
@@ -381,6 +383,7 @@ final class ProfileViewModel: ObservableObject {
                 }
                 if self.profile?.id != user.id {
                     self.profileRequestSeq &+= 1
+                    self.isLoading = false
                     self.errorMessage = nil
                     self.saveErrorMessage = nil
                 }

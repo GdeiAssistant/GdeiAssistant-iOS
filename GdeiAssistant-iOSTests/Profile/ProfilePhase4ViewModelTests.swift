@@ -262,6 +262,31 @@ final class ProfilePhase4ViewModelTests: XCTestCase {
         XCTAssertNil(vm.errorMessage)
     }
 
+    func testPrivacyReloadDuringSaveDoesNotStrandSavingOrDropTheSavedSettings() async {
+        let repository = Phase4AccountCenterStubRepository()
+        repository.privacySettings.facultyOpen = true
+        let vm = PrivacySettingsViewModel(repository: repository)
+        TestLifetimeRetainer.retain(vm)
+        await vm.load()
+
+        repository.suspendNextPrivacyUpdate = true
+        let save = Task { await vm.update { $0.facultyOpen = false } }
+        await repository.waitForSuspendedPrivacyUpdate()
+        let savingDuringUpdate = vm.isSaving
+        XCTAssertTrue(savingDuringUpdate)
+
+        // A reload while the save is in flight must not invalidate it.
+        await vm.load()
+
+        var saved = PrivacySettings.default
+        saved.facultyOpen = false
+        repository.resumeSuspendedPrivacyUpdate(returning: saved)
+        await save.value
+        let savingAfter = vm.isSaving
+        XCTAssertFalse(savingAfter)
+        XCTAssertFalse(vm.settings.facultyOpen)
+    }
+
     private static func makeProfile(id: String, nickname: String) -> UserProfile {
         UserProfile(
             id: id,
@@ -339,6 +364,9 @@ private final class Phase4AccountCenterStubRepository: AccountCenterRepository {
     var fetchStatusError: Error?
     var privacySettings = PrivacySettings.default
     var suspendNextPrivacyFetch = false
+    var suspendNextPrivacyUpdate = false
+    private var updateContinuation: CheckedContinuation<PrivacySettings, Error>?
+    private var updateStarted: CheckedContinuation<Void, Never>?
     private(set) var quickAuthCalls = 0
     private var privacyContinuation: CheckedContinuation<PrivacySettings, Error>?
     private var privacyStarted: CheckedContinuation<Void, Never>?
@@ -357,8 +385,28 @@ private final class Phase4AccountCenterStubRepository: AccountCenterRepository {
     }
 
     func updatePrivacySettings(_ settings: PrivacySettings) async throws -> PrivacySettings {
+        if suspendNextPrivacyUpdate {
+            suspendNextPrivacyUpdate = false
+            let saved = try await withCheckedThrowingContinuation { cont in
+                updateContinuation = cont
+                updateStarted?.resume()
+                updateStarted = nil
+            }
+            privacySettings = saved
+            return saved
+        }
         privacySettings = settings
         return settings
+    }
+
+    func waitForSuspendedPrivacyUpdate() async {
+        if updateContinuation != nil { return }
+        await withCheckedContinuation { updateStarted = $0 }
+    }
+
+    func resumeSuspendedPrivacyUpdate(returning settings: PrivacySettings) {
+        updateContinuation?.resume(returning: settings)
+        updateContinuation = nil
     }
 
     func fetchLoginRecords() async throws -> [LoginRecordItem] { [] }

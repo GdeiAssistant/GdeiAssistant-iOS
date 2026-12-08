@@ -23,6 +23,8 @@ final class PrivacySettingsViewModel: ObservableObject {
     nonisolated deinit {}
 
     func load() async {
+        // A save in flight owns the settings: a reload now could only show the pre-save values.
+        guard !isSaving else { return }
         requestSeq &+= 1
         let seq = requestSeq
         isLoading = true
