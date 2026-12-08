@@ -183,6 +183,34 @@ final class ProfilePhase4ViewModelTests: XCTestCase {
         XCTAssertEqual(vm.errorMessage, localizedString("campusCredential.enableNeedCredential"))
     }
 
+    func testProfileSaveFromPreviousAccountCannotRevertAnInPlaceSwitch() async {
+        let repository = Phase4ProfileStubRepository()
+        let sessionState = SessionState()
+        let vm = ProfileViewModel(repository: repository, sessionState: sessionState)
+        TestLifetimeRetainer.retain(vm)
+        await vm.loadProfile()
+        let accountA = vm.displayProfile?.id
+
+        repository.suspendNextUpdate = true
+        let save = Task { await vm.saveProfile() }
+        await repository.waitForSuspendedUpdate()
+
+        // Switch to account B in place while A's save is in flight.
+        sessionState.currentUser = Self.makeProfile(id: "u2", nickname: "B")
+        for _ in 0..<50 where vm.displayProfile?.id != "u2" {
+            try? await Task.sleep(nanoseconds: 20_000_000)
+        }
+        XCTAssertEqual(vm.displayProfile?.id, "u2")
+        let savingAfterSwitch = vm.isSaving
+        XCTAssertFalse(savingAfterSwitch)
+
+        repository.resumeSuspendedUpdate(returning: Self.makeProfile(id: accountA ?? "u1", nickname: "A saved"))
+        let saved = await save.value
+        XCTAssertFalse(saved)
+        XCTAssertEqual(vm.displayProfile?.id, "u2")
+        XCTAssertEqual(sessionState.currentUser?.id, "u2")
+    }
+
     func testProfileLatestRequestWinsRetryBannerAndSessionClear() async {
         let repository = Phase4ProfileStubRepository()
         let sessionState = SessionState()
@@ -340,7 +368,31 @@ private final class Phase4ProfileStubRepository: ProfileRepository {
 
     func fetchLocationRegions() async throws -> [ProfileLocationRegion] { [] }
     func fetchProfileOptions() async throws -> ProfileOptions { ProfileFormSupport.defaultOptions }
-    func updateProfile(request: ProfileUpdateRequest) async throws -> UserProfile { profile }
+    var suspendNextUpdate = false
+    private var updateContinuation: CheckedContinuation<UserProfile, Error>?
+    private var updateStarted: CheckedContinuation<Void, Never>?
+
+    func updateProfile(request: ProfileUpdateRequest) async throws -> UserProfile {
+        if suspendNextUpdate {
+            suspendNextUpdate = false
+            return try await withCheckedThrowingContinuation { cont in
+                updateContinuation = cont
+                updateStarted?.resume()
+                updateStarted = nil
+            }
+        }
+        return profile
+    }
+
+    func waitForSuspendedUpdate() async {
+        if updateContinuation != nil { return }
+        await withCheckedContinuation { updateStarted = $0 }
+    }
+
+    func resumeSuspendedUpdate(returning profile: UserProfile) {
+        updateContinuation?.resume(returning: profile)
+        updateContinuation = nil
+    }
 
     func waitForSuspendedFetch() async {
         if fetchContinuation != nil { return }

@@ -11,6 +11,7 @@ final class ProfileViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var errorMessage: String?
     @Published var isSaving = false
+    private var accountSwitchSeq: UInt64 = 0
     @Published var saveErrorMessage: String?
     @Published var nickname = ""
     @Published var facultyCode = 0
@@ -303,9 +304,12 @@ final class ProfileViewModel: ObservableObject {
         }
 
         let generation = repositoryGeneration
+        // The save belongs to the account that started it; a switch in place supersedes it.
+        let accountID = profile?.id
+        let accountSeq = accountSwitchSeq
         isSaving = true
         saveErrorMessage = nil
-        defer { if generation == repositoryGeneration { isSaving = false } }
+        defer { if generation == repositoryGeneration && accountSeq == accountSwitchSeq { isSaving = false } }
 
         let request = ProfileUpdateRequest(
             nickname: FormValidationSupport.trimmed(nickname),
@@ -320,7 +324,9 @@ final class ProfileViewModel: ObservableObject {
 
         do {
             let updatedProfile = try await repository.updateProfile(request: request)
-            guard generation == repositoryGeneration else { return false }
+            guard generation == repositoryGeneration,
+                  accountSeq == accountSwitchSeq,
+                  accountID == nil || updatedProfile.id == accountID else { return false }
             // Supersedes any load in flight, whose own cleanup is now skipped.
             profileRequestSeq &+= 1
             isLoading = false
@@ -329,7 +335,7 @@ final class ProfileViewModel: ObservableObject {
             syncDraft(with: updatedProfile)
             return true
         } catch {
-            guard generation == repositoryGeneration else { return false }
+            guard generation == repositoryGeneration, accountSeq == accountSwitchSeq else { return false }
             if let persistedProfile = displayProfile {
                 syncDraft(with: persistedProfile)
             }
@@ -383,7 +389,9 @@ final class ProfileViewModel: ObservableObject {
                 }
                 if self.profile?.id != user.id {
                     self.profileRequestSeq &+= 1
+                    self.accountSwitchSeq &+= 1
                     self.isLoading = false
+                    self.isSaving = false
                     self.errorMessage = nil
                     self.saveErrorMessage = nil
                 }
