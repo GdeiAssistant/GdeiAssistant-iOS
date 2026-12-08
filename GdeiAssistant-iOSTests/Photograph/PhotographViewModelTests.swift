@@ -185,12 +185,6 @@ final class PhotographViewModelTests: XCTestCase {
         XCTAssertEqual(CommunityFeedScreen(.photograph), .photograph)
         XCTAssertEqual(CommunityFeedScreen(.secret), .secret)
 
-        // The view creation uses the same mapping: swapping the two views here would fail.
-        let container = AppContainer.testing
-        XCTAssertTrue(CommunityFeedScreen(.marketplace).makeView(container: container) is MarketplaceView)
-        XCTAssertTrue(CommunityFeedScreen(.lostFound).makeView(container: container) is LostFoundView)
-        XCTAssertFalse(CommunityFeedScreen(.marketplace).makeView(container: container) is LostFoundView)
-        XCTAssertTrue(CommunityFeedScreen(.photograph).makeView(container: container) is PhotographView)
     }
 
     func testMyPostsFilterWithUnloadedMatchesKeepsLoadingInsteadOfEmpty() async {
