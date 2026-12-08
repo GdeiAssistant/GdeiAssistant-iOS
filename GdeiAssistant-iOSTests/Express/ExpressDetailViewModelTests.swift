@@ -73,6 +73,24 @@ final class ExpressDetailViewModelTests: XCTestCase {
         XCTAssertEqual(repo.commentCalls, 1)
     }
 
+    func testOwedCommentsRefreshIsNotDroppedByALaterDetailOnlyRefresh() async {
+        let (model, repo) = await makeLoadedModel()
+        repo.failCommentsFetch = true
+        model.commentInput = "你好"
+
+        await model.submitComment()
+        XCTAssertEqual(repo.commentCalls, 1)
+        XCTAssertNotNil(model.refreshErrorMessage)
+
+        // A later like refreshes successfully; the owed comments refresh must run too.
+        repo.failCommentsFetch = false
+        repo.commentsAfterSend = [ExpressCommentItem(id: "c1", authorName: "我", content: "你好", publishTime: "刚刚")]
+        await model.like()
+
+        XCTAssertNil(model.refreshErrorMessage)
+        XCTAssertEqual(model.comments.map(\.id), ["c1"])
+    }
+
     func testMutationFailureStillReportsFailureAndAllowsRetry() async {
         let (model, repo) = await makeLoadedModel()
         repo.failMutations = true
@@ -100,6 +118,7 @@ private enum ExpressDetailStubError: Error {
 @MainActor
 private final class ExpressDetailRepositoryStub: ExpressRepository {
     var failDetailFetch = false
+    var failCommentsFetch = false
     var failMutations = false
     var commentsAfterSend: [ExpressCommentItem] = []
     private(set) var likeCalls = 0
@@ -124,7 +143,8 @@ private final class ExpressDetailRepositoryStub: ExpressRepository {
     }
 
     func fetchComments(postID: String) async throws -> [ExpressCommentItem] {
-        commentsAfterSend
+        if failCommentsFetch { throw ExpressDetailStubError.failed }
+        return commentsAfterSend
     }
 
     func publish(draft: ExpressDraft) async throws {}

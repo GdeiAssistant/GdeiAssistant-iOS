@@ -120,7 +120,9 @@ final class ExpressDetailViewModel: ObservableObject {
         await refresh(includeComments: pendingRefreshIncludesComments)
     }
 
-    private func refresh(includeComments: Bool) async {
+    private func refresh(includeComments requested: Bool) async {
+        // A comments refresh that failed earlier is still owed, whatever this refresh asked for.
+        let includeComments = requested || pendingRefreshIncludesComments
         refreshErrorMessage = nil
         do {
             if includeComments {
