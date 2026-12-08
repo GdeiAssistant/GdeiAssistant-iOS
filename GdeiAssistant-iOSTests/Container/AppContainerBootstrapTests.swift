@@ -109,11 +109,11 @@ final class AppContainerBootstrapTests: XCTestCase {
         XCTAssertLessThan(fields.lowerBound, stats.lowerBound)
         XCTAssertLessThan(stats.lowerBound, header.lowerBound)
         XCTAssertTrue(profileSource[stats.lowerBound..<header.lowerBound].contains(".accessibilityElement(children: .contain)"))
-        let componentsSource = try sourceFileContents(at: "GdeiAssistant-iOS/Features/Profile/Views/ProfileComponents.swift")
-        let row = try XCTUnwrap(componentsSource.range(of: "struct SocialProfileStatsRow"))
-        XCTAssertFalse(componentsSource[row.lowerBound...].contains("DSCard"))
-        XCTAssertTrue(componentsSource[row.lowerBound...].contains("VStack(spacing: 0)"))
-        XCTAssertFalse(componentsSource[row.lowerBound...].contains("Group {"), "An initially empty Group has no child to run the load task")
+        let statsRowSource = try sourceFileContents(at: "GdeiAssistant-iOS/Features/Profile/Views/ProfileComponents.swift")
+        let row = try XCTUnwrap(statsRowSource.range(of: "struct SocialProfileStatsRow"))
+        XCTAssertFalse(statsRowSource[row.lowerBound...].contains("DSCard"))
+        XCTAssertTrue(statsRowSource[row.lowerBound...].contains("VStack(spacing: 0)"))
+        XCTAssertFalse(statsRowSource[row.lowerBound...].contains("Group {"), "An initially empty Group has no child to run the load task")
     }
 
     func testKnownHardCodedLocalizedStringsAreRemovedFromSharedUI() throws {
