@@ -117,6 +117,24 @@ final class MessagesViewModelTests: XCTestCase {
         XCTAssertFalse(overview.interactionNoticeItems[0].isRead)
     }
 
+    func testHomeEntryInteractionListReportsMarkAllReadToSharedOverview() async {
+        let messagesStub = MessagesPhase4StubRepository()
+        messagesStub.interactions = [Self.makeInteraction(id: "i1", isRead: false)]
+        messagesStub.unreadCount = 1
+        let overview = MessagesViewModel(newsRepository: MessagesNewsStubRepository(), messagesRepository: messagesStub)
+        overview.currentAccountID = "account-a"
+        // HomeView builds its list exactly like this, on the MainTabView-owned overview.
+        let list = overview.makeInteractionListViewModel { InteractionMessageListViewModel(repository: messagesStub) }
+        TestLifetimeRetainer.retain(overview)
+        TestLifetimeRetainer.retain(list)
+
+        await overview.refreshUnreadCounts()
+        XCTAssertEqual(overview.totalUnreadCount, 1)
+        await list.refresh()
+        await list.markAllNotificationsRead()
+        XCTAssertEqual(overview.totalUnreadCount, 0, "Tab badge must clear without switching tabs")
+    }
+
     func testListMarkAllCompletingAfterAccountSwitchDoesNotTouchNewAccount() async {
         let messagesStub = MessagesPhase4StubRepository()
         messagesStub.interactions = [Self.makeInteraction(id: "i1", isRead: false)]

@@ -21,7 +21,7 @@ struct MainTabView: View {
 
     var body: some View {
         TabView(selection: $router.selectedTab) {
-            HomeView(viewModel: homeViewModel)
+            HomeView(viewModel: homeViewModel, messagesViewModel: messagesViewModel)
                 .tabItem {
                     Label("tab.home", systemImage: "house")
                 }
