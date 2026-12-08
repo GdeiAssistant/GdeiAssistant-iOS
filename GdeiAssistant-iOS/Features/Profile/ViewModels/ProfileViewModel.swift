@@ -25,7 +25,10 @@ final class ProfileViewModel: ObservableObject {
     private let sessionState: SessionState
     private var cancellables = Set<AnyCancellable>()
     private var hasLoadedProfileOptions = false
-    private var repositoryGeneration = 0
+    private var repositoryGeneration: UInt64 = 0
+    private var profileRequestSeq: UInt64 = 0
+    private var optionsRequestSeq: UInt64 = 0
+    private var regionsRequestSeq: UInt64 = 0
     private var locationSelection: ProfileLocationSelection?
     private var hometownSelection: ProfileLocationSelection?
 
@@ -44,13 +47,23 @@ final class ProfileViewModel: ObservableObject {
     nonisolated deinit {}
 
     func updateRepository(_ repository: any ProfileRepository) {
-        repositoryGeneration += 1
         self.repository = repository
+        clearSessionState()
+    }
+
+    func clearSessionState() {
+        repositoryGeneration &+= 1
+        profileRequestSeq &+= 1
+        optionsRequestSeq &+= 1
+        regionsRequestSeq &+= 1
         hasLoadedProfileOptions = false
         isLoading = false
         isSaving = false
         errorMessage = nil
         saveErrorMessage = nil
+        if sessionState.currentUser == nil {
+            profile = nil
+        }
     }
 
     var displayProfile: UserProfile? {
@@ -158,31 +171,41 @@ final class ProfileViewModel: ObservableObject {
 
     func loadProfile() async {
         let generation = repositoryGeneration
+        profileRequestSeq &+= 1
+        let seq = profileRequestSeq
         isLoading = true
         errorMessage = nil
 
-        defer { if generation == repositoryGeneration { isLoading = false } }
+        defer {
+            if generation == repositoryGeneration && seq == profileRequestSeq {
+                isLoading = false
+            }
+        }
 
         do {
             let fetchedProfile = try await repository.fetchProfile()
-            guard generation == repositoryGeneration else { return }
+            guard generation == repositoryGeneration && seq == profileRequestSeq else { return }
             profile = fetchedProfile
             sessionState.currentUser = fetchedProfile
             syncDraft(with: fetchedProfile)
         } catch {
-            guard generation == repositoryGeneration else { return }
+            guard generation == repositoryGeneration && seq == profileRequestSeq else { return }
+            if error.isCancellationLike { return }
             errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("profile.loadFailed")
         }
     }
 
     func loadLocationRegions() async {
         let generation = repositoryGeneration
+        regionsRequestSeq &+= 1
+        let seq = regionsRequestSeq
         do {
             let regions = try await repository.fetchLocationRegions()
-            guard generation == repositoryGeneration else { return }
+            guard generation == repositoryGeneration && seq == regionsRequestSeq else { return }
             locationRegions = regions
         } catch {
-            guard generation == repositoryGeneration else { return }
+            guard generation == repositoryGeneration && seq == regionsRequestSeq else { return }
+            if error.isCancellationLike { return }
             if profile == nil {
                 errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("profile.optionsFailed")
             }
@@ -191,16 +214,19 @@ final class ProfileViewModel: ObservableObject {
 
     func loadProfileOptions() async {
         let generation = repositoryGeneration
+        optionsRequestSeq &+= 1
+        let seq = optionsRequestSeq
         do {
             let options = try await repository.fetchProfileOptions()
-            guard generation == repositoryGeneration else { return }
+            guard generation == repositoryGeneration && seq == optionsRequestSeq else { return }
             profileOptions = options
             hasLoadedProfileOptions = true
             if let displayProfile {
                 syncDraft(with: displayProfile)
             }
         } catch {
-            guard generation == repositoryGeneration else { return }
+            guard generation == repositoryGeneration && seq == optionsRequestSeq else { return }
+            if error.isCancellationLike { return }
             if profile == nil {
                 errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("profile.optionsFailed")
             }
@@ -295,6 +321,7 @@ final class ProfileViewModel: ObservableObject {
         do {
             let updatedProfile = try await repository.updateProfile(request: request)
             guard generation == repositoryGeneration else { return false }
+            profileRequestSeq &+= 1
             profile = updatedProfile
             sessionState.currentUser = updatedProfile
             syncDraft(with: updatedProfile)
@@ -349,8 +376,13 @@ final class ProfileViewModel: ObservableObject {
             .sink { [weak self] user in
                 guard let self else { return }
                 guard let user else {
-                    self.profile = nil
+                    self.clearSessionState()
                     return
+                }
+                if self.profile?.id != user.id {
+                    self.profileRequestSeq &+= 1
+                    self.errorMessage = nil
+                    self.saveErrorMessage = nil
                 }
                 self.profile = user
                 self.syncDraft(with: user)

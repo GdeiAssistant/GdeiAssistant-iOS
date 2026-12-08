@@ -10,72 +10,90 @@ struct BindPhoneView: View {
     }
 
     var body: some View {
-        Form {
-            Section {
-                infoRow(localizedString("bindPhone.status"), viewModel.status.isBound ? localizedString("bindPhone.bound") : localizedString("bindPhone.unbound"))
-                if let username = viewModel.status.username {
-                    infoRow(localizedString("bindPhone.account"), username)
-                }
-                if let countryCode = viewModel.status.countryCode {
-                    infoRow(localizedString("bindPhone.areaCode"), "+\(countryCode)")
-                }
-                infoRow(localizedString("bindPhone.currentNumber"), viewModel.status.maskedValue)
-            } footer: {
-                Text(viewModel.status.note)
-            }
-
-            Section {
-                Button {
-                    showAreaCodePicker = true
-                } label: {
-                    HStack(spacing: DSSpacing.sm) {
-                        Text(localizedString("bindPhone.intlCode"))
-                            .foregroundStyle(DSColor.title)
-
-                        Spacer(minLength: DSSpacing.xs)
-
-                        Text(selectedAreaCodeText)
-                            .foregroundStyle(DSColor.subtitle)
-                            .multilineTextAlignment(.trailing)
-
-                        Image(systemName: "chevron.up.chevron.down")
-                            .font(.footnote)
-                            .foregroundStyle(DSColor.tertiaryText)
-                            .accessibilityHidden(true)
+        ScrollView {
+            VStack(alignment: .leading, spacing: DSSpacing.lg) {
+                VStack(alignment: .leading, spacing: DSSpacing.xs) {
+                    DSFlatCard(horizontalPadding: 16, verticalPadding: 6, spacing: 0) {
+                        DSValueRow(
+                            title: localizedString("bindPhone.status"),
+                            value: viewModel.status.isBound ? localizedString("bindPhone.bound") : localizedString("bindPhone.unbound"),
+                            valueColor: viewModel.status.isBound ? DSColor.primary : DSColor.subtitle
+                        )
+                        if let username = viewModel.status.username {
+                            DSHairlineDivider()
+                            DSValueRow(title: localizedString("bindPhone.account"), value: username)
+                        }
+                        if let countryCode = viewModel.status.countryCode {
+                            DSHairlineDivider()
+                            DSValueRow(title: localizedString("bindPhone.areaCode"), value: "+\(countryCode)")
+                        }
+                        DSHairlineDivider()
+                        DSValueRow(title: localizedString("bindPhone.currentNumber"), value: viewModel.status.maskedValue)
                     }
-                    .contentShape(Rectangle())
+
+                    if !viewModel.status.note.isEmpty {
+                        Text(viewModel.status.note)
+                            .font(.footnote)
+                            .foregroundStyle(DSColor.subtitle)
+                    }
                 }
-                .buttonStyle(.plain)
 
-                DSInputField(title: localizedString("bindPhone.phone"), placeholder: localizedString("bindPhone.phonePlaceholder"), text: $viewModel.phone, keyboardType: .numberPad)
+                VStack(alignment: .leading, spacing: DSSpacing.md) {
+                    DSSectionTitle(title: localizedString("bindPhone.phone"))
 
-                HStack(spacing: DSSpacing.sm) {
-                    DSInputField(title: localizedString("bindPhone.code"), placeholder: localizedString("bindPhone.codePlaceholder"), text: $viewModel.randomCode, keyboardType: .numberPad)
-                    Button {
-                        Task { await viewModel.sendCode() }
-                    } label: {
-                        if viewModel.isSendingCode {
-                            ProgressView().controlSize(.small)
-                        } else {
-                            Text(retryCodeButtonTitle)
-                                .font(.subheadline.weight(.semibold))
-                                .monospacedDigit()
+                    DSFieldBlock(label: localizedString("bindPhone.intlCode")) {
+                        Button {
+                            showAreaCodePicker = true
+                        } label: {
+                            HStack(spacing: DSSpacing.sm) {
+                                Text(selectedAreaCodeText)
+                                    .font(.body)
+                                    .foregroundStyle(DSColor.title)
+                                Spacer(minLength: DSSpacing.xs)
+                                Image(systemName: "chevron.up.chevron.down")
+                                    .font(.footnote)
+                                    .foregroundStyle(DSColor.tertiaryText)
+                                    .accessibilityHidden(true)
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+
+                    DSFieldBlock(label: localizedString("bindPhone.phone")) {
+                        TextField(localizedString("bindPhone.phonePlaceholder"), text: $viewModel.phone)
+                            .keyboardType(.numberPad)
+                    }
+
+                    DSFieldBlock(label: localizedString("bindPhone.code")) {
+                        HStack(spacing: DSSpacing.sm) {
+                            TextField(localizedString("bindPhone.codePlaceholder"), text: $viewModel.randomCode)
+                                .keyboardType(.numberPad)
+
+                            Button {
+                                Task { await viewModel.sendCode() }
+                            } label: {
+                                if viewModel.isSendingCode {
+                                    ProgressView().controlSize(.small)
+                                } else {
+                                    Text(retryCodeButtonTitle)
+                                        .font(.subheadline.weight(.semibold))
+                                        .monospacedDigit()
+                                }
+                            }
+                            .buttonStyle(.borderless)
+                            .tint(DSColor.primary)
+                            .disabled(viewModel.isSendingCode || !viewModel.canSendCode)
                         }
                     }
-                    .buttonStyle(.borderless)
-                    .tint(DSColor.primary)
-                    .disabled(viewModel.isSendingCode || !viewModel.canSendCode)
-                }
-            } header: {
-                Text(localizedString("bindPhone.phone"))
-            } footer: {
-                if case .failure(let message) = viewModel.submitState {
-                    Text(message)
-                        .foregroundStyle(DSColor.danger)
-                }
-            }
 
-            Section {
+                    if case .failure(let message) = viewModel.submitState {
+                        Text(message)
+                            .font(.footnote)
+                            .foregroundStyle(DSColor.danger)
+                    }
+                }
+
                 DSButton(
                     title: localizedString("bindPhone.bind"),
                     icon: "phone.badge.plus",
@@ -83,22 +101,31 @@ struct BindPhoneView: View {
                 ) {
                     Task { await viewModel.bind() }
                 }
-                .dsActionRow()
-            }
 
-            if viewModel.status.isBound {
-                Section {
+                if viewModel.status.isBound {
                     Button(role: .destructive) {
                         showUnbindConfirmation = true
                     } label: {
                         Label(localizedString("bindPhone.unbind"), systemImage: "phone.down.fill")
-                            .foregroundStyle(DSColor.danger)
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(DSColor.kapok)
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: DSRadius.tile, style: .continuous)
+                                    .strokeBorder(DSColor.kapok, lineWidth: 1.5)
+                            )
                     }
+                    .buttonStyle(DSPressableButtonStyle())
                 }
             }
+            .padding(.horizontal, DSSpacing.lg)
+            .padding(.top, DSSpacing.sm)
+            .padding(.bottom, DSSpacing.xxl)
         }
-        .dsForm()
+        .dsScreenBackground()
+        .scrollDismissesKeyboard(.interactively)
         .navigationTitle(localizedString("bindPhone.title"))
+        .navigationBarTitleDisplayMode(.inline)
         .task {
             await viewModel.load()
         }
@@ -134,11 +161,6 @@ struct BindPhoneView: View {
     private var selectedAreaCodeText: String {
         viewModel.selectedAttribution?.displayText
             ?? "+\(viewModel.selectedAreaCode)"
-    }
-
-    private func infoRow(_ title: String, _ value: String) -> some View {
-        LabeledContent(title, value: value)
-            .foregroundStyle(DSColor.title)
     }
 
     private var retryCodeButtonTitle: String {

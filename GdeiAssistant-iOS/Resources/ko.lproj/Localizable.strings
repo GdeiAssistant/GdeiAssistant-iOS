@@ -1995,3 +1995,15 @@
 "secret.eyebrow" = "익명 게시 · 대나무숲에 남기는 이야기";
 "dating.eyebrow" = "여학생 · 남학생 · 룸메이트 소개";
 "photograph.eyebrow" = "아름다운 캠퍼스 · 소중한 일상";
+"messages.eyebrow" = "공지 · 활동 · 메시지";
+"messages.tab.all" = "전체";
+"messages.tab.notices" = "공지";
+"messages.tab.interaction" = "활동";
+"messages.tab.directMessages" = "메시지";
+"messages.announcementLoadFailed" = "공지 상세 정보를 불러오지 못했습니다";
+"settings.eyebrow" = "환경설정 · 계정 · 데이터";
+"settings.section.preferences" = "환경설정";
+"settings.section.accountSecurity" = "계정 및 보안";
+"settings.section.data" = "데이터";
+"appearance.eyebrow" = "테마 · 글자 크기 · 언어";
+"social.blockList.emptyHint" = "차단한 사용자가 여기에 표시됩니다";

@@ -4,6 +4,7 @@ import Combine
 struct MainTabView: View {
     @EnvironmentObject private var preferences: UserPreferences
     @EnvironmentObject private var router: AppRouter
+    @EnvironmentObject private var sessionState: SessionState
 
     @StateObject private var homeViewModel: HomeViewModel
     @StateObject private var messagesViewModel: MessagesViewModel
@@ -28,15 +29,45 @@ struct MainTabView: View {
 
             MessagesView(viewModel: messagesViewModel)
                 .tabItem {
-                    Label("tab.info", systemImage: "bell.badge")
+                    Label("tab.info", systemImage: "bell")
                 }
+                .badge(messagesViewModel.totalUnreadCount)
                 .tag(AppTab.messages)
 
             ProfileView(viewModel: profileViewModel)
                 .tabItem {
-                    Label("tab.profile", systemImage: "person.crop.circle")
+                    Label("tab.profile", systemImage: "person")
                 }
                 .tag(AppTab.profile)
+        }
+        .task {
+            messagesViewModel.currentAccountID = sessionState.currentUser?.id
+            await messagesViewModel.refreshUnreadCounts()
+        }
+        .onChange(of: router.selectedTab) { _, tab in
+            if tab == .messages {
+                Task { await messagesViewModel.refreshUnreadCounts() }
+            }
+        }
+        .onChange(of: sessionState.isLoggedIn) { _, isLoggedIn in
+            if !isLoggedIn {
+                messagesViewModel.currentAccountID = nil
+                messagesViewModel.clearSessionState()
+                profileViewModel.clearSessionState()
+            }
+        }
+        .onChange(of: sessionState.currentUser?.id) { previousID, currentID in
+            guard previousID != currentID else { return }
+            messagesViewModel.currentAccountID = currentID
+            messagesViewModel.clearSessionState()
+            profileViewModel.clearSessionState()
+            if currentID != nil {
+                Task { await messagesViewModel.refreshUnreadCounts() }
+            }
+        }
+        .onReceive(container.socialRealtimeManager.eventPublisher) { _ in
+            guard sessionState.isLoggedIn else { return }
+            Task { await messagesViewModel.refreshDirectMessageUnread() }
         }
         .onReceive(container.environment.$dataSourceMode.dropFirst().removeDuplicates()) { mode in
             homeViewModel.updateRepositories(
@@ -46,14 +77,15 @@ struct MainTabView: View {
             )
             messagesViewModel.updateRepositories(
                 newsRepository: container.campusServicesAssembly.newsRepository(for: mode),
-                messagesRepository: container.profileAssembly.messagesRepository(for: mode)
+                messagesRepository: container.profileAssembly.messagesRepository(for: mode),
+                socialRepository: container.socialAssembly.socialRepository(for: mode)
             )
             profileViewModel.updateRepository(
                 container.profileAssembly.profileRepository(for: mode)
             )
         }
         .tint(DSColor.primary)
-        .toolbarBackground(DSColor.surface, for: .tabBar)
+        .toolbarBackground(DSColor.background, for: .tabBar)
         .toolbarBackground(.visible, for: .tabBar)
     }
 }
@@ -64,6 +96,7 @@ struct MainTabView: View {
     return MainTabView(container: container)
         .environmentObject(container)
         .environmentObject(container.userPreferences)
+        .environmentObject(container.sessionState)
         .environmentObject(container.router)
 }
 #endif

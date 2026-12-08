@@ -101,10 +101,14 @@ struct ProfileAssembly {
         CampusCredentialViewModel(repository: accountCenterRepository)
     }
 
-    func makeMessagesViewModel(newsRepository: any NewsRepository) -> MessagesViewModel {
+    func makeMessagesViewModel(
+        newsRepository: any NewsRepository,
+        socialRepository: (any SocialRepository)? = nil
+    ) -> MessagesViewModel {
         MessagesViewModel(
             newsRepository: newsRepository,
-            messagesRepository: messagesRepository
+            messagesRepository: messagesRepository,
+            socialRepository: socialRepository
         )
     }
 

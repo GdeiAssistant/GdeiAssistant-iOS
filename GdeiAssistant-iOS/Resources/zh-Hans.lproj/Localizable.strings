@@ -1995,3 +1995,15 @@
 "secret.eyebrow" = "匿名发布 · 只说给树听";
 "dating.eyebrow" = "女生区 · 男生区 · 室友推荐";
 "photograph.eyebrow" = "最美校园 · 最美生活";
+"messages.eyebrow" = "通知 · 互动 · 私信";
+"messages.tab.all" = "全部";
+"messages.tab.notices" = "通知";
+"messages.tab.interaction" = "互动";
+"messages.tab.directMessages" = "私信";
+"messages.announcementLoadFailed" = "加载公告详情失败";
+"settings.eyebrow" = "偏好 · 账号 · 数据";
+"settings.section.preferences" = "偏好";
+"settings.section.accountSecurity" = "账号与安全";
+"settings.section.data" = "数据";
+"appearance.eyebrow" = "主题 · 字号 · 语言";
+"social.blockList.emptyHint" = "你拉黑的用户会显示在这里";

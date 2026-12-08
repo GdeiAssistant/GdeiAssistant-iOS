@@ -25,85 +25,77 @@ struct SystemNoticeListView: View {
                     action: viewModel.canLoadMore ? { Task { await viewModel.loadNextPage() } } : nil
                 )
             } else {
-                List {
-                    ForEach(viewModel.items) { item in
-                        NavigationLink {
-                            AnnouncementDetailView(
-                                navigationTitleText: localizedString("messages.systemNoticeSection"),
-                                announcementID: item.targetID ?? item.id,
-                                fallbackTitle: item.title,
-                                fallbackContent: item.message,
-                                fallbackCreatedAt: item.createdAt
-                            )
-                        } label: {
-                            VStack(alignment: .leading, spacing: DSSpacing.xs) {
-                                Text(item.title)
-                                    .font(.headline)
-                                    .foregroundStyle(DSColor.title)
-                                Text(item.message)
-                                    .font(.subheadline)
-                                    .foregroundStyle(DSColor.subtitle)
-                                    .lineLimit(3)
-                                Text(item.createdAt)
-                                    .font(.caption)
-                                    .foregroundStyle(DSColor.subtitle)
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: DSSpacing.sm) {
+                        if let bannerMessage = viewModel.errorMessage ?? viewModel.loadMoreErrorMessage {
+                            DSInlineRetryBanner(message: bannerMessage) {
+                                Task {
+                                    if viewModel.loadMoreErrorMessage != nil {
+                                        await viewModel.loadNextPage()
+                                    } else {
+                                        await viewModel.refresh()
+                                    }
+                                }
                             }
-                            .padding(.vertical, DSSpacing.xs)
                         }
-                        .buttonStyle(.plain)
-                        .task {
-                            await viewModel.loadMoreIfNeeded(currentItem: item)
-                        }
-                    }
 
-                    if viewModel.isLoadingMore {
-                        loadingMoreRow
-                    } else if let loadMoreErrorMessage = viewModel.loadMoreErrorMessage {
-                        loadMoreErrorRow(message: loadMoreErrorMessage) {
-                            if let lastItem = viewModel.items.last {
-                                Task { await viewModel.loadMoreIfNeeded(currentItem: lastItem) }
+                        DSHairlineList(viewModel.items) { item in
+                            NavigationLink {
+                                AnnouncementDetailView(
+                                    navigationTitleText: localizedString("messages.systemNoticeSection"),
+                                    announcementID: item.targetID ?? item.id,
+                                    fallbackTitle: item.title,
+                                    fallbackContent: item.message,
+                                    fallbackCreatedAt: item.createdAt
+                                )
+                            } label: {
+                                DSHairlineRow {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        HStack(alignment: .firstTextBaseline, spacing: DSSpacing.xs) {
+                                            Text(item.title)
+                                                .font(.body.weight(.medium))
+                                                .foregroundStyle(DSColor.title)
+                                                .frame(maxWidth: .infinity, alignment: .leading)
+                                            Text(item.createdAt)
+                                                .font(.caption.monospacedDigit())
+                                                .foregroundStyle(DSColor.subtitle)
+                                                .fixedSize()
+                                        }
+                                        Text(item.message)
+                                            .font(.subheadline)
+                                            .foregroundStyle(DSColor.subtitle)
+                                            .lineLimit(3)
+                                    }
+                                }
+                            }
+                            .buttonStyle(.plain)
+                            .task {
+                                await viewModel.loadMoreIfNeeded(currentItem: item)
                             }
                         }
+
+                        DSPaginationFooter(
+                            isLoadingMore: viewModel.isLoadingMore,
+                            hasMore: viewModel.canLoadMore
+                        ) {
+                            Task { await viewModel.loadNextPage() }
+                        }
                     }
+                    .padding(.horizontal, DSSpacing.lg)
+                    .padding(.top, DSSpacing.sm)
+                    .padding(.bottom, DSSpacing.xxl)
                 }
-                .dsListBackground()
-                .listStyle(.insetGrouped)
+                .dsScreenBackground()
                 .refreshable {
                     await viewModel.refresh()
                 }
             }
         }
         .navigationTitle(localizedString("messages.systemNoticeSection"))
+        .navigationBarTitleDisplayMode(.inline)
         .task {
             await viewModel.loadIfNeeded()
         }
-    }
-
-    private var loadingMoreRow: some View {
-        HStack {
-            Spacer()
-            ProgressView()
-                .padding(.vertical, DSSpacing.xs)
-            Spacer()
-        }
-        .listRowSeparator(.hidden)
-    }
-
-    private func loadMoreErrorRow(message: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: DSSpacing.xxs) {
-                Text(message)
-                    .font(.subheadline)
-                    .foregroundStyle(DSColor.subtitle)
-                Text(localizedString("messages.tapRetry"))
-                    .font(.caption)
-                    .foregroundStyle(DSColor.primary)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, DSSpacing.xs)
-        }
-        .buttonStyle(.plain)
-        .listRowSeparator(.hidden)
     }
 }
 

@@ -12,6 +12,7 @@ final class PrivacySettingsViewModel: ObservableObject {
     @Published var successMessage: String?
 
     private let repository: any AccountCenterRepository
+    private var requestSeq: UInt64 = 0
 
     init(repository: any AccountCenterRepository) {
         self.repository = repository
@@ -22,30 +23,49 @@ final class PrivacySettingsViewModel: ObservableObject {
     nonisolated deinit {}
 
     func load() async {
+        requestSeq &+= 1
+        let seq = requestSeq
         isLoading = true
         errorMessage = nil
-        defer { isLoading = false }
+        defer {
+            if seq == requestSeq {
+                isLoading = false
+            }
+        }
 
         do {
-            settings = try await repository.fetchPrivacySettings()
+            let fetched = try await repository.fetchPrivacySettings()
+            guard seq == requestSeq else { return }
+            settings = fetched
             hasLoaded = true
         } catch {
+            guard seq == requestSeq, !error.isCancellationLike else { return }
             errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("privacy.loadFailed")
         }
     }
 
     func update(_ mutation: (inout PrivacySettings) -> Void) async {
         guard hasLoaded else { return }
+        requestSeq &+= 1
+        let seq = requestSeq
         var next = settings
         mutation(&next)
+        isLoading = false
         isSaving = true
         errorMessage = nil
-        defer { isSaving = false }
+        defer {
+            if seq == requestSeq {
+                isSaving = false
+            }
+        }
 
         do {
-            settings = try await repository.updatePrivacySettings(next)
+            let updated = try await repository.updatePrivacySettings(next)
+            guard seq == requestSeq else { return }
+            settings = updated
             successMessage = localizedString("privacy.updateSuccess")
         } catch {
+            guard seq == requestSeq, !error.isCancellationLike else { return }
             errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("privacy.updateFailed")
         }
     }
