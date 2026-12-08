@@ -49,6 +49,16 @@ enum NetworkError: LocalizedError {
     }
 }
 
+extension Error {
+    /// True for `CancellationError`, `URLError(.cancelled)` and `NetworkError.transport` wrapping either.
+    var isCancellationLike: Bool {
+        if self is CancellationError { return true }
+        if (self as? URLError)?.code == .cancelled { return true }
+        if let network = self as? NetworkError, case .transport(let inner) = network { return inner.isCancellationLike }
+        return false
+    }
+}
+
 enum SocialErrorCode {
     static let authRequired = "AUTH_REQUIRED"
     static let userNotFound = "USER_NOT_FOUND"

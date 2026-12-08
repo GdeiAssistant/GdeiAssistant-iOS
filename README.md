@@ -149,18 +149,18 @@ mock 数据只用于界面联调和主链路验证，不是真实校园业务数
 
 ## 界面预览
 
-以下为 iOS 端基于《岭南书院人文风》（Lingnan Editorial）设计系统的 6 张统一尺寸移动端矢量界面预览，展示今日首页、课表、校园消息、校园卡与界面外观，涵盖浅色「岭南晨纸」、深色「珠江夜读」及四套校园主题色：
+iOS 端在演示数据模式下的实际界面截图，由 CI 的模拟器 UI 测试生成（v4 岭南设计系统）：首页镂空日期与下一节课、登录页、课表、发现页和个人中心，含浅色与深色。
 
 <p align="center">
-  <img src="assets/screenshots/ios-home-light.svg" alt="iOS 今日首页浅色（榕荫翠）" width="260" />
-  <img src="assets/screenshots/ios-home-dark.svg" alt="iOS 今日首页深色（榕荫翠）" width="260" />
-  <img src="assets/screenshots/ios-schedule-light.svg" alt="iOS 我的课表浅色（木棉丹）" width="260" />
+  <img src="assets/screenshots/ios-home-light.png" alt="iOS 首页浅色" width="260" />
+  <img src="assets/screenshots/ios-home-dark.png" alt="iOS 首页深色" width="260" />
+  <img src="assets/screenshots/ios-login-light.png" alt="iOS 登录页" width="260" />
 </p>
 
 <p align="center">
-  <img src="assets/screenshots/ios-messages-dark.svg" alt="iOS 校园消息深色（海珠蓝）" width="260" />
-  <img src="assets/screenshots/ios-card-light.svg" alt="iOS 校园卡浅色（紫荆紫）" width="260" />
-  <img src="assets/screenshots/ios-appearance-dark.svg" alt="iOS 界面与外观深色（木棉丹）" width="260" />
+  <img src="assets/screenshots/ios-schedule-light.png" alt="iOS 课表" width="260" />
+  <img src="assets/screenshots/ios-community-light.png" alt="iOS 发现页" width="260" />
+  <img src="assets/screenshots/ios-profile-dark.png" alt="iOS 个人中心深色" width="260" />
 </p>
 
 ## 参与贡献

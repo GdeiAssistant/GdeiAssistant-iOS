@@ -60,6 +60,7 @@ final class DownloadDataViewModel: ObservableObject {
     @Published var errorMessage: String?
 
     private let repository: any AccountCenterRepository
+    private var requestSeq: UInt64 = 0
 
     init(repository: any AccountCenterRepository) {
         self.repository = repository
@@ -70,34 +71,61 @@ final class DownloadDataViewModel: ObservableObject {
     nonisolated deinit {}
 
     func load() async {
+        requestSeq &+= 1
+        let seq = requestSeq
         isLoading = true
         errorMessage = nil
-        defer { isLoading = false }
+        defer {
+            if seq == requestSeq {
+                isLoading = false
+            }
+        }
         do {
-            status = try await repository.fetchDownloadStatus()
+            let fetched = try await repository.fetchDownloadStatus()
+            guard seq == requestSeq else { return }
+            status = fetched
         } catch {
+            guard seq == requestSeq, !error.isCancellationLike else { return }
             errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("downloadData.loadFailed")
         }
     }
 
     func startExport() async {
+        requestSeq &+= 1
+        let seq = requestSeq
         isLoading = true
         errorMessage = nil
-        defer { isLoading = false }
+        defer {
+            if seq == requestSeq {
+                isLoading = false
+            }
+        }
         do {
-            status = try await repository.startDataExport()
+            let fetched = try await repository.startDataExport()
+            guard seq == requestSeq else { return }
+            status = fetched
         } catch {
+            guard seq == requestSeq, !error.isCancellationLike else { return }
             errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("downloadData.exportFailed")
         }
     }
 
     func fetchDownloadURL() async {
+        requestSeq &+= 1
+        let seq = requestSeq
         isLoading = true
         errorMessage = nil
-        defer { isLoading = false }
+        defer {
+            if seq == requestSeq {
+                isLoading = false
+            }
+        }
         do {
-            status = try await repository.fetchDownloadURL()
+            let fetched = try await repository.fetchDownloadURL()
+            guard seq == requestSeq else { return }
+            status = fetched
         } catch {
+            guard seq == requestSeq, !error.isCancellationLike else { return }
             errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("downloadData.urlFailed")
         }
     }

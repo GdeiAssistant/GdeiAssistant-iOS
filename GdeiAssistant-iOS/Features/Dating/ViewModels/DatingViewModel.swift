@@ -1,14 +1,23 @@
 import Foundation
 import Combine
 
+enum DatingListDisplayState: Equatable {
+    case loading
+    case error(String)
+    case empty
+    case content
+}
+
 @MainActor
 final class DatingHallViewModel: ObservableObject {
     @Published var selectedArea: DatingArea = .girl
     @Published var profiles: [DatingProfile] = []
     @Published var isLoading = false
     @Published var errorMessage: String?
+    @Published private(set) var hasLoadedOnce = false
 
     private let repository: any DatingRepository
+    private var requestGeneration = 0
 
     init(repository: any DatingRepository) {
         self.repository = repository
@@ -18,25 +27,56 @@ final class DatingHallViewModel: ObservableObject {
     // back-deployment crash on synchronous release (swiftlang/swift#87316).
     nonisolated deinit {}
 
+    var displayState: DatingListDisplayState {
+        if isLoading && profiles.isEmpty {
+            return .loading
+        }
+        if let errorMessage, profiles.isEmpty {
+            return .error(errorMessage)
+        }
+        if profiles.isEmpty {
+            return .empty
+        }
+        return .content
+    }
+
     func loadIfNeeded() async {
-        guard profiles.isEmpty else { return }
+        guard !hasLoadedOnce, profiles.isEmpty else { return }
         await refresh()
     }
 
     func refresh() async {
+        requestGeneration += 1
+        let generation = requestGeneration
+        let area = selectedArea
         isLoading = true
         errorMessage = nil
-        defer { isLoading = false }
 
         do {
-            profiles = try await repository.fetchProfiles(filter: DatingFilter(area: selectedArea))
+            let fetched = try await repository.fetchProfiles(filter: DatingFilter(area: area))
+            guard generation == requestGeneration else { return }
+            profiles = Self.deduplicated(fetched)
+            hasLoadedOnce = true
+            isLoading = false
+        } catch is CancellationError {
+            guard generation == requestGeneration else { return }
+            isLoading = false
+        } catch let error as URLError where error.code == .cancelled {
+            guard generation == requestGeneration else { return }
+            isLoading = false
         } catch {
+            guard generation == requestGeneration else { return }
             errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("dating.hallLoadFailed")
+            isLoading = false
         }
     }
 
     func updateArea(_ area: DatingArea) async {
+        let changed = selectedArea != area
         selectedArea = area
+        if changed {
+            profiles = []
+        }
         await refresh()
     }
 
@@ -52,6 +92,15 @@ final class DatingHallViewModel: ObservableObject {
     func submitPick(profileID: String, content: String) async throws {
         try await repository.submitPick(profileID: profileID, content: content)
     }
+
+    private static func deduplicated(_ items: [DatingProfile]) -> [DatingProfile] {
+        var seen = Set<String>()
+        var result: [DatingProfile] = []
+        for item in items where seen.insert(item.id).inserted {
+            result.append(item)
+        }
+        return result
+    }
 }
 
 @MainActor
@@ -65,6 +114,7 @@ final class DatingCenterViewModel: ObservableObject {
     @Published var actionMessage: String?
 
     private let repository: any DatingRepository
+    private var requestGeneration = 0
 
     init(repository: any DatingRepository) {
         self.repository = repository
@@ -74,22 +124,68 @@ final class DatingCenterViewModel: ObservableObject {
     // back-deployment crash on synchronous release (swiftlang/swift#87316).
     nonisolated deinit {}
 
+    private var isCurrentTabEmpty: Bool {
+        switch selectedTab {
+        case .received:
+            return receivedItems.isEmpty
+        case .sent:
+            return sentItems.isEmpty
+        case .posts:
+            return myPosts.isEmpty
+        }
+    }
+
+    var displayState: DatingListDisplayState {
+        if isLoading && isCurrentTabEmpty {
+            return .loading
+        }
+        if let errorMessage, isCurrentTabEmpty {
+            return .error(errorMessage)
+        }
+        if isCurrentTabEmpty {
+            return .empty
+        }
+        return .content
+    }
+
+    func selectTab(_ tab: DatingCenterTab) async {
+        selectedTab = tab
+        await loadData()
+    }
+
     func loadData() async {
+        requestGeneration += 1
+        let generation = requestGeneration
+        let targetTab = selectedTab
         isLoading = true
         errorMessage = nil
-        defer { isLoading = false }
 
         do {
-            switch selectedTab {
+            switch targetTab {
             case .received:
-                receivedItems = try await repository.fetchReceivedPicks()
+                let items = try await repository.fetchReceivedPicks()
+                guard generation == requestGeneration else { return }
+                receivedItems = items
             case .sent:
-                sentItems = try await repository.fetchSentPicks()
+                let items = try await repository.fetchSentPicks()
+                guard generation == requestGeneration else { return }
+                sentItems = items
             case .posts:
-                myPosts = try await repository.fetchMyPosts()
+                let items = try await repository.fetchMyPosts()
+                guard generation == requestGeneration else { return }
+                myPosts = items
             }
+            isLoading = false
+        } catch is CancellationError {
+            guard generation == requestGeneration else { return }
+            isLoading = false
+        } catch let error as URLError where error.code == .cancelled {
+            guard generation == requestGeneration else { return }
+            isLoading = false
         } catch {
+            guard generation == requestGeneration else { return }
             errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("dating.centerLoadFailed")
+            isLoading = false
         }
     }
 
@@ -143,6 +239,13 @@ final class PublishDatingViewModel: ObservableObject {
         selectedFaculty != ProfileFormSupport.unselectedOption &&
         !hometown.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
         !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    var failureMessage: String? {
+        if case .failure(let message) = submitState {
+            return message
+        }
+        return nil
     }
 
     func loadFacultyOptionsIfNeeded() async {
@@ -210,5 +313,72 @@ final class PublishDatingViewModel: ObservableObject {
             content: normalizedContent,
             image: image
         )
+    }
+}
+
+enum DatingDetailScreen: Equatable {
+    case loading
+    case error(String)
+    /// Loaded detail; `banner` carries a failed refresh so the content stays visible.
+    case content(banner: String?)
+}
+
+@MainActor
+final class DatingDetailViewModel: ObservableObject {
+    @Published private(set) var detail: DatingProfileDetail?
+    @Published private(set) var isLoading = true
+    @Published private(set) var errorMessage: String?
+
+    private var generation = 0
+    private let profileID: String
+    private let fetch: @MainActor (String) async throws -> DatingProfileDetail
+
+    init(profileID: String, fetch: @escaping @MainActor (String) async throws -> DatingProfileDetail) {
+        self.profileID = profileID
+        self.fetch = fetch
+    }
+
+    // No actor-bound cleanup. Avoid the iOS 26.2 MainActor isolated-deinit
+    // back-deployment crash on synchronous release (swiftlang/swift#87316).
+    nonisolated deinit {}
+
+    var screen: DatingDetailScreen {
+        if detail != nil {
+            return .content(banner: errorMessage)
+        }
+        if isLoading {
+            return .loading
+        }
+        if let errorMessage {
+            return .error(errorMessage)
+        }
+        return .loading
+    }
+
+    func load() async {
+        generation += 1
+        let token = generation
+        isLoading = true
+        errorMessage = nil
+
+        do {
+            let loaded = try await fetch(profileID)
+            guard token == generation else { return }
+            detail = loaded
+            isLoading = false
+        } catch {
+            guard token == generation else { return }
+            errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("dating.detailLoadFailed")
+            isLoading = false
+        }
+    }
+
+    /// Marks the pick as sent locally so it cannot be submitted twice even if the
+    /// follow-up detail GET fails; also invalidates any older in-flight load.
+    func markPickSent() {
+        generation += 1
+        isLoading = false
+        guard let current = detail else { return }
+        detail = DatingProfileDetail(profile: current.profile, isPickNotAvailable: true)
     }
 }

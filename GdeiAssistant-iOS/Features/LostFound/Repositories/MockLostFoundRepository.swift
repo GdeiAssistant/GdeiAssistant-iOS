@@ -70,7 +70,8 @@ final class MockLostFoundRepository: LostFoundRepository {
             location: draft.location,
             createdAt: localizedString("mock.lostFound.justNow"),
             state: .active,
-            previewImageURL: nil
+            previewImageURL: nil,
+            fullDescription: draft.description
         )
         let detail = LostFoundDetail(
             item: item,
@@ -104,7 +105,8 @@ final class MockLostFoundRepository: LostFoundRepository {
             location: draft.location,
             createdAt: localizedString("mock.lostFound.justEdited"),
             state: detail.item.state,
-            previewImageURL: detail.item.previewImageURL
+            previewImageURL: detail.item.previewImageURL,
+            fullDescription: draft.description
         )
         let contactHint = [
             draft.qq.flatMap { $0.isEmpty ? nil : String(format: localizedString("mock.lostFound.qqPrefix"), $0) },
@@ -141,7 +143,8 @@ final class MockLostFoundRepository: LostFoundRepository {
             location: detail.item.location,
             createdAt: detail.item.createdAt,
             state: .resolved,
-            previewImageURL: detail.item.previewImageURL
+            previewImageURL: detail.item.previewImageURL,
+            fullDescription: detail.item.fullDescription
         )
         detailsByID[itemID] = LostFoundDetail(
             item: updatedItem,
@@ -179,7 +182,8 @@ final class MockLostFoundRepository: LostFoundRepository {
             location: localizedString("mock.lostFound.personalFoundLocation"),
             createdAt: localizedString("mock.lostFound.personalFoundTime"),
             state: .active,
-            previewImageURL: "https://example.com/lostfound/u-disk-preview.png"
+            previewImageURL: "https://example.com/lostfound/u-disk-preview.png",
+            fullDescription: localizedString("mock.lostFound.personalFoundDescription")
         )
         let resolvedItem = LostFoundItem(
             id: "lf_personal_resolved_001",
@@ -190,7 +194,8 @@ final class MockLostFoundRepository: LostFoundRepository {
             location: localizedString("mock.lostFound.personalResolvedLocation"),
             createdAt: localizedString("mock.lostFound.personalResolvedTime"),
             state: .resolved,
-            previewImageURL: "https://example.com/lostfound/pass-preview.png"
+            previewImageURL: "https://example.com/lostfound/pass-preview.png",
+            fullDescription: localizedString("mock.lostFound.personalResolvedDescription")
         )
 
         detailsByID[foundItem.id] = LostFoundDetail(

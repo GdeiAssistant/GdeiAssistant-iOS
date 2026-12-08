@@ -1,6 +1,39 @@
 import Foundation
 import Combine
 
+enum SettingsMenuEntry: String, CaseIterable, Identifiable {
+    case appearance
+    case privacy
+    case campusCredential
+    case bindPhone
+    case bindEmail
+    case loginRecord
+    case downloadData
+    case feedback
+    case deleteAccount
+
+    var id: String { rawValue }
+
+    /// The screen each settings row opens; the view renders it through `ProfileScreen.makeView`.
+    var screen: ProfileScreen {
+        switch self {
+        case .appearance: return .appearance
+        case .privacy: return .privacySettings
+        case .campusCredential: return .campusCredential
+        case .bindPhone: return .bindPhone
+        case .bindEmail: return .bindEmail
+        case .loginRecord: return .loginRecord
+        case .downloadData: return .downloadData
+        case .feedback: return .feedback
+        case .deleteAccount: return .deleteAccount
+        }
+    }
+
+    static let preferenceEntries: [SettingsMenuEntry] = [.appearance, .privacy]
+    static let accountSecurityEntries: [SettingsMenuEntry] = [.campusCredential, .bindPhone, .bindEmail, .loginRecord]
+    static let dataEntries: [SettingsMenuEntry] = [.downloadData, .feedback, .deleteAccount]
+}
+
 @MainActor
 final class SettingsViewModel: ObservableObject {
     @Published var showReloadHint = false

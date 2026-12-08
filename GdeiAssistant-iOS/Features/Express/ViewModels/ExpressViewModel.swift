@@ -1,42 +1,233 @@
 import Foundation
 import Combine
 
+enum ExpressListDisplayState: Equatable {
+    case loading
+    case error(String)
+    case empty
+    case content
+}
+
 @MainActor
 final class ExpressViewModel: ObservableObject {
     @Published var posts: [ExpressPost] = []
     @Published var isLoading = false
+    @Published private(set) var isLoadingMore = false
+    @Published private(set) var hasMore = true
     @Published var errorMessage: String?
+    @Published private(set) var hasLoadedOnce = false
+
+    @Published private(set) var myPosts: [ExpressPost] = []
+    @Published private(set) var isLoadingMyPosts = false
+    @Published private(set) var isLoadingMoreMyPosts = false
+    @Published private(set) var hasMoreMyPosts = true
+    @Published private(set) var myPostsErrorMessage: String?
+    @Published private(set) var hasLoadedMyPostsOnce = false
 
     private let repository: any ExpressRepository
-    private let pageSize = 20
+    private let pageSize: Int
+    private var nextStart = 0
+    private var requestGeneration = 0
+    private var nextMyPostsStart = 0
+    private var myPostsRequestGeneration = 0
+    private var lastFailureWasLoadMore = false
+    private var lastMyPostsFailureWasLoadMore = false
 
-    init(repository: any ExpressRepository) {
+    init(repository: any ExpressRepository, pageSize: Int = 20) {
         self.repository = repository
+        self.pageSize = max(pageSize, 1)
     }
 
     // No actor-bound cleanup. Avoid the iOS 26.2 MainActor isolated-deinit
     // back-deployment crash on synchronous release (swiftlang/swift#87316).
     nonisolated deinit {}
 
+    var displayState: ExpressListDisplayState {
+        if isLoading && posts.isEmpty {
+            return .loading
+        }
+        if let errorMessage, posts.isEmpty {
+            return .error(errorMessage)
+        }
+        if posts.isEmpty {
+            return .empty
+        }
+        return .content
+    }
+
+    var myPostsDisplayState: ExpressListDisplayState {
+        if isLoadingMyPosts && myPosts.isEmpty {
+            return .loading
+        }
+        if let myPostsErrorMessage, myPosts.isEmpty {
+            return .error(myPostsErrorMessage)
+        }
+        if myPosts.isEmpty {
+            return .empty
+        }
+        return .content
+    }
+
     func loadIfNeeded() async {
-        guard posts.isEmpty else { return }
+        guard !hasLoadedOnce, posts.isEmpty else { return }
         await refresh()
     }
 
     func refresh() async {
+        requestGeneration += 1
+        let generation = requestGeneration
         isLoading = true
+        isLoadingMore = false
         errorMessage = nil
-        defer { isLoading = false }
+        lastFailureWasLoadMore = false
 
         do {
-            posts = try await repository.fetchPosts(start: 0, size: pageSize)
+            let fetched = try await repository.fetchPosts(start: 0, size: pageSize)
+            guard generation == requestGeneration else { return }
+            posts = Self.deduplicated(fetched)
+            nextStart = fetched.count
+            hasMore = fetched.count >= pageSize
+            hasLoadedOnce = true
+            isLoading = false
+        } catch is CancellationError {
+            guard generation == requestGeneration else { return }
+            isLoading = false
+        } catch let error as URLError where error.code == .cancelled {
+            guard generation == requestGeneration else { return }
+            isLoading = false
         } catch {
+            guard generation == requestGeneration else { return }
             errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("express.vm.loadFailed")
+            isLoading = false
+        }
+    }
+
+    /// Retry for the inline error banner: re-request the failed next page, or refresh when the refresh failed.
+    func retryAfterError() async {
+        if lastFailureWasLoadMore {
+            await loadMore()
+        } else {
+            await refresh()
+        }
+    }
+
+    func loadMore() async {
+        guard !isLoading, !isLoadingMore, hasMore else { return }
+        let generation = requestGeneration
+        let start = nextStart
+        isLoadingMore = true
+        errorMessage = nil
+        lastFailureWasLoadMore = false
+
+        do {
+            let fetched = try await repository.fetchPosts(start: start, size: pageSize)
+            guard generation == requestGeneration else { return }
+            posts = Self.appendingUnique(fetched, to: posts)
+            nextStart = start + fetched.count
+            hasMore = fetched.count >= pageSize
+            isLoadingMore = false
+        } catch is CancellationError {
+            guard generation == requestGeneration else { return }
+            isLoadingMore = false
+        } catch let error as URLError where error.code == .cancelled {
+            guard generation == requestGeneration else { return }
+            isLoadingMore = false
+        } catch {
+            guard generation == requestGeneration else { return }
+            errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("express.vm.loadFailed")
+            lastFailureWasLoadMore = true
+            isLoadingMore = false
         }
     }
 
     func fetchMyPosts() async throws -> [ExpressPost] {
         try await repository.fetchMyPosts(start: 0, size: 50)
+    }
+
+    func loadMyPostsIfNeeded() async {
+        guard !hasLoadedMyPostsOnce else { return }
+        await loadMyPosts()
+    }
+
+    /// Marks "my posts" stale so the next visit reloads it; orphans any in-flight my-posts request.
+    func invalidateMyPosts() {
+        myPostsRequestGeneration += 1
+        isLoadingMyPosts = false
+        isLoadingMoreMyPosts = false
+        hasLoadedMyPostsOnce = false
+    }
+
+    /// Call after a successful publish: refresh the public list and invalidate "my posts".
+    func didPublish() async {
+        invalidateMyPosts()
+        await refresh()
+    }
+
+    func loadMyPosts() async {
+        myPostsRequestGeneration += 1
+        let generation = myPostsRequestGeneration
+        isLoadingMyPosts = true
+        isLoadingMoreMyPosts = false
+        myPostsErrorMessage = nil
+        lastMyPostsFailureWasLoadMore = false
+
+        do {
+            let fetched = try await repository.fetchMyPosts(start: 0, size: pageSize)
+            guard generation == myPostsRequestGeneration else { return }
+            myPosts = Self.deduplicated(fetched)
+            nextMyPostsStart = fetched.count
+            hasMoreMyPosts = fetched.count >= pageSize
+            hasLoadedMyPostsOnce = true
+            isLoadingMyPosts = false
+        } catch is CancellationError {
+            guard generation == myPostsRequestGeneration else { return }
+            isLoadingMyPosts = false
+        } catch let error as URLError where error.code == .cancelled {
+            guard generation == myPostsRequestGeneration else { return }
+            isLoadingMyPosts = false
+        } catch {
+            guard generation == myPostsRequestGeneration else { return }
+            myPostsErrorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("express.myPosts.loadFailed")
+            isLoadingMyPosts = false
+        }
+    }
+
+    /// Retry for the my-posts inline error banner: re-request the failed next page, or reload when the reload failed.
+    func retryMyPostsAfterError() async {
+        if lastMyPostsFailureWasLoadMore {
+            await loadMoreMyPosts()
+        } else {
+            await loadMyPosts()
+        }
+    }
+
+    func loadMoreMyPosts() async {
+        guard !isLoadingMyPosts, !isLoadingMoreMyPosts, hasMoreMyPosts else { return }
+        let generation = myPostsRequestGeneration
+        let start = nextMyPostsStart
+        isLoadingMoreMyPosts = true
+        myPostsErrorMessage = nil
+        lastMyPostsFailureWasLoadMore = false
+
+        do {
+            let fetched = try await repository.fetchMyPosts(start: start, size: pageSize)
+            guard generation == myPostsRequestGeneration else { return }
+            myPosts = Self.appendingUnique(fetched, to: myPosts)
+            nextMyPostsStart = start + fetched.count
+            hasMoreMyPosts = fetched.count >= pageSize
+            isLoadingMoreMyPosts = false
+        } catch is CancellationError {
+            guard generation == myPostsRequestGeneration else { return }
+            isLoadingMoreMyPosts = false
+        } catch let error as URLError where error.code == .cancelled {
+            guard generation == myPostsRequestGeneration else { return }
+            isLoadingMoreMyPosts = false
+        } catch {
+            guard generation == myPostsRequestGeneration else { return }
+            myPostsErrorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("express.myPosts.loadFailed")
+            lastMyPostsFailureWasLoadMore = true
+            isLoadingMoreMyPosts = false
+        }
     }
 
     func fetchDetail(postID: String) async throws -> ExpressPostDetail {
@@ -56,17 +247,18 @@ final class ExpressViewModel: ObservableObject {
 
     func like(postID: String) async throws {
         try await repository.like(postID: postID)
-        if let index = posts.firstIndex(where: { $0.id == postID }) {
-            let post = posts[index]
-            posts[index] = post.with(likeCount: post.likeCount + (post.isLiked ? 0 : 1), isLiked: true)
+        updatePost(postID: postID) { post in
+            post.with(likeCount: post.likeCount + (post.isLiked ? 0 : 1), isLiked: true)
         }
     }
 
     func guess(postID: String, name: String) async throws -> Bool {
         let matched = try await repository.guess(postID: postID, name: name)
         updatePost(postID: postID) { post in
-            post.with(guessCount: post.guessCount + 1,
-                correctGuessCount: post.correctGuessCount + (matched ? 1 : 0))
+            post.with(
+                guessCount: post.guessCount + 1,
+                correctGuessCount: post.correctGuessCount + (matched ? 1 : 0)
+            )
         }
         return matched
     }
@@ -76,8 +268,25 @@ final class ExpressViewModel: ObservableObject {
     }
 
     private func updatePost(postID: String, transform: (ExpressPost) -> ExpressPost) {
-        guard let index = posts.firstIndex(where: { $0.id == postID }) else { return }
-        posts[index] = transform(posts[index])
+        if let index = posts.firstIndex(where: { $0.id == postID }) {
+            posts[index] = transform(posts[index])
+        }
+        if let index = myPosts.firstIndex(where: { $0.id == postID }) {
+            myPosts[index] = transform(myPosts[index])
+        }
+    }
+
+    private static func deduplicated(_ items: [ExpressPost]) -> [ExpressPost] {
+        appendingUnique(items, to: [])
+    }
+
+    private static func appendingUnique(_ incoming: [ExpressPost], to existing: [ExpressPost]) -> [ExpressPost] {
+        var seen = Set(existing.map(\.id))
+        var result = existing
+        for item in incoming where seen.insert(item.id).inserted {
+            result.append(item)
+        }
+        return result
     }
 }
 

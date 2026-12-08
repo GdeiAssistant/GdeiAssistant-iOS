@@ -280,6 +280,34 @@ nonisolated struct ConversationSummary: Codable, Identifiable, Hashable {
         self.sendPermissionReason = sendPermissionReason
         self.imageMessagingEnabled = imageMessagingEnabled
     }
+
+    nonisolated func updatingImageMessaging(enabled: Bool) -> ConversationSummary {
+        ConversationSummary(
+            id: id,
+            peer: peer,
+            lastMessage: lastMessage,
+            updatedAt: updatedAt,
+            unreadCount: unreadCount,
+            lastReadSeq: lastReadSeq,
+            canSend: canSend,
+            sendPermissionReason: sendPermissionReason,
+            imageMessagingEnabled: enabled
+        )
+    }
+
+    nonisolated func updatingSendPermission(canSend: Bool, reason: String?) -> ConversationSummary {
+        ConversationSummary(
+            id: id,
+            peer: peer,
+            lastMessage: lastMessage,
+            updatedAt: updatedAt,
+            unreadCount: unreadCount,
+            lastReadSeq: lastReadSeq,
+            canSend: canSend,
+            sendPermissionReason: reason,
+            imageMessagingEnabled: imageMessagingEnabled
+        )
+    }
 }
 
 struct DirectMessagePrivacy: Codable, Hashable {

@@ -13,41 +13,73 @@ struct AvatarEditView: View {
     }
 
     var body: some View {
-        Form {
-            Section {
-                avatarPreview
+        ScrollView {
+            VStack(alignment: .leading, spacing: DSSpacing.lg) {
+                DSFlatCard(horizontalPadding: 16, verticalPadding: 20, spacing: DSSpacing.sm) {
+                    VStack(spacing: DSSpacing.sm) {
+                        avatarPreview
+                        Text(localizedString("avatar.hint"))
+                            .font(.footnote)
+                            .foregroundStyle(DSColor.subtitle)
+                            .multilineTextAlignment(.center)
+                    }
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, DSSpacing.md)
-            } footer: {
-                Text(localizedString("avatar.hint"))
-                    .frame(maxWidth: .infinity)
-                    .multilineTextAlignment(.center)
-            }
-
-            Section {
-                PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
-                    Label(localizedString("avatar.selectNew"), systemImage: "photo.badge.plus")
-                        .foregroundStyle(DSColor.primary)
                 }
 
-                if viewModel.avatarState.url != nil || selectedImageData != nil {
-                    Button(role: .destructive) {
-                        showDeleteConfirmation = true
-                    } label: {
-                        Label(localizedString("avatar.restoreDefault"), systemImage: "trash")
-                            .foregroundStyle(DSColor.danger)
+                VStack(spacing: 0) {
+                    PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
+                        DSHairlineRow(verticalPadding: 12) {
+                            HStack(spacing: DSSpacing.sm) {
+                                Image(systemName: "photo.badge.plus")
+                                    .foregroundStyle(DSColor.primary)
+                                    .frame(width: 24, height: 24)
+                                Text(localizedString("avatar.selectNew"))
+                                    .font(.body)
+                                    .foregroundStyle(DSColor.title)
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(DSColor.tertiaryText)
+                            }
+                        }
+                    }
+
+                    DSHairlineDivider()
+
+                    if viewModel.avatarState.url != nil || selectedImageData != nil {
+                        Button(role: .destructive) {
+                            showDeleteConfirmation = true
+                        } label: {
+                            DSHairlineRow(verticalPadding: 12) {
+                                HStack(spacing: DSSpacing.sm) {
+                                    Image(systemName: "trash")
+                                        .foregroundStyle(DSColor.kapok)
+                                        .frame(width: 24, height: 24)
+                                    Text(localizedString("avatar.restoreDefault"))
+                                        .font(.body)
+                                        .foregroundStyle(DSColor.kapok)
+                                    Spacer()
+                                }
+                            }
+                        }
+                        .buttonStyle(.plain)
+
+                        DSHairlineDivider()
                     }
                 }
-            } footer: {
+
                 if case .failure(let message) = viewModel.submitState {
                     Text(message)
+                        .font(.footnote)
                         .foregroundStyle(DSColor.danger)
                 }
-            }
 
-            if let data = selectedImageData {
-                Section {
-                    DSButton(title: localizedString("avatar.upload"), icon: "arrow.up.circle", isLoading: viewModel.submitState.isSubmitting) {
+                if let data = selectedImageData {
+                    DSButton(
+                        title: localizedString("avatar.upload"),
+                        icon: "arrow.up.circle",
+                        isLoading: viewModel.submitState.isSubmitting
+                    ) {
                         let asset = UploadImageAsset(
                             fileName: "avatar-\(UUID().uuidString).jpg",
                             mimeType: UTType.jpeg.preferredMIMEType ?? "image/jpeg",
@@ -55,12 +87,15 @@ struct AvatarEditView: View {
                         )
                         Task { await viewModel.uploadAvatar(asset) }
                     }
-                    .dsActionRow()
                 }
             }
+            .padding(.horizontal, DSSpacing.lg)
+            .padding(.top, DSSpacing.sm)
+            .padding(.bottom, DSSpacing.xxl)
         }
-        .dsForm()
+        .dsScreenBackground()
         .navigationTitle(localizedString("avatar.title"))
+        .navigationBarTitleDisplayMode(.inline)
         .task {
             await viewModel.load()
         }

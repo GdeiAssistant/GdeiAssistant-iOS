@@ -40,7 +40,8 @@ final class RemoteLostFoundRepository: LostFoundRepository {
                 location: detail.item.location,
                 createdAt: detail.item.createdAt,
                 state: detail.item.state,
-                previewImageURL: detail.item.previewImageURL ?? previewURL
+                previewImageURL: detail.item.previewImageURL ?? previewURL,
+                fullDescription: detail.item.fullDescription
             ),
             description: detail.description,
             contactHint: detail.contactHint,

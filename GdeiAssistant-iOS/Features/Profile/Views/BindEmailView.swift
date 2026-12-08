@@ -9,41 +9,57 @@ struct BindEmailView: View {
     }
 
     var body: some View {
-        Form {
-            Section {
-                infoRow(localizedString("bindEmail.status"), viewModel.status.isBound ? localizedString("bindPhone.bound") : localizedString("bindPhone.unbound"))
-                infoRow(localizedString("bindEmail.currentEmail"), viewModel.status.maskedValue)
-            }
+        ScrollView {
+            VStack(alignment: .leading, spacing: DSSpacing.lg) {
+                DSFlatCard(horizontalPadding: 16, verticalPadding: 6, spacing: 0) {
+                    DSValueRow(
+                        title: localizedString("bindEmail.status"),
+                        value: viewModel.status.isBound ? localizedString("bindPhone.bound") : localizedString("bindPhone.unbound"),
+                        valueColor: viewModel.status.isBound ? DSColor.primary : DSColor.subtitle
+                    )
+                    DSHairlineDivider()
+                    DSValueRow(title: localizedString("bindEmail.currentEmail"), value: viewModel.status.maskedValue)
+                }
 
-            Section {
-                DSInputField(title: localizedString("bindEmail.email"), placeholder: localizedString("bindEmail.emailPlaceholder"), text: $viewModel.email, keyboardType: .emailAddress)
-                HStack(spacing: DSSpacing.sm) {
-                    DSInputField(title: localizedString("bindEmail.code"), placeholder: localizedString("bindEmail.codePlaceholder"), text: $viewModel.randomCode, keyboardType: .numberPad)
-                    Button {
-                        Task { await viewModel.sendCode() }
-                    } label: {
-                        if viewModel.isSendingCode {
-                            ProgressView().controlSize(.small)
-                        } else {
-                            Text(retryCodeButtonTitle)
-                                .font(.subheadline.weight(.semibold))
-                                .monospacedDigit()
+                VStack(alignment: .leading, spacing: DSSpacing.md) {
+                    DSSectionTitle(title: localizedString("bindEmail.email"))
+
+                    DSFieldBlock(label: localizedString("bindEmail.email")) {
+                        TextField(localizedString("bindEmail.emailPlaceholder"), text: $viewModel.email)
+                            .keyboardType(.emailAddress)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                    }
+
+                    DSFieldBlock(label: localizedString("bindEmail.code")) {
+                        HStack(spacing: DSSpacing.sm) {
+                            TextField(localizedString("bindEmail.codePlaceholder"), text: $viewModel.randomCode)
+                                .keyboardType(.numberPad)
+
+                            Button {
+                                Task { await viewModel.sendCode() }
+                            } label: {
+                                if viewModel.isSendingCode {
+                                    ProgressView().controlSize(.small)
+                                } else {
+                                    Text(retryCodeButtonTitle)
+                                        .font(.subheadline.weight(.semibold))
+                                        .monospacedDigit()
+                                }
+                            }
+                            .buttonStyle(.borderless)
+                            .tint(DSColor.primary)
+                            .disabled(viewModel.isSendingCode || !viewModel.canSendCode)
                         }
                     }
-                    .buttonStyle(.borderless)
-                    .tint(DSColor.primary)
-                    .disabled(viewModel.isSendingCode || !viewModel.canSendCode)
-                }
-            } header: {
-                Text(localizedString("bindEmail.email"))
-            } footer: {
-                if case .failure(let message) = viewModel.submitState {
-                    Text(message)
-                        .foregroundStyle(DSColor.danger)
-                }
-            }
 
-            Section {
+                    if case .failure(let message) = viewModel.submitState {
+                        Text(message)
+                            .font(.footnote)
+                            .foregroundStyle(DSColor.danger)
+                    }
+                }
+
                 DSButton(
                     title: localizedString("bindEmail.bind"),
                     icon: "envelope.badge.person.crop",
@@ -51,22 +67,31 @@ struct BindEmailView: View {
                 ) {
                     Task { await viewModel.bind() }
                 }
-                .dsActionRow()
-            }
 
-            if viewModel.status.isBound {
-                Section {
+                if viewModel.status.isBound {
                     Button(role: .destructive) {
                         showUnbindConfirmation = true
                     } label: {
                         Label(localizedString("bindEmail.unbind"), systemImage: "envelope.open.fill")
-                            .foregroundStyle(DSColor.danger)
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(DSColor.kapok)
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: DSRadius.tile, style: .continuous)
+                                    .strokeBorder(DSColor.kapok, lineWidth: 1.5)
+                            )
                     }
+                    .buttonStyle(DSPressableButtonStyle())
                 }
             }
+            .padding(.horizontal, DSSpacing.lg)
+            .padding(.top, DSSpacing.sm)
+            .padding(.bottom, DSSpacing.xxl)
         }
-        .dsForm()
+        .dsScreenBackground()
+        .scrollDismissesKeyboard(.interactively)
         .navigationTitle(localizedString("bindEmail.title"))
+        .navigationBarTitleDisplayMode(.inline)
         .task {
             await viewModel.load()
         }
@@ -87,11 +112,6 @@ struct BindEmailView: View {
         } message: {
             Text(viewModel.submitState.message ?? "")
         }
-    }
-
-    private func infoRow(_ title: String, _ value: String) -> some View {
-        LabeledContent(title, value: value)
-            .foregroundStyle(DSColor.title)
     }
 
     private var retryCodeButtonTitle: String {

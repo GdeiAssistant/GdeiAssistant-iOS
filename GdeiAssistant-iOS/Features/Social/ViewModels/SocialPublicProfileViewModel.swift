@@ -12,6 +12,7 @@ final class SocialPublicProfileViewModel: ObservableObject {
 
     let userID: String
     private let repository: any SocialRepository
+    private var requestSeq: UInt64 = 0
 
     init(userID: String, repository: any SocialRepository) {
         self.userID = userID
@@ -23,41 +24,69 @@ final class SocialPublicProfileViewModel: ObservableObject {
     nonisolated deinit {}
 
     func load() async {
+        requestSeq &+= 1
+        let seq = requestSeq
         isLoading = true
         errorMessage = nil
-        defer { isLoading = false }
+        defer {
+            if seq == requestSeq {
+                isLoading = false
+            }
+        }
         do {
-            user = try await repository.fetchUser(id: userID)
+            let fetched = try await repository.fetchUser(id: userID)
+            guard seq == requestSeq else { return }
+            user = fetched
         } catch {
+            guard seq == requestSeq else { return }
+            if error.isCancellationLike { return }
             errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("social.profile.loadFailed")
         }
     }
 
     func toggleFollow() async {
         guard let current = user, !current.isSelf else { return }
+        requestSeq &+= 1
+        let seq = requestSeq
         isMutating = true
-        defer { isMutating = false }
+        defer {
+            if seq == requestSeq {
+                isMutating = false
+            }
+        }
         do {
-            user = current.isFollowing
+            let updated = current.isFollowing
                 ? try await repository.unfollow(userID: current.id)
                 : try await repository.follow(userID: current.id)
+            guard seq == requestSeq else { return }
+            user = updated
         } catch {
+            guard seq == requestSeq, !error.isCancellationLike else { return }
             errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("social.action.failed")
         }
     }
 
     func toggleBlock() async {
         guard let current = user, !current.isSelf else { return }
+        requestSeq &+= 1
+        let seq = requestSeq
         isMutating = true
-        defer { isMutating = false }
+        defer {
+            if seq == requestSeq {
+                isMutating = false
+            }
+        }
         do {
             if current.blockedByMe {
                 _ = try await repository.unblock(userID: current.id)
             } else {
                 _ = try await repository.block(userID: current.id)
             }
-            user = try await repository.fetchUser(id: current.id)
+            let refreshed = try await repository.fetchUser(id: current.id)
+            guard seq == requestSeq else { return }
+            user = refreshed
         } catch {
+            guard seq == requestSeq, !error.isCancellationLike else { return }
             errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("social.action.failed")
         }
     }
@@ -73,6 +102,7 @@ final class SocialPublicProfileViewModel: ObservableObject {
             let conversation = try await repository.createConversation(peerID: current.id)
             openedConversationID = conversation.id
         } catch {
+            if error.isCancellationLike { return }
             errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("social.chat.openFailed")
         }
     }
