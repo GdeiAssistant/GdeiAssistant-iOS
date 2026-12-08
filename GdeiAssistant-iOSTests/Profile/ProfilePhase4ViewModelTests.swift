@@ -197,7 +197,8 @@ final class ProfilePhase4ViewModelTests: XCTestCase {
 
         // Switch to account B in place while A's save is in flight.
         sessionState.currentUser = Self.makeProfile(id: "u2", nickname: "B")
-        for _ in 0..<50 where vm.displayProfile?.id != "u2" {
+        // displayProfile reads the session directly; wait for the view model's own switch handling.
+        for _ in 0..<50 where vm.isSaving {
             try? await Task.sleep(nanoseconds: 20_000_000)
         }
         XCTAssertEqual(vm.displayProfile?.id, "u2")

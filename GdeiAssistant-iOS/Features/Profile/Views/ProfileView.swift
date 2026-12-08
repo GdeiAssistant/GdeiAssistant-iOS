@@ -260,6 +260,7 @@ struct ProfileView: View {
                         .accessibilityHidden(true)
                 }
                 .frame(minHeight: 24)
+                .contentShape(Rectangle())
             }
         }
         .buttonStyle(DSPressableButtonStyle())
@@ -362,6 +363,7 @@ struct ProfileView: View {
                         .accessibilityHidden(true)
                 }
                 .frame(minHeight: 24)
+                .contentShape(Rectangle())
             }
         }
         .buttonStyle(DSPressableButtonStyle())
