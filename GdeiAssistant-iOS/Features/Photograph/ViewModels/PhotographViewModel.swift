@@ -57,6 +57,8 @@ final class PhotographViewModel: ObservableObject {
     private var myPostsRequestGeneration = 0
     private var lastFailureWasLoadMore = false
     private var lastMyPostsFailureWasLoadMore = false
+    private var myPostsPageTask: Task<Void, Never>?
+    private var myPostsPageWasCancelled = false
 
     init(repository: any PhotographRepository, pageSize: Int = 20) {
         self.repository = repository
@@ -203,6 +205,7 @@ final class PhotographViewModel: ObservableObject {
     /// Marks "my posts" stale so the next visit reloads it; orphans any in-flight my-posts request.
     func invalidateMyPosts() {
         myPostsRequestGeneration += 1
+        myPostsPageTask = nil
         isLoadingMyPosts = false
         isLoadingMoreMyPosts = false
         hasLoadedMyPostsOnce = false
@@ -217,6 +220,7 @@ final class PhotographViewModel: ObservableObject {
     func loadMyPosts() async {
         myPostsRequestGeneration += 1
         let generation = myPostsRequestGeneration
+        myPostsPageTask = nil
         isLoadingMyPosts = true
         isLoadingMoreMyPosts = false
         myPostsErrorMessage = nil
@@ -265,17 +269,34 @@ final class PhotographViewModel: ObservableObject {
         // Only page on top of a successfully loaded first page; a failed refresh keeps its error and retry.
         guard hasLoadedMyPostsOnce, myPostsErrorMessage == nil else { return }
         var pages = 0
-        while visibleMyPosts.isEmpty, hasMoreMyPosts, !myPosts.isEmpty, pages < maxPages {
+        while visibleMyPosts.isEmpty, hasMoreMyPosts, !myPosts.isEmpty, pages < maxPages, !Task.isCancelled {
             let before = nextMyPostsStart
             await loadMoreMyPosts()
             pages += 1
-            if myPostsErrorMessage != nil || nextMyPostsStart == before { break }
+            // A page cancelled by a superseded run made no progress: retry it instead of stopping.
+            if myPostsErrorMessage != nil || isLoadingMyPosts { break }
+            if nextMyPostsStart == before && !myPostsPageWasCancelled { break }
         }
     }
 
+    /// Joins a page request already in flight (e.g. started by a superseded auto-paging run)
+    /// instead of returning early, so a later caller still observes its result.
     func loadMoreMyPosts() async {
+        if let task = myPostsPageTask {
+            await task.value
+            return
+        }
         guard !isLoadingMyPosts, !isLoadingMoreMyPosts, hasMoreMyPosts else { return }
         let generation = myPostsRequestGeneration
+        let task = Task { await self.performLoadMoreMyPosts() }
+        myPostsPageTask = task
+        await task.value
+        if generation == myPostsRequestGeneration { myPostsPageTask = nil }
+    }
+
+    private func performLoadMoreMyPosts() async {
+        let generation = myPostsRequestGeneration
+        myPostsPageWasCancelled = false
         let start = nextMyPostsStart
         isLoadingMoreMyPosts = true
         myPostsErrorMessage = nil
@@ -290,12 +311,15 @@ final class PhotographViewModel: ObservableObject {
             isLoadingMoreMyPosts = false
         } catch is CancellationError {
             guard generation == myPostsRequestGeneration else { return }
+            myPostsPageWasCancelled = true
             isLoadingMoreMyPosts = false
         } catch let error as URLError where error.code == .cancelled {
             guard generation == myPostsRequestGeneration else { return }
+            myPostsPageWasCancelled = true
             isLoadingMoreMyPosts = false
         } catch NetworkError.transport(let inner) where Self.isCancellation(inner) {
             guard generation == myPostsRequestGeneration else { return }
+            myPostsPageWasCancelled = true
             isLoadingMoreMyPosts = false
         } catch {
             guard generation == myPostsRequestGeneration else { return }

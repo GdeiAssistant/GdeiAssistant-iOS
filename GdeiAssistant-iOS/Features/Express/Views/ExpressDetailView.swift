@@ -1,21 +1,10 @@
 import SwiftUI
 
 struct ExpressDetailView: View {
-    @ObservedObject var viewModel: ExpressViewModel
-    let postID: String
+    @StateObject private var model: ExpressDetailViewModel
     let notificationTargetType: String?
     let notificationTargetSubID: String?
     let notificationID: String?
-    var onPostChanged: ((ExpressPostDetail) -> Void)? = nil
-
-    @State private var detail: ExpressPostDetail?
-    @State private var comments: [ExpressCommentItem] = []
-    @State private var commentInput = ""
-    @State private var guessName = ""
-    @State private var resultMessage: String?
-    @State private var isLoading = true
-    @State private var isSubmitting = false
-    @State private var errorMessage: String?
 
     init(
         viewModel: ExpressViewModel,
@@ -25,30 +14,28 @@ struct ExpressDetailView: View {
         notificationID: String? = nil,
         onPostChanged: ((ExpressPostDetail) -> Void)? = nil
     ) {
-        _viewModel = ObservedObject(wrappedValue: viewModel)
-        self.postID = postID
+        _model = StateObject(wrappedValue: ExpressDetailViewModel(postID: postID, listViewModel: viewModel, onPostChanged: onPostChanged))
         self.notificationTargetType = notificationTargetType
         self.notificationTargetSubID = notificationTargetSubID
         self.notificationID = notificationID
-        self.onPostChanged = onPostChanged
     }
 
     var body: some View {
         Group {
-            if isLoading {
+            if model.isLoading {
                 DSLoadingView(text: localizedString("express.detail.loading"))
-            } else if let errorMessage {
+            } else if let errorMessage = model.loadErrorMessage {
                 DSErrorStateView(message: errorMessage) {
-                    Task { await loadDetail() }
+                    Task { await model.load() }
                 }
-            } else if let detail {
+            } else if let detail = model.detail {
                 detailContent(detail)
             }
         }
         .navigationTitle(LocalizedStringKey("express.detail.title"))
         .navigationBarTitleDisplayMode(.inline)
         .task {
-            await loadDetail()
+            await model.load()
         }
     }
 
@@ -63,7 +50,24 @@ struct ExpressDetailView: View {
 
                 interactionSection(detail)
 
-                if let resultMessage {
+                if let refreshError = model.refreshErrorMessage {
+                    DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.field) {
+                        Text(refreshError)
+                            .font(.footnote.weight(.medium))
+                            .foregroundStyle(DSColor.subtitle)
+                        DSButton(
+                            title: localizedString("common.retry"),
+                            icon: "arrow.clockwise",
+                            variant: .secondary,
+                            isDisabled: model.isSubmitting,
+                            cornerRadius: DSRadius.tile
+                        ) {
+                            Task { await model.retryRefresh() }
+                        }
+                    }
+                }
+
+                if let resultMessage = model.resultMessage {
                     DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.field) {
                         Text(resultMessage)
                             .font(.footnote.weight(.medium))
@@ -137,26 +141,26 @@ struct ExpressDetailView: View {
                     : localizedString("express.detail.like"),
                 icon: detail.post.isLiked ? "heart.fill" : "heart",
                 variant: detail.post.isLiked ? .secondary : .primary,
-                isDisabled: detail.post.isLiked || isSubmitting,
+                isDisabled: model.isLikeDisabled,
                 cornerRadius: DSRadius.tile
             ) {
-                Task { await like() }
+                Task { await model.like() }
             }
 
             if detail.post.canGuess {
                 VStack(alignment: .leading, spacing: DSSpacing.xs) {
                     DSFieldBlock(label: localizedString("express.detail.guessButton")) {
-                        TextField(LocalizedStringKey("express.detail.guessPlaceholder"), text: $guessName)
+                        TextField(LocalizedStringKey("express.detail.guessPlaceholder"), text: $model.guessName)
                     }
 
                     DSButton(
                         title: localizedString("express.detail.guessButton"),
                         variant: normalizedNotificationTargetType == "guess" && notificationID != nil ? .primary : .secondary,
-                        isLoading: isSubmitting,
-                        isDisabled: isSubmitting || !FormValidationSupport.hasText(guessName),
+                        isLoading: model.isSubmitting,
+                        isDisabled: model.isGuessDisabled,
                         cornerRadius: DSRadius.tile
                     ) {
-                        Task { await guess() }
+                        Task { await model.guess() }
                     }
                 }
             }
@@ -169,19 +173,19 @@ struct ExpressDetailView: View {
                 .padding(.top, 4)
 
             DSFieldBlock(label: localizedString("express.detail.commentsSection")) {
-                TextField(LocalizedStringKey("express.detail.commentPlaceholder"), text: $commentInput, axis: .vertical)
+                TextField(LocalizedStringKey("express.detail.commentPlaceholder"), text: $model.commentInput, axis: .vertical)
                     .lineLimit(2...4)
             }
 
             DSButton(
-                title: isSubmitting
+                title: model.isSubmitting
                     ? localizedString("express.detail.submitting")
                     : localizedString("express.detail.sendComment"),
-                isLoading: isSubmitting,
-                isDisabled: isSubmitting || !FormValidationSupport.hasText(commentInput),
+                isLoading: model.isSubmitting,
+                isDisabled: model.isSubmitting || !FormValidationSupport.hasText(model.commentInput),
                 cornerRadius: DSRadius.tile
             ) {
-                Task { await submitComment() }
+                Task { await model.submitComment() }
             }
         }
     }
@@ -190,11 +194,11 @@ struct ExpressDetailView: View {
         VStack(alignment: .leading, spacing: DSSpacing.xs) {
             DSSectionTitle(
                 title: localizedString("express.detail.commentsSection"),
-                detail: "\(comments.count)"
+                detail: "\(model.comments.count)"
             )
             .padding(.top, 4)
 
-            if comments.isEmpty {
+            if model.comments.isEmpty {
                 DSEmptyStateView(
                     icon: "bubble.left",
                     category: .community,
@@ -203,7 +207,7 @@ struct ExpressDetailView: View {
                 )
                 .frame(maxWidth: .infinity, minHeight: 200)
             } else {
-                DSHairlineList(comments, showsBottomDivider: true) { comment in
+                DSHairlineList(model.comments, showsBottomDivider: true) { comment in
                     DSHairlineRow(verticalPadding: 11) {
                         VStack(alignment: .leading, spacing: 4) {
                             HStack(alignment: .firstTextBaseline) {
@@ -236,70 +240,6 @@ struct ExpressDetailView: View {
                 .foregroundStyle(DSColor.subtitle)
         }
         .frame(maxWidth: .infinity)
-    }
-
-    private func loadDetail() async {
-        isLoading = true
-        errorMessage = nil
-        defer { isLoading = false }
-
-        do {
-            async let detailTask = viewModel.fetchDetail(postID: postID)
-            async let commentsTask = viewModel.fetchComments(postID: postID)
-            detail = try await detailTask
-            comments = try await commentsTask
-        } catch {
-            errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("express.detail.loadFailed")
-        }
-    }
-
-    private func submitComment() async {
-        guard FormValidationSupport.hasText(commentInput) else { return }
-        isSubmitting = true
-        defer { isSubmitting = false }
-
-        do {
-            try await viewModel.submitComment(postID: postID, content: FormValidationSupport.trimmed(commentInput))
-            commentInput = ""
-            resultMessage = localizedString("express.detail.commentSent")
-            comments = try await viewModel.fetchComments(postID: postID)
-            try await refreshDetailAndNotifyParent()
-        } catch {
-            resultMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("express.detail.commentFailed")
-        }
-    }
-
-    private func like() async {
-        isSubmitting = true
-        defer { isSubmitting = false }
-
-        do {
-            try await viewModel.like(postID: postID)
-            try await refreshDetailAndNotifyParent()
-        } catch {
-            resultMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("express.detail.likeFailed")
-        }
-    }
-
-    private func guess() async {
-        isSubmitting = true
-        defer { isSubmitting = false }
-
-        do {
-            let matched = try await viewModel.guess(postID: postID, name: FormValidationSupport.trimmed(guessName))
-            resultMessage = matched ? localizedString("express.detail.guessCorrect") : localizedString("express.detail.guessWrong")
-            try await refreshDetailAndNotifyParent()
-            guessName = ""
-        } catch {
-            resultMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("express.detail.submitFailed")
-        }
-    }
-
-    private func refreshDetailAndNotifyParent() async throws {
-        let latestDetail = try await viewModel.fetchDetail(postID: postID)
-        detail = latestDetail
-        viewModel.replacePost(latestDetail.post)
-        onPostChanged?(latestDetail)
     }
 
     private var normalizedNotificationTargetType: String? {

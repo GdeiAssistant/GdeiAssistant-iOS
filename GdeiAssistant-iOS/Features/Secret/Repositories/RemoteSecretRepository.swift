@@ -27,7 +27,7 @@ final class RemoteSecretRepository: SecretRepository {
             let comments: [SecretCommentDTO] = try await apiClient.get("/secret/\(postID)/comments", requiresAuth: true)
             return SecretRemoteMapper.mapDetail(detailDTO, comments: comments.isEmpty ? embedded : comments)
         } catch {
-            if error is CancellationError { throw error }
+            if error.isCancellationLike { throw error }
             // Embedded comments are still valid; otherwise surface the failure instead of "no comments".
             return SecretRemoteMapper.mapDetail(detailDTO, comments: embedded, commentsLoadFailed: embedded.isEmpty)
         }

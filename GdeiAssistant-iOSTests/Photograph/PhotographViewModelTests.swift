@@ -277,6 +277,31 @@ final class PhotographViewModelTests: XCTestCase {
         XCTAssertNotNil(vm.myPostsErrorMessage, "real failures still surface")
     }
 
+    func testFilterChangeWhilePageInFlightStillPagesUntilMatch() async {
+        let stub = PhotographRepositoryStub()
+        stub.myPostsByStart[0] = [Self.makePost(id: "c1", category: .campus), Self.makePost(id: "c2", category: .campus)]
+        stub.myPostsByStart[2] = [Self.makePost(id: "c3", category: .campus), Self.makePost(id: "c4", category: .campus)]
+        stub.myPostsByStart[4] = [Self.makePost(id: "l1", category: .life)]
+        let vm = PhotographViewModel(repository: stub, pageSize: 2)
+        await vm.loadMyPosts()
+
+        vm.selectedMyPostsFilter = .life
+        stub.suspendMyPostsStart = 2
+        let runA = Task { await vm.loadMoreMyPostsUntilVisible() }
+        await stub.waitForSuspendedCall()
+
+        // The filter changes: run A is cancelled while its page is still in flight, run B starts.
+        runA.cancel()
+        let runB = Task { await vm.loadMoreMyPostsUntilVisible() }
+        await Task.yield()
+        stub.resumeSuspendedCall(throwing: CancellationError())
+        await runA.value
+        await runB.value
+
+        XCTAssertEqual(vm.visibleMyPosts.map(\.id), ["l1"], "the new run keeps paging until a match")
+        XCTAssertNil(vm.myPostsErrorMessage)
+    }
+
     func testPublishInvalidatesMyPostsSoNextVisitReloads() async {
         let stub = PhotographRepositoryStub()
         stub.myPostsByStart[0] = [Self.makePost(id: "m1", category: .campus)]
@@ -325,6 +350,7 @@ private final class PhotographRepositoryStub: PhotographRepository {
     var postsByCategory: [PhotographCategory: [Int: [PhotographPost]]] = [:]
     var myPostsByStart: [Int: [PhotographPost]] = [:]
     var suspendCategory: PhotographCategory?
+    var suspendMyPostsStart: Int?
     var failStarts: Set<Int> = []
     var myPostsErrorByStart: [Int: Error] = [:]
     private(set) var fetchedMyPostsStarts: [Int] = []
@@ -371,6 +397,14 @@ private final class PhotographRepositoryStub: PhotographRepository {
 
     func fetchMyPosts(start: Int, size: Int) async throws -> [PhotographPost] {
         fetchedMyPostsStarts.append(start)
+        if suspendMyPostsStart == start {
+            suspendMyPostsStart = nil
+            return try await withCheckedThrowingContinuation { cont in
+                suspendedContinuation = cont
+                waitContinuation?.resume()
+                waitContinuation = nil
+            }
+        }
         if let error = myPostsErrorByStart[start] { throw error }
         if let nextError { throw nextError }
         if shouldFail { throw PhotographStubError.unavailable }
