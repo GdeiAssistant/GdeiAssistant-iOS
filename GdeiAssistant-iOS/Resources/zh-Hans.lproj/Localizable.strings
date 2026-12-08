@@ -1064,6 +1064,7 @@
 "secret.commentPlaceholder" = "写下你的回应……";
 "secret.send" = "发送";
 "secret.emptyComments" = "还没有评论，欢迎留下第一条回应。";
+"secret.commentsLoadFailed" = "评论加载失败。";
 "secret.likeFailed" = "点赞操作失败";
 "secret.commentFailed" = "评论发送失败";
 "secret.commentEmpty" = "请输入评论内容";
@@ -1983,3 +1984,14 @@
 "lostFound.contactCopied" = "联系方式已复制到剪贴板";
 "lostFound.chooseContactToCopy" = "选择要复制的联系方式";
 "lostFound.imagePreview" = "图片预览";
+"common.loadMore" = "加载更多";
+"common.loadingMore" = "正在加载更多……";
+"common.noMore" = "没有更多了";
+"common.imagePreview" = "图片预览";
+"topic.eyebrow" = "校园话题 · 搜索 · 讨论";
+"topic.emptyFilteredTitle" = "没有找到相关话题";
+"topic.emptyFilteredMessage" = "换个关键词试试，也可以清除搜索查看全部话题。";
+"express.eyebrow" = "校园表白 · 互动留言 · 猜名字";
+"secret.eyebrow" = "匿名发布 · 只说给树听";
+"dating.eyebrow" = "女生区 · 男生区 · 室友推荐";
+"photograph.eyebrow" = "最美校园 · 最美生活";

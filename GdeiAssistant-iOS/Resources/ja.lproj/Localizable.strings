@@ -1064,6 +1064,7 @@
 "secret.commentPlaceholder" = "コメントを入力……";
 "secret.send" = "送信";
 "secret.emptyComments" = "まだコメントがありません。最初のコメントを残しましょう。";
+"secret.commentsLoadFailed" = "コメントを読み込めませんでした。";
 "secret.likeFailed" = "いいね操作に失敗しました";
 "secret.commentFailed" = "コメント送信に失敗しました";
 "secret.commentEmpty" = "コメントを入力してください";
@@ -1983,3 +1984,14 @@
 "lostFound.contactCopied" = "連絡先をクリップボードにコピーしました";
 "lostFound.chooseContactToCopy" = "コピーする連絡先を選択";
 "lostFound.imagePreview" = "画像プレビュー";
+"common.loadMore" = "さらに読み込む";
+"common.loadingMore" = "さらに読み込み中……";
+"common.noMore" = "これ以上ありません";
+"common.imagePreview" = "画像プレビュー";
+"topic.eyebrow" = "話題 · 検索 · ディスカッション";
+"topic.emptyFilteredTitle" = "該当する話題がありません";
+"topic.emptyFilteredMessage" = "別のキーワードを試すか、検索をクリアして全件表示してください。";
+"express.eyebrow" = "告白 · コメント · 名前当て";
+"secret.eyebrow" = "匿名投稿 · 秘密をそっと打ち明ける";
+"dating.eyebrow" = "女子エリア · 男子エリア · ルームメイト紹介";
+"photograph.eyebrow" = "美しいキャンパス · 素敵な日常";

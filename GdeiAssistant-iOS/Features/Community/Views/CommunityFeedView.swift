@@ -135,49 +135,125 @@ struct CommunityFeedView: View {
         .accessibilityElement(children: .combine)
     }
 
-    @ViewBuilder
     private func destinationView(for destination: AppDestination) -> some View {
+        AnyView(CommunityFeedScreen(destination).makeView(container: container))
+    }
+}
+
+/// The screen each shared-feed entry opens; the view renders one screen per case.
+enum CommunityFeedScreen: Equatable {
+    case community
+    case topic
+    case express
+    case delivery
+    case photograph
+    case marketplace
+    case lostFound
+    case secret
+    case dating
+    case schedule
+    case grade
+    case card
+    case library
+    case cet
+    case evaluate
+    case pe
+    case spare
+    case graduateExam
+    case news
+    case dataCenter
+
+    init(_ destination: AppDestination) {
         switch destination {
         case .community:
-            CommunityFeedView(viewModel: container.makeCommunityViewModel())
+            self = .community
         case .topic:
-            TopicView(viewModel: container.makeTopicViewModel())
+            self = .topic
         case .express:
-            ExpressView(viewModel: container.makeExpressViewModel())
+            self = .express
         case .delivery:
-            DeliveryView(viewModel: container.makeDeliveryViewModel())
+            self = .delivery
         case .photograph:
-            PhotographView(viewModel: container.makePhotographViewModel())
+            self = .photograph
         case .marketplace:
-            MarketplaceView(viewModel: container.makeMarketplaceViewModel())
+            self = .marketplace
         case .lostFound:
-            LostFoundView(viewModel: container.makeLostFoundViewModel())
+            self = .lostFound
         case .secret:
-            SecretView(viewModel: container.makeSecretViewModel())
+            self = .secret
         case .dating:
-            DatingView(viewModel: container.makeDatingViewModel())
+            self = .dating
         case .schedule:
-            ScheduleView(viewModel: container.makeScheduleViewModel())
+            self = .schedule
         case .grade:
-            GradeView(viewModel: container.makeGradeViewModel())
+            self = .grade
         case .card:
-            CardView(viewModel: container.makeCardViewModel())
+            self = .card
         case .library:
-            LibraryView(viewModel: container.makeLibraryViewModel())
+            self = .library
         case .cet:
-            CETView(viewModel: container.makeCETViewModel())
+            self = .cet
         case .evaluate:
-            EvaluateView(viewModel: container.makeEvaluateViewModel())
+            self = .evaluate
         case .pe:
-            PEGuideView()
+            self = .pe
         case .spare:
-            SpareView(viewModel: container.makeSpareViewModel())
+            self = .spare
         case .graduateExam:
-            GraduateExamView(viewModel: container.makeGraduateExamViewModel())
+            self = .graduateExam
         case .news:
-            NewsView(viewModel: container.makeNewsViewModel())
+            self = .news
         case .dataCenter:
-            DataCenterView()
+            self = .dataCenter
+        }
+    }
+}
+
+extension CommunityFeedScreen {
+    /// The single place that maps a screen to its view; the view and the tests both use it.
+    @MainActor
+    func makeView(container: AppContainer) -> any View {
+        switch self {
+        case .community:
+            return CommunityFeedView(viewModel: container.makeCommunityViewModel())
+        case .topic:
+            return TopicView(viewModel: container.makeTopicViewModel())
+        case .express:
+            return ExpressView(viewModel: container.makeExpressViewModel())
+        case .delivery:
+            return DeliveryView(viewModel: container.makeDeliveryViewModel())
+        case .photograph:
+            return PhotographView(viewModel: container.makePhotographViewModel())
+        case .marketplace:
+            return MarketplaceView(viewModel: container.makeMarketplaceViewModel())
+        case .lostFound:
+            return LostFoundView(viewModel: container.makeLostFoundViewModel())
+        case .secret:
+            return SecretView(viewModel: container.makeSecretViewModel())
+        case .dating:
+            return DatingView(viewModel: container.makeDatingViewModel())
+        case .schedule:
+            return ScheduleView(viewModel: container.makeScheduleViewModel())
+        case .grade:
+            return GradeView(viewModel: container.makeGradeViewModel())
+        case .card:
+            return CardView(viewModel: container.makeCardViewModel())
+        case .library:
+            return LibraryView(viewModel: container.makeLibraryViewModel())
+        case .cet:
+            return CETView(viewModel: container.makeCETViewModel())
+        case .evaluate:
+            return EvaluateView(viewModel: container.makeEvaluateViewModel())
+        case .pe:
+            return PEGuideView()
+        case .spare:
+            return SpareView(viewModel: container.makeSpareViewModel())
+        case .graduateExam:
+            return GraduateExamView(viewModel: container.makeGraduateExamViewModel())
+        case .news:
+            return NewsView(viewModel: container.makeNewsViewModel())
+        case .dataCenter:
+            return DataCenterView()
         }
     }
 }

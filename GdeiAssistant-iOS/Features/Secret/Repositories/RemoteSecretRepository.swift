@@ -22,8 +22,15 @@ final class RemoteSecretRepository: SecretRepository {
 
     func fetchDetail(postID: String) async throws -> SecretPostDetail {
         let detailDTO: SecretPostDTO = try await apiClient.get("/secret/\(postID)", requiresAuth: true)
-        let comments: [SecretCommentDTO] = (try? await apiClient.get("/secret/\(postID)/comments", requiresAuth: true)) ?? []
-        return SecretRemoteMapper.mapDetail(detailDTO, comments: comments.isEmpty ? detailDTO.secretCommentList ?? [] : comments)
+        let embedded = detailDTO.secretCommentList ?? []
+        do {
+            let comments: [SecretCommentDTO] = try await apiClient.get("/secret/\(postID)/comments", requiresAuth: true)
+            return SecretRemoteMapper.mapDetail(detailDTO, comments: comments.isEmpty ? embedded : comments)
+        } catch {
+            if error.isCancellationLike { throw error }
+            // Embedded comments are still valid; otherwise surface the failure instead of "no comments".
+            return SecretRemoteMapper.mapDetail(detailDTO, comments: embedded, commentsLoadFailed: embedded.isEmpty)
+        }
     }
 
     func publish(draft: SecretDraft) async throws {

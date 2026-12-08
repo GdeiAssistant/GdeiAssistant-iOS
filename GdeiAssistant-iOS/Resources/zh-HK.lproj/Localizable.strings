@@ -1064,6 +1064,7 @@
 "secret.commentPlaceholder" = "寫低你嘅回應……";
 "secret.send" = "傳送";
 "secret.emptyComments" = "還沒有評論，歡迎留下第一條回應。";
+"secret.commentsLoadFailed" = "評論載入失敗。";
 "secret.likeFailed" = "點贊操作失敗";
 "secret.commentFailed" = "評論傳送失敗";
 "secret.commentEmpty" = "請輸入評論內容";
@@ -1983,3 +1984,14 @@
 "lostFound.contactCopied" = "聯絡方式已經複製咗";
 "lostFound.chooseContactToCopy" = "揀要複製嘅聯絡方式";
 "lostFound.imagePreview" = "圖片預覽";
+"common.loadMore" = "載入更多";
+"common.loadingMore" = "載入緊更多……";
+"common.noMore" = "冇更多喇";
+"common.imagePreview" = "圖片預覽";
+"topic.eyebrow" = "校園話題 · 搜尋 · 傾偈";
+"topic.emptyFilteredTitle" = "搵唔到相關話題";
+"topic.emptyFilteredMessage" = "試下換個關鍵字，亦可以清走搜尋睇返全部話題。";
+"express.eyebrow" = "校園表白 · 互動留言 · 估名";
+"secret.eyebrow" = "匿名發佈 · 淨係講俾樹洞聽";
+"dating.eyebrow" = "女生區 · 男生區 · 室友推介";
+"photograph.eyebrow" = "最美校園 · 最美生活";

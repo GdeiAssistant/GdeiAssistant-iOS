@@ -1064,6 +1064,7 @@
 "secret.commentPlaceholder" = "Write a response……";
 "secret.send" = "Send";
 "secret.emptyComments" = "No comments yet. Be the first to respond.";
+"secret.commentsLoadFailed" = "Couldn't load comments.";
 "secret.likeFailed" = "Like operation failed";
 "secret.commentFailed" = "Failed to send comment";
 "secret.commentEmpty" = "Please enter a comment";
@@ -1983,3 +1984,14 @@
 "lostFound.contactCopied" = "Contact copied to clipboard";
 "lostFound.chooseContactToCopy" = "Choose contact to copy";
 "lostFound.imagePreview" = "Image Preview";
+"common.loadMore" = "Load More";
+"common.loadingMore" = "Loading more...";
+"common.noMore" = "No more items";
+"common.imagePreview" = "Image Preview";
+"topic.eyebrow" = "Campus Topics · Search · Discussion";
+"topic.emptyFilteredTitle" = "No matching topics";
+"topic.emptyFilteredMessage" = "Try another keyword, or clear search to browse all topics.";
+"express.eyebrow" = "Confessions · Comments · Guess the Sender";
+"secret.eyebrow" = "Anonymous · Whisper to the Tree Hole";
+"dating.eyebrow" = "Women · Men · Roommate Picks";
+"photograph.eyebrow" = "Best of Campus · Best of Life";
