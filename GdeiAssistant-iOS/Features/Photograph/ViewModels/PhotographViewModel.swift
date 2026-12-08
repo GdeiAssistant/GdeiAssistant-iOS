@@ -284,14 +284,16 @@ final class PhotographViewModel: ObservableObject {
     func loadMoreMyPosts() async {
         if let task = myPostsPageTask {
             await task.value
+            // Whoever observes the end clears it, so the next call starts a fresh page instead of
+            // re-awaiting a finished task.
+            if myPostsPageTask == task { myPostsPageTask = nil }
             return
         }
         guard !isLoadingMyPosts, !isLoadingMoreMyPosts, hasMoreMyPosts else { return }
-        let generation = myPostsRequestGeneration
         let task = Task { await self.performLoadMoreMyPosts() }
         myPostsPageTask = task
         await task.value
-        if generation == myPostsRequestGeneration { myPostsPageTask = nil }
+        if myPostsPageTask == task { myPostsPageTask = nil }
     }
 
     private func performLoadMoreMyPosts() async {
