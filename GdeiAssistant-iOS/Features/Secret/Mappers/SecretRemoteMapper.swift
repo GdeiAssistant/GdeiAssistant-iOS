@@ -31,13 +31,18 @@ enum SecretRemoteMapper {
         return fields
     }
 
-    nonisolated static func mapDetail(_ dto: SecretPostDTO, comments: [SecretCommentDTO]?) -> SecretPostDetail {
+    nonisolated static func mapDetail(
+        _ dto: SecretPostDTO,
+        comments: [SecretCommentDTO]?,
+        commentsLoadFailed: Bool = false
+    ) -> SecretPostDetail {
         let resolvedComments = comments ?? dto.secretCommentList ?? []
 
         return SecretPostDetail(
             post: mapPost(dto),
             content: RemoteMapperSupport.firstNonEmpty(dto.content, localizedString("common.noContent")),
-            comments: mapComments(resolvedComments)
+            comments: mapComments(resolvedComments),
+            commentsLoadFailed: commentsLoadFailed
         )
     }
 
