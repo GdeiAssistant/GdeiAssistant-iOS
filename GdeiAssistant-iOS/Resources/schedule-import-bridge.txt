@@ -1,0 +1,42 @@
+(function install(origin, tag) {
+    if (window !== window.top || location.origin !== origin) return false;
+    const channel = window.webkit.messageHandlers.scheduleImport;
+    let next = 0;
+
+    function send(id, method, args) {
+        const data = JSON.stringify(args);
+        if (data.length > 524288) throw new Error("TOO_LARGE");
+        return channel.postMessage([tag, id + "\n" + method + "\n" + data]);
+    }
+
+    async function call(method, args) {
+        return send(++next, method, args);
+    }
+
+    const sync = {
+        showToast(...args) { send(0, "showToast", args).catch(() => {}); },
+        notifyTaskCompletion(...args) { send(0, "notifyTaskCompletion", args).catch(() => {}); }
+    };
+    const asyncApi = {
+        async showPrompt(title, tip, initial, validator) {
+            let hint = tip;
+            for (;;) {
+                const input = await call("showPrompt", [title, hint, initial, validator]);
+                if (input === null || !validator) return input;
+                const error = window[validator](input);
+                if (error === false) return input;
+                if (typeof error !== "string") throw new Error("INVALID_ARGUMENT");
+                hint = tip + "\n" + error;
+                initial = input;
+            }
+        }
+    };
+    for (const method of ["showAlert", "showSingleSelection", "saveImportedCourses",
+                          "savePresetTimeSlots", "saveCourseConfig", "saveComboSchedule"]) {
+        asyncApi[method] = (...args) => call(method, args);
+    }
+    window.AndroidBridge = window.shiguangBridge = sync;
+    window.AndroidBridgePromise = window.shiguangBridgePromise = asyncApi;
+    Object.defineProperty(sync, "documentTag", {value: tag});
+    return true;
+})
