@@ -29,7 +29,7 @@ struct AppRootView: View {
                 } else if sessionState.isLoggedIn {
                     MainTabView(container: container)
                 } else {
-                    LoginView(viewModel: container.makeLoginViewModel())
+                    LocalModeRootView(container: container, localMode: container.localMode)
                 }
             }
         }
@@ -43,6 +43,8 @@ struct AppRootView: View {
         }
         .onChange(of: sessionState.isLoggedIn) { _, isLoggedIn in
             if !isLoggedIn {
+                // Signing out lands on the login screen even when a local timetable exists.
+                container.localMode.leave()
                 router.resetAfterLogout()
                 container.socialRealtimeManager.stop(clearState: true)
             } else {

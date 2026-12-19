@@ -91,6 +91,8 @@ final class AppContainer: ObservableObject {
     let environment: AppEnvironment
     let sessionState: SessionState
     let authManager: AuthManager
+    /// Login-free local timetable. An account session always takes precedence.
+    let localMode: LocalModeRepository
 
     // MARK: - Assemblies
 
@@ -149,6 +151,7 @@ final class AppContainer: ObservableObject {
             dataSourceMode: userPreferences.currentDataSourceMode
         )
         self.sessionState = SessionState()
+        self.localMode = LocalModeRepository(hasAccount: false)
         self.shouldSkipBootstrap = shouldSkipBootstrap
 
         let authManager = AuthManager(tokenStorage: tokenStorage, sessionState: sessionState)
@@ -210,6 +213,12 @@ final class AppContainer: ObservableObject {
             .removeDuplicates()
             .sink { [weak self] mode in
                 self?.configureAuthManager(for: mode)
+            }
+            .store(in: &cancellables)
+        sessionState.$isLoggedIn
+            .removeDuplicates()
+            .sink { [weak self] isLoggedIn in
+                self?.localMode.hasAccount = isLoggedIn
             }
             .store(in: &cancellables)
     }
@@ -301,6 +310,7 @@ final class AppContainer: ObservableObject {
             sessionState.isRestoringSession = false
             return
         }
+        await localMode.restore()
         await authManager.restoreSession()
         if sessionState.isLoggedIn {
             socialRealtimeManager.start()

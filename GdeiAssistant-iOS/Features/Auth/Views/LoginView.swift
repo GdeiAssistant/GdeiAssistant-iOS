@@ -7,8 +7,13 @@ struct LoginView: View {
 
     @ScaledMetric(relativeTo: .largeTitle) private var brandTitleSize: CGFloat = 30
 
-    init(viewModel: LoginViewModel) {
+    private let hasLocalTimetable: Bool
+    private let onOtherSchool: (() -> Void)?
+
+    init(viewModel: LoginViewModel, hasLocalTimetable: Bool = false, onOtherSchool: (() -> Void)? = nil) {
         _viewModel = StateObject(wrappedValue: viewModel)
+        self.hasLocalTimetable = hasLocalTimetable
+        self.onOtherSchool = onOtherSchool
     }
 
     var body: some View {
@@ -27,6 +32,15 @@ struct LoginView: View {
                             brandHeader
                             loginForm
                                 .padding(.top, 36)
+
+                            if let onOtherSchool {
+                                LocalModeEntryRow(
+                                    hasTimetable: hasLocalTimetable,
+                                    isEnabled: !viewModel.isLoading,
+                                    action: onOtherSchool
+                                )
+                                .padding(.top, 32)
+                            }
                         }
                         .padding(.horizontal, DSSpacing.lg)
                         .padding(.top, 36)
