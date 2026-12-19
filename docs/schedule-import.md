@@ -35,3 +35,11 @@ Explicit save replaces one protected, backup-excluded file in Application Suppor
 The app does not upload the timetable or save site passwords, cookies or page contents in the file. Call `restore()` on the local repository and keep `hasAccount` current. An active app account takes precedence. Signing in, leaving local mode or discarding a review preserves the file. Explicit deletion removes it.
 
 `forWeek(_:)` maps exact week membership to the existing one-based schedule and base clocks. The result keeps custom times, out-of-grid courses, sparse weeks above 128 and combo templates separately. It does not guess a section or select a template.
+
+## Screens and local mode
+
+The login screen offers a separate entry for students of other schools. It opens the saved timetable when one exists and starts an import otherwise. The root shows an account session first, then local mode, then login. Signing out returns to login.
+
+`ScheduleImportFlowView` maps the view model state to search, school, page and review steps. It warns before HTTP entry pages, explains the catalogue before sign-in and answers every bridge request once. Closing the page cancels the attempt. Back walks the site history first.
+
+The local home reuses the timetable grid when every course fits its ten sections and lists custom-time courses separately. Pure rules live in `ImportPresentation` and have unit tests.
