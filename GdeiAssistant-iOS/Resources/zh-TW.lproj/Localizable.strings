@@ -207,6 +207,9 @@
 "schedule.dayOfWeek" = "星期";
 "schedule.weeks" = "週次";
 "schedule.allWeeks" = "全週";
+"schedule.weekUnknown" = "目前週次未知";
+"schedule.weekRange" = "第 %@ 週";
+"schedule.stackedTitle" = "同一時段的其他課程";
 "schedule.sectionLocation" = "第 %d-%d 節 · %@";
 "schedule.weekday.mon" = "星期一";
 "schedule.weekday.tue" = "星期二";

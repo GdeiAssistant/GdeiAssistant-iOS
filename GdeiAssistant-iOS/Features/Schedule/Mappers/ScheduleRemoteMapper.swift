@@ -28,12 +28,23 @@ enum ScheduleRemoteMapper {
         _ dto: ScheduleQueryResultDTO,
         requestedWeekIndex: Int
     ) -> WeeklySchedule {
-        let resolvedWeekIndex = max(1, dto.week ?? requestedWeekIndex)
+        // A server week below 1 (the all-weeks marker) never replaces the explicitly requested week.
+        let serverWeek = dto.week.flatMap { $0 >= 1 ? $0 : nil }
+        let resolvedWeekIndex = serverWeek ?? max(1, requestedWeekIndex)
         let courseItems = dto.scheduleList.map { entry in
-            mapCourse(entry, fallbackWeekIndex: resolvedWeekIndex)
+            mapCourse(entry, fallbackWeekIndices: [resolvedWeekIndex])
         }
 
         return makeSchedule(courseItems: courseItems, weekIndex: resolvedWeekIndex)
+    }
+
+    /// `week: 0` without a requested week: the school calendar is unknown and the list
+    /// holds every course of the term. The result keeps week 0 as the all-weeks marker.
+    static func mapAllWeeksSchedule(_ dto: ScheduleQueryResultDTO) -> WeeklySchedule {
+        let courseItems = dto.scheduleList.map { entry in
+            mapCourse(entry, fallbackWeekIndices: [])
+        }
+        return makeSchedule(courseItems: courseItems, weekIndex: ScheduleWeeks.allWeeks)
     }
 
     static func mapCurrentSchedule(_ dto: ScheduleQueryResultDTO) throws -> WeeklySchedule {
@@ -106,12 +117,12 @@ enum ScheduleRemoteMapper {
         )
     }
 
-    private static func mapCourse(_ dto: ScheduleEntryDTO, fallbackWeekIndex: Int) -> CourseItem {
+    private static func mapCourse(_ dto: ScheduleEntryDTO, fallbackWeekIndices: [Int]) -> CourseItem {
         let dayOfWeek = resolveDayOfWeek(entry: dto)
         let startSection = resolveStartSection(entry: dto)
         let scheduleLength = max(1, dto.scheduleLength ?? 1)
         let endSection = startSection + scheduleLength - 1
-        let weekIndices = resolveWeekIndices(entry: dto, fallbackWeekIndex: fallbackWeekIndex)
+        let weekIndices = resolveWeekIndices(entry: dto, fallbackWeekIndices: fallbackWeekIndices)
 
         return CourseItem(
             id: dto.id ?? UUID().uuidString,
@@ -151,7 +162,7 @@ enum ScheduleRemoteMapper {
         return 1
     }
 
-    private static func resolveWeekIndices(entry: ScheduleEntryDTO, fallbackWeekIndex: Int) -> [Int] {
+    private static func resolveWeekIndices(entry: ScheduleEntryDTO, fallbackWeekIndices: [Int]) -> [Int] {
         if let rawWeekText = entry.scheduleWeek?.trimmingCharacters(in: .whitespacesAndNewlines), !rawWeekText.isEmpty {
             let separators = CharacterSet(charactersIn: ",，、;；")
             let fragments = rawWeekText.components(separatedBy: separators).filter { !$0.isEmpty }
@@ -178,7 +189,7 @@ enum ScheduleRemoteMapper {
             return Array(minWeek ... maxWeek)
         }
 
-        return [fallbackWeekIndex]
+        return fallbackWeekIndices
     }
 
     private static func currentAcademicTermText() -> String {

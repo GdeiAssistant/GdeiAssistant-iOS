@@ -97,13 +97,7 @@ struct ScheduleView: View {
                 if isCompact && !showsCompactWeekGrid {
                     compactContent(schedule)
                 } else {
-                    ScheduleGridView(
-                        schedule: schedule,
-                        backgroundImage: backgroundImage,
-                        dayDateNumber: { viewModel.dayDateNumber(for: $0) },
-                        todayDayOfWeek: viewModel.todayHighlightDayOfWeek,
-                        onSelectCourse: { selectedCourse = $0 }
-                    )
+                    gridContent(schedule)
                 }
             }
             .padding(.horizontal, DSSpacing.lg)
@@ -116,12 +110,36 @@ struct ScheduleView: View {
         }
     }
 
+    private func gridContent(_ schedule: WeeklySchedule) -> some View {
+        // Courses sharing a slot (common in the all-weeks view) are listed below the
+        // grid instead of being drawn on top of each other.
+        let layout = ScheduleWeeks.gridLayout(schedule)
+        return VStack(alignment: .leading, spacing: DSSpacing.md) {
+            ScheduleGridView(
+                schedule: layout.placed,
+                backgroundImage: backgroundImage,
+                dayDateNumber: { viewModel.dayDateNumber(for: $0) },
+                todayDayOfWeek: viewModel.todayHighlightDayOfWeek,
+                onSelectCourse: { selectedCourse = $0 }
+            )
+
+            ScheduleStackedCourseList(
+                courses: layout.stacked,
+                onSelectCourse: { selectedCourse = $0 }
+            )
+        }
+    }
+
     private func weekHeader(_ schedule: WeeklySchedule) -> some View {
         HStack(alignment: .bottom, spacing: DSSpacing.sm) {
             DSPageHeader(title: localizedString("schedule.title")) {
                 HStack(spacing: 4) {
-                    Text(String(format: localizedString("schedule.weekLabel"), schedule.weekIndex))
-                        .monospacedDigit()
+                    if viewModel.weekUnknown {
+                        weekMenu(schedule)
+                    } else {
+                        Text(String(format: localizedString("schedule.weekLabel"), schedule.weekIndex))
+                            .monospacedDigit()
+                    }
                     Text("·")
                     Text(schedule.termName)
                         .lineLimit(1)
@@ -134,7 +152,7 @@ struct ScheduleView: View {
                 } label: {
                     Image(systemName: "chevron.left")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(DSColor.primary)
+                        .foregroundStyle(viewModel.canGoToPreviousWeek ? DSColor.primary : DSColor.tertiaryText)
                         .frame(width: 40, height: 40)
                         .background(
                             DSColor.surface,
@@ -143,6 +161,7 @@ struct ScheduleView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(DSPressableButtonStyle())
+                .disabled(!viewModel.canGoToPreviousWeek)
                 .accessibilityLabel(localizedString("schedule.previousWeek"))
 
                 Button {
@@ -162,6 +181,34 @@ struct ScheduleView: View {
                 .accessibilityLabel(localizedString("schedule.nextWeek"))
             }
             .padding(.bottom, 8)
+        }
+    }
+
+    /// Week picker on the header caption, offered only while the server cannot tell
+    /// the current week; "All Weeks" is its first entry.
+    private func weekMenu(_ schedule: WeeklySchedule) -> some View {
+        Menu {
+            ForEach(viewModel.weekPickerOptions, id: \.self) { week in
+                Button {
+                    Task { await viewModel.selectWeek(week) }
+                } label: {
+                    if week == viewModel.selectedWeekIndex {
+                        Label(ScheduleWeeks.optionTitle(week), systemImage: "checkmark")
+                    } else {
+                        Text(ScheduleWeeks.optionTitle(week))
+                    }
+                }
+            }
+        } label: {
+            HStack(spacing: 2) {
+                Text(ScheduleWeeks.headerTitle(weekIndex: schedule.weekIndex))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                Image(systemName: "chevron.down")
+                    .font(.caption2.weight(.semibold))
+                    .accessibilityHidden(true)
+            }
+            .foregroundStyle(DSColor.subtitle)
         }
     }
 
@@ -210,7 +257,7 @@ struct ScheduleView: View {
 
             if courses.isEmpty {
                 DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: DSSpacing.lg) {
-                    Text(localizedString("schedule.noCourses"))
+                    Text(localizedString(viewModel.showsAllWeeks ? "localMode.noCoursesDay" : "schedule.noCourses"))
                         .font(.subheadline)
                         .foregroundStyle(DSColor.subtitle)
                         .frame(maxWidth: .infinity, alignment: .center)
@@ -224,6 +271,7 @@ struct ScheduleView: View {
                             isFirstOfToday: course.id == firstOfTodayID,
                             isHighlighted: course.id == highlightedID,
                             usesTranslucentFill: backgroundImage != nil,
+                            weeksText: viewModel.showsAllWeeks ? ScheduleWeeks.courseWeeksText(course) : nil,
                             onTap: { selectedCourse = course }
                         )
                     }

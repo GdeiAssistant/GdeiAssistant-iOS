@@ -405,6 +405,8 @@ struct ScheduleV4CourseRow: View {
     let isFirstOfToday: Bool
     let isHighlighted: Bool
     let usesTranslucentFill: Bool
+    /// Week range shown under the metadata, e.g. in the all-weeks timetable.
+    var weeksText: String? = nil
     let onTap: () -> Void
 
     @ScaledMetric(relativeTo: .subheadline) private var sectionFontSize: CGFloat = 15
@@ -467,6 +469,14 @@ struct ScheduleV4CourseRow: View {
                             .foregroundStyle(palette.ink.opacity(0.85))
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    if let weeksText, !weeksText.isEmpty {
+                        Text(weeksText)
+                            .font(.caption)
+                            .monospacedDigit()
+                            .foregroundStyle(palette.ink.opacity(0.85))
+                            .lineLimit(2)
                     }
                 }
                 .padding(.horizontal, 12)

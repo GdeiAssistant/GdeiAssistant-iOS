@@ -207,6 +207,9 @@
 "schedule.dayOfWeek" = "요일";
 "schedule.weeks" = "주차";
 "schedule.allWeeks" = "전체 주";
+"schedule.weekUnknown" = "현재 주차 미확인";
+"schedule.weekRange" = "%@주차";
+"schedule.stackedTitle" = "같은 시간대의 다른 수업";
 "schedule.sectionLocation" = "%d-%d교시 · %@";
 "schedule.weekday.mon" = "월요일";
 "schedule.weekday.tue" = "화요일";

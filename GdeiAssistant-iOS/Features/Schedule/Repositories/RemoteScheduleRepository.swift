@@ -32,6 +32,15 @@ final class RemoteScheduleRepository: ScheduleRepository {
         return try ScheduleRemoteMapper.mapCurrentSchedule(responseDTO)
     }
 
+    func fetchCurrentOrAllWeeksSchedule() async throws -> WeeklySchedule {
+        // Same request as the current week; `week: 0` means the school calendar is unknown.
+        let responseDTO: ScheduleQueryResultDTO = try await apiClient.get("/schedule", requiresAuth: true)
+        if ScheduleWeeks.isAllWeeks(responseDTO.week) {
+            return ScheduleRemoteMapper.mapAllWeeksSchedule(responseDTO)
+        }
+        return try ScheduleRemoteMapper.mapCurrentSchedule(responseDTO)
+    }
+
     func fetchSectionTimes() async throws -> SectionTimes {
         if let cachedSectionTimes {
             return cachedSectionTimes

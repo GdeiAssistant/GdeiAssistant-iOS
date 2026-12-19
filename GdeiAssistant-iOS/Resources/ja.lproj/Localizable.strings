@@ -207,6 +207,9 @@
 "schedule.dayOfWeek" = "曜日";
 "schedule.weeks" = "週次";
 "schedule.allWeeks" = "全週";
+"schedule.weekUnknown" = "現在の週は不明";
+"schedule.weekRange" = "第%@週";
+"schedule.stackedTitle" = "同じ時間帯のほかの授業";
 "schedule.sectionLocation" = "第%d-%d時限 · %@";
 "schedule.weekday.mon" = "月曜日";
 "schedule.weekday.tue" = "火曜日";
