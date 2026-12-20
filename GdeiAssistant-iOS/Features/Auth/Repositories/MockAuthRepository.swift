@@ -7,8 +7,9 @@ final class MockAuthRepository: AuthRepository {
     // back-deployment crash on synchronous release (swiftlang/swift#87316).
     nonisolated deinit {}
 
-    private let validUsername = "gdeiassistant"
-    private let validPassword = "gdeiassistant"
+    func fetchSchools() async throws -> [LoginSchool] {
+        MockLoginSchools.catalogue
+    }
 
     func login(request: LoginRequest) async throws -> LoginResponse {
         try await Task.sleep(nanoseconds: 500_000_000)
@@ -17,11 +18,20 @@ final class MockAuthRepository: AuthRepository {
         let password = request.password.trimmingCharacters(in: .whitespacesAndNewlines)
 
         let isAllWeeksAccount = username == MockAllWeeksAccount.username
-        guard username == validUsername || isAllWeeksAccount, password == validPassword else {
+        let validAccount: Bool
+        if let id = request.schoolId {
+            guard MockLoginSchools.catalogue.contains(where: { $0.id == id }) else {
+                throw NetworkError.contract(statusCode: 400, message: "", errorCode: "SCHOOL_NOT_AVAILABLE")
+            }
+            validAccount = id == MockLoginSchools.second.id && username == MockLoginSchools.username
+        } else {
+            validAccount = username == MockLoginSchools.defaultUsername || isAllWeeksAccount
+        }
+        guard validAccount, password == MockLoginSchools.password else {
             throw NetworkError.server(code: 40001, message: localizedString("auth.invalidCredentials"))
         }
 
-        MockAllWeeksAccount.isSignedIn = isAllWeeksAccount
+        MockAllWeeksAccount.isSignedIn = isAllWeeksAccount || request.schoolId != nil
         return MockFactory.makeLoginResponse(username: username)
     }
 
@@ -30,9 +40,12 @@ final class MockAuthRepository: AuthRepository {
         MockAllWeeksAccount.isSignedIn = false
     }
 
-    func fetchProfile() async throws -> UserProfile {
+    func fetchProfile(school: SchoolAccess = .gdei) async throws -> UserProfile {
         try await Task.sleep(nanoseconds: 350_000_000)
-        return MockFactory.makeUserProfile()
+        guard !school.isDefault else { return MockFactory.makeUserProfile() }
+        // A restored adapter session also has no server-defined current week.
+        MockAllWeeksAccount.isSignedIn = true
+        return MockLoginSchools.profile
     }
 }
 #endif

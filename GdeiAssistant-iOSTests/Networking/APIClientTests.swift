@@ -174,6 +174,107 @@ final class APIClientTests: XCTestCase {
         }
     }
 
+    func testSchoolsRequestIsPublicAndDisabledSchoolRetainsContractError() async throws {
+        MockURLProtocol.handler = { request in
+            XCTAssertNil(request.value(forHTTPHeaderField: "Authorization"))
+            XCTAssertEqual(request.httpMethod, "GET")
+            let url = try XCTUnwrap(request.url)
+            XCTAssertEqual(url.path, "/schools")
+            let response = try XCTUnwrap(HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil))
+            return (response, Data(#"{"success":true,"data":[{"id":"gdei","name":"Primary","isDefault":true}]}"#.utf8))
+        }
+        let auth = RemoteAuthRepository(apiClient: client)
+        let schools = try await auth.fetchSchools()
+        XCTAssertEqual(schools.first?.id, "gdei")
+        stub(statusCode: 400, body: #"{"success":false,"code":400,"errorCode":"SCHOOL_NOT_AVAILABLE"}"#)
+        do {
+            _ = try await auth.login(request: LoginRequest(username: "student", password: "sample"))
+            XCTFail("Expected rejection")
+        } catch let error as NetworkError {
+            XCTAssertEqual(error.errorCode, "SCHOOL_NOT_AVAILABLE")
+        }
+    }
+
+    private func makeOtherSchoolClient() throws -> APIClient {
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [MockURLProtocol.self]
+        let environment = AppEnvironment(networkEnvironment: .prod, dataSourceMode: .remote)
+        environment.baseURL = try XCTUnwrap(URL(string: "https://test.example.com"))
+        return APIClient(
+            environment: environment, session: URLSession(configuration: config),
+            tokenProvider: { "sample" }, isOtherSchool: { true }, onUnauthorized: { XCTFail("Unexpected expiry") }
+        )
+    }
+
+    func testOnlyKnownUncodedFeatureFailuresBecomeSchoolUnavailable() async throws {
+        let scoped = try makeOtherSchoolClient()
+        for locale in AppLanguage.supportedLocaleIdentifiers {
+            let disabled = localizedString("network.featureDisabled", locale: locale)
+            stub(statusCode: 200, body: #"{"success":false,"code":null,"message":"\#(disabled)"}"#)
+            do {
+                let _: EmptyPayload = try await scoped.get("/grade")
+                XCTFail("Expected school restriction")
+            } catch NetworkError.schoolFeatureUnavailable { }
+            do {
+                let _: EmptyPayload = try await client.get("/grade")
+                XCTFail("Expected original default-school error")
+            } catch NetworkError.server(_, let message) {
+                XCTAssertEqual(message, disabled)
+            }
+        }
+        stub(statusCode: 200, body: #"{"success":false,"message":"different business failure"}"#)
+        do {
+            let _: EmptyPayload = try await scoped.get("/schedule")
+            XCTFail("Expected original error")
+        } catch NetworkError.server(_, let message) {
+            XCTAssertEqual(message, "different business failure")
+        }
+    }
+
+    func testUnavailableGradeYearStopsReloadingOnlyForOtherSchools() async throws {
+        let scoped = try makeOtherSchoolClient()
+        for locale in AppLanguage.supportedLocaleIdentifiers {
+            let message = localizedString("grade.currentYearUnavailable", locale: locale)
+            stub(statusCode: 200, body: #"{"success":false,"code":null,"message":"\#(message)"}"#)
+            let grades = GradeViewModel(repository: RemoteGradeRepository(apiClient: scoped))
+            await grades.loadIfNeeded()
+            XCTAssertEqual(grades.unavailableMessage, localizedString("grade.currentYearUnavailable"))
+            XCTAssertNil(grades.errorMessage)
+            XCTAssertNil(grades.report)
+            XCTAssertFalse(grades.isLoading)
+
+            let primary = GradeViewModel(repository: RemoteGradeRepository(apiClient: client))
+            await primary.loadIfNeeded()
+            XCTAssertNil(primary.unavailableMessage)
+            XCTAssertEqual(primary.errorMessage, message)
+
+            MockURLProtocol.handler = { _ in
+                XCTFail("An unavailable academic year must not be retried")
+                throw URLError(.badServerResponse)
+            }
+            await grades.loadIfNeeded()
+        }
+    }
+
+    func testGradeYearMessageDoesNotMaskOtherEndpointsOrCodedErrors() async throws {
+        let scoped = try makeOtherSchoolClient()
+        let message = localizedString("grade.currentYearUnavailable")
+        stub(statusCode: 200, body: #"{"success":false,"message":"\#(message)"}"#)
+        do {
+            let _: EmptyPayload = try await scoped.get("/schedule")
+            XCTFail("Expected original schedule error")
+        } catch NetworkError.server(_, let text) {
+            XCTAssertEqual(text, message)
+        }
+        stub(statusCode: 200, body: #"{"success":false,"code":50001,"message":"\#(message)"}"#)
+        do {
+            let _: EmptyPayload = try await scoped.get("/grade")
+            XCTFail("Expected original coded error")
+        } catch NetworkError.server(let code, _) {
+            XCTAssertEqual(code, 50001)
+        }
+    }
+
     func testMalformedJSONThrowsDecoding() async throws {
         stub(statusCode: 200, body: "not-json")
 

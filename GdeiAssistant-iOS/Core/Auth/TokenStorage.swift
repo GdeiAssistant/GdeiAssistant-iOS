@@ -21,3 +21,19 @@ final class InMemoryTokenStorage: TokenStorage {
         token = nil
     }
 }
+
+/// Keep the school and bearer in one Keychain item. Existing bare JWTs belong to GDEI.
+struct StoredSession: Codable {
+    let token: String
+    let school: SchoolAccess
+
+    func encoded() throws -> String {
+        if school.isDefault { return token }
+        return String(decoding: try JSONEncoder().encode(self), as: UTF8.self)
+    }
+
+    static func decode(_ value: String) throws -> StoredSession {
+        guard value.hasPrefix("{") else { return StoredSession(token: value, school: .gdei) }
+        return try JSONDecoder().decode(StoredSession.self, from: Data(value.utf8))
+    }
+}

@@ -220,6 +220,17 @@
 "schedule.weekday.sun" = "일요일";
 "schedule.weekday.unknown" = "알 수 없음";
 
+"login.school.label" = "학교";
+"login.school.choose" = "학교 선택";
+"login.school.experimental" = "시범 운영";
+"login.school.limited" = "이 학교의 교내 서비스는 성적과 학생 시간표 조회만 지원합니다.";
+"login.school.signInOnly" = "현재 이 학교는 로그인만 가능하며 학사 정보는 조회할 수 없습니다.";
+"login.school.reselect" = "현재 이 학교를 이용할 수 없습니다. 학교를 다시 선택해 주세요.";
+"login.school.removed" = "현재 이 학교를 이용할 수 없습니다. 기본 학교로만 로그인할 수 있습니다.";
+"login.school.importHint" = "이 학교의 로그인 기능은 시범 운영 중입니다. 로그인 없이 시간표를 가져올 수도 있습니다.";
+"school.unavailableTitle" = "사용할 수 없는 기능";
+"school.featureUnavailable" = "현재 소속 학교에서는 이 기능을 사용할 수 없습니다.";
+"network.featureDisabled" = "이 기능은 아직 활성화되지 않았습니다";
 "login.account" = "계정";
 "login.accountPlaceholder" = "캠퍼스 계정을 입력하세요";
 "login.password" = "비밀번호";
@@ -1246,8 +1257,8 @@
 "collection.borrowLabel" = "대출: ";
 "collection.returnLabel" = "반납일: ";
 "collection.renewCount" = "연장: ";
-
 // MARK: - Grade
+"grade.currentYearUnavailable" = "현재 학년의 성적은 아직 조회할 수 없습니다";
 "grade.loading" = "성적 로딩 중……";
 "grade.emptyTitle" = "성적 데이터 없음";
 "grade.emptyMsg" = "나중에 다시 시도하세요";
@@ -1378,13 +1389,11 @@
 "deleteAccount.confirmDialog" = "되돌릴 수 없는 계정 삭제를 실행하시겠습니까?";
 "deleteAccount.proceed" = "삭제 진행";
 "deleteAccount.verifyNote" = "비밀번호와 계정 상태 확인 후 로그아웃됩니다.";
-
 // MARK: - Download Data
 "downloadData.title" = "데이터 다운로드";
 "downloadData.startExport" = "내보내기 시작";
 "downloadData.refreshStatus" = "상태 새로고침";
 "downloadData.getURL" = "다운로드 URL 가져오기";
-
 // MARK: - Feedback
 "feedback.title" = "도움말 및 피드백";
 "feedback.type" = "유형";
@@ -1393,13 +1402,11 @@
 "feedback.contactPlaceholder" = "이메일 / 전화 (선택)";
 "feedback.submit" = "제출";
 "feedback.done" = "완료";
-
 // MARK: - Login Record
 "loginRecord.title" = "로그인 기록";
 "loginRecord.loading" = "로그인 기록 로딩 중……";
 "loginRecord.emptyTitle" = "로그인 기록 없음";
 "loginRecord.emptyMsg" = "최근 로그인 기록 없음";
-
 // MARK: - Privacy
 "privacy.title" = "개인정보 설정";
 "privacy.faculty" = "학과 공개";
@@ -1412,11 +1419,9 @@
 "privacy.cache" = "학사 데이터 캐시";
 "privacy.robotsIndex" = "검색 엔진 색인 허용";
 "privacy.loading" = "로딩 중……";
-
 // MARK: - Common
 "common.notice" = "알림";
 "common.understood" = "확인";
-
 "schedule.loadFailed" = "시간표 로드 실패";
 "card.loadFailed" = "캠퍼스 카드 로드 실패";
 "card.lostSuccess" = "분실 신고 완료. 빠른 시일 내에 서비스 센터를 방문하세요.";
@@ -1526,7 +1531,7 @@
 "common.hidePassword" = "비밀번호 숨기기";
 "common.retryAfterSeconds" = "%d초 후 다시 시도";
 "passwordSheet.verificationTitle" = "보안 확인";
-"login.mockCredentialsHint" = "데모 모드 계정: gdeiassistant, 비밀번호: gdeiassistant";
+"login.mockCredentialsHint" = "데모 모드 계정: %@, 비밀번호: %@";
 "photograph.emptyCategoryMessage" = "현재 카테고리에 아직 게시물이 없습니다. 첫 번째 캠퍼스 사진을 올려보세요.";
 "photograph.myEmptyFilteredMessage" = "현재 카테고리에 아직 게시물이 없습니다.";
 "auth.repositoryNotConfigured" = "인증 저장소가 구성되지 않았습니다";
@@ -1740,7 +1745,6 @@
 "schedule.mapper.firstTerm" = "1학기";
 "schedule.mapper.secondTerm" = "2학기";
 "schedule.mapper.academicYear" = "%d-%d학년도 %@";
-
 "profile.campusCredential" = "캠퍼스 자격정보 관리";
 "login.campusCredentialConsentText" = "저는 캠퍼스 인증, 빠른 인증, 캠퍼스 데이터 조회 및 학교 시스템과의 필요한 세션 동기화를 위해 필요한 범위 내에서 학교 계정 자격정보가 처리되는 것에 별도로 동의합니다.";
 "login.campusCredentialConsentRequired" = "로그인하기 전에 캠퍼스 자격정보 동의를 확인해 주세요";
@@ -1853,18 +1857,15 @@
 "social.error.invalidRequest" = "잘못된 요청입니다";
 "social.error.clientMessageConflict" = "메시지 충돌이 발생했습니다. 새로고침 후 다시 시도하세요";
 "social.error.rateLimited" = "요청이 너무 많습니다. 잠시 후 다시 시도하세요";
-
 "home.commonServices" = "자주 쓰는 서비스";
 "home.allFunctions" = "전체 기능";
 "home.scheduleAction" = "시간표 보기";
 "home.weekUnknown.title" = "오늘 수업을 표시할 수 없습니다";
 "home.weekUnknown.message" = "학교의 현재 수업 주차를 알 수 없습니다. 시간표에서 모든 주차의 수업을 볼 수 있습니다.";
-
 "home.greeting.named" = "안녕하세요, %@";
 "home.greeting.default" = "오늘의 캠퍼스 수첩";
 "home.editorial.subtitle" = "광둥제이사범학원 · 캠퍼스 저널";
 "home.footer.colophon" = "영남 서원 · 캠퍼스 에디션";
-
 /* Home and timetable redesign */
 "home.schedule.headline.none" = "오늘 수업이 없습니다";
 "home.schedule.headline.one" = "오늘 1교시, 첫 수업은 %@";
@@ -1907,7 +1908,6 @@
 "home.todoLoading" = "할 일을 불러오는 중";
 "login.brandName" = "광둥이사 도우미";
 "login.brandSubtitle" = "캠퍼스 서비스 · 시간표 · 성적 · 생활";
-
 /* Mobile design v4 — Study, PE guide & Next Class */
 "feature.pe" = "체력 측정";
 "homeEntry.pe.subtitle" = "WeChat에서 학교 체력 측정 시스템을 열어 확인";

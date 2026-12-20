@@ -20,7 +20,7 @@ final class AuthManager: ObservableObject {
     private var authRepository: (any AuthRepository)?
     private var dataSourceModeProvider: (() -> DataSourceMode)?
     private var onSessionEnded: (() -> Void)?
-    private var cachedToken: String?
+    private var cachedSession: StoredSession?
 
     init(tokenStorage: TokenStorage, sessionState: SessionState) {
         self.tokenStorage = tokenStorage
@@ -45,24 +45,31 @@ final class AuthManager: ObservableObject {
         dataSourceModeProvider?() ?? .remote
     }
 
+    var hasNonDefaultSchool: Bool {
+        currentSession()?.school.isDefault == false
+    }
+
     func currentToken() -> String? {
-        if let cachedToken {
-            return cachedToken
-        }
+        currentSession()?.token
+    }
 
-        guard let token = try? tokenStorage.loadToken() else {
-            return nil
-        }
+    private func currentSession() -> StoredSession? {
+        if let cachedSession { return cachedSession }
+        guard let value = try? tokenStorage.loadToken() else { return nil }
+        cachedSession = try? StoredSession.decode(value)
+        return cachedSession
+    }
 
-        cachedToken = token
-        return token
+    func fetchSchools() async throws -> [LoginSchool] {
+        guard let authRepository else { throw AuthManagerError.repositoryNotConfigured }
+        return try await authRepository.fetchSchools()
     }
 
     func restoreSession() async {
         sessionState.beginRestoringSession()
         defer { sessionState.isRestoringSession = false }
 
-        guard let token = currentToken(), !token.isEmpty else {
+        guard let session = currentSession(), !session.token.isEmpty else {
             sessionState.markLoggedOut()
             return
         }
@@ -73,9 +80,11 @@ final class AuthManager: ObservableObject {
         }
 
         do {
-            let profile = try await repository.fetchProfile()
-            sessionState.markLoggedIn(user: profile)
+            let profile = try await repository.fetchProfile(school: session.school)
+            guard cachedSession?.token == session.token else { return }
+            sessionState.markLoggedIn(user: profile, school: session.school)
         } catch {
+            guard cachedSession?.token == session.token else { return }
             if case NetworkError.unauthorized = error {
                 handleUnauthorized()
             } else {
@@ -90,23 +99,28 @@ final class AuthManager: ObservableObject {
     func login(
         username: String,
         password: String,
+        school: SchoolAccess = .gdei,
         consentMetadata: CampusCredentialConsentMetadata? = nil
     ) async throws -> UserProfile {
         guard let repository = authRepository else {
             throw AuthManagerError.repositoryNotConfigured
         }
 
-        let request = LoginRequest(username: username, password: password, consentMetadata: consentMetadata)
+        let request = LoginRequest(
+            username: username, password: password, school: school, consentMetadata: consentMetadata
+        )
         let response = try await repository.login(request: request)
-        try tokenStorage.saveToken(response.token)
-        cachedToken = response.token
+        let session = StoredSession(token: response.token, school: school)
+        try tokenStorage.saveToken(session.encoded())
+        cachedSession = session
 
         do {
-            let profile = try await repository.fetchProfile()
-            sessionState.markLoggedIn(user: profile)
+            let profile = try await repository.fetchProfile(school: school)
+            guard cachedSession?.token == session.token else { throw CancellationError() }
+            sessionState.markLoggedIn(user: profile, school: school)
             return profile
         } catch {
-            clearToken()
+            if cachedSession?.token == session.token { clearToken() }
             throw error
         }
     }
@@ -121,7 +135,7 @@ final class AuthManager: ObservableObject {
 
     func clearToken() {
         try? tokenStorage.deleteToken()
-        cachedToken = nil
+        cachedSession = nil
         onSessionEnded?()
     }
 

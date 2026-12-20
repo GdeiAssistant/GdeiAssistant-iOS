@@ -22,12 +22,14 @@ struct AppRootView: View {
             Group {
                 if hasTestRuntimeOverride {
                     testRuntimeOverrideView
+                        .id(sessionState.sessionGeneration)
                 } else if hasBootstrapTimedOut && sessionState.isRestoringSession {
                     startupFallbackView
                 } else if sessionState.isRestoringSession {
                     DSLoadingView(text: localizedString("startup.restoringSession"))
                 } else if sessionState.isLoggedIn {
                     MainTabView(container: container)
+                        .id(sessionState.sessionGeneration)
                 } else {
                     LocalModeRootView(container: container, localMode: container.localMode)
                 }

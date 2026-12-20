@@ -41,12 +41,15 @@ struct DatingView: View {
                 await viewModel.refresh()
             }
 
-            DSPublishFloatingButton(
-                systemImage: "plus",
-                accessibilityLabel: localizedString("dating.publish"),
-                accessibilityIdentifier: "dating.publishEntry"
-            ) {
-                isPublishPresented = true
+            // Publishing requires a faculty from the GDEI-only catalogue.
+            if container.sessionState.school?.isDefault != false {
+                DSPublishFloatingButton(
+                    systemImage: "plus",
+                    accessibilityLabel: localizedString("dating.publish"),
+                    accessibilityIdentifier: "dating.publishEntry"
+                ) {
+                    isPublishPresented = true
+                }
             }
         }
         .navigationTitle(localizedString("dating.title"))

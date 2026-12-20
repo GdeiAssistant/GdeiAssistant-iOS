@@ -14,6 +14,7 @@ final class GradeViewModel: ObservableObject {
     @Published var report: GradeReport?
     @Published var isLoading = false
     @Published var errorMessage: String?
+    @Published private(set) var unavailableMessage: String?
 
     private let repository: any GradeRepository
 
@@ -39,6 +40,7 @@ final class GradeViewModel: ObservableObject {
     private var loadGeneration = 0
 
     func loadGrades(yearIndex: Int?) async {
+        guard unavailableMessage == nil else { return }
         loadGeneration += 1
         let generation = loadGeneration
         isLoading = true
@@ -54,6 +56,10 @@ final class GradeViewModel: ObservableObject {
             selectedYear = fetched.selectedYear
             let preferredTerm = fetched.terms.first(where: { $0.id == selectedTermID && !$0.items.isEmpty })?.id
             selectedTermID = preferredTerm ?? fetched.terms.first(where: { !$0.items.isEmpty })?.id ?? "1"
+        } catch NetworkError.gradeYearUnavailable {
+            guard generation == loadGeneration, !Task.isCancelled else { return }
+            report = nil
+            unavailableMessage = NetworkError.gradeYearUnavailable.errorDescription
         } catch {
             guard generation == loadGeneration, !Task.isCancelled else { return }
             report = nil

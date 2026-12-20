@@ -220,6 +220,17 @@
 "schedule.weekday.sun" = "日曜日";
 "schedule.weekday.unknown" = "不明";
 
+"login.school.label" = "学校";
+"login.school.choose" = "学校を選択";
+"login.school.experimental" = "試験運用中";
+"login.school.limited" = "この学校の学内サービスは成績と学生用時間割の確認に限られます。";
+"login.school.signInOnly" = "現在、この学校ではログインのみ可能です。教務情報は確認できません。";
+"login.school.reselect" = "この学校は現在利用できません。学校を選び直してください。";
+"login.school.removed" = "この学校は現在利用できません。既定の学校のみログインできます。";
+"login.school.importHint" = "この学校のログイン機能は試験運用中です。ログインせずに時間割を取り込むこともできます。";
+"school.unavailableTitle" = "利用できない機能";
+"school.featureUnavailable" = "お使いの学校ではこの機能は利用できません。";
+"network.featureDisabled" = "この機能は有効になっていません";
 "login.account" = "アカウント";
 "login.accountPlaceholder" = "学内アカウントを入力";
 "login.password" = "パスワード";
@@ -1246,8 +1257,8 @@
 "collection.borrowLabel" = "貸出：";
 "collection.returnLabel" = "返却期限：";
 "collection.renewCount" = "延長：";
-
 // MARK: - Grade
+"grade.currentYearUnavailable" = "現在の学年の成績はまだ照会できません";
 "grade.loading" = "成績を読み込み中……";
 "grade.emptyTitle" = "成績データなし";
 "grade.emptyMsg" = "後で再試行してください";
@@ -1378,13 +1389,11 @@
 "deleteAccount.confirmDialog" = "元に戻せないアカウント削除を実行しますか？";
 "deleteAccount.proceed" = "削除を続行";
 "deleteAccount.verifyNote" = "パスワードとアカウント状態を確認後、ログアウトされます。";
-
 // MARK: - Download Data
 "downloadData.title" = "データダウンロード";
 "downloadData.startExport" = "エクスポート開始";
 "downloadData.refreshStatus" = "状態を更新";
 "downloadData.getURL" = "ダウンロードURL取得";
-
 // MARK: - Feedback
 "feedback.title" = "ヘルプ・フィードバック";
 "feedback.type" = "種類";
@@ -1393,13 +1402,11 @@
 "feedback.contactPlaceholder" = "メール / 電話（任意）";
 "feedback.submit" = "送信";
 "feedback.done" = "完了";
-
 // MARK: - Login Record
 "loginRecord.title" = "ログイン履歴";
 "loginRecord.loading" = "ログイン履歴を読み込み中……";
 "loginRecord.emptyTitle" = "ログイン履歴なし";
 "loginRecord.emptyMsg" = "最近のログイン履歴はありません";
-
 // MARK: - Privacy
 "privacy.title" = "プライバシー設定";
 "privacy.faculty" = "学部を公開";
@@ -1412,11 +1419,9 @@
 "privacy.cache" = "教務データをキャッシュ";
 "privacy.robotsIndex" = "検索エンジンのインデックスを許可";
 "privacy.loading" = "読み込み中……";
-
 // MARK: - Common
 "common.notice" = "お知らせ";
 "common.understood" = "了解";
-
 "schedule.loadFailed" = "時間割の読み込みに失敗しました";
 "card.loadFailed" = "学生証データの読み込みに失敗しました";
 "card.lostSuccess" = "学生証の紛失届を提出しました。早めにサービスセンターへ。";
@@ -1526,7 +1531,7 @@
 "common.hidePassword" = "パスワードを非表示";
 "common.retryAfterSeconds" = "%d秒後に再試行";
 "passwordSheet.verificationTitle" = "セキュリティ確認";
-"login.mockCredentialsHint" = "デモモードアカウント：gdeiassistant、パスワード：gdeiassistant";
+"login.mockCredentialsHint" = "デモモードアカウント：%@、パスワード：%@";
 "photograph.emptyCategoryMessage" = "このカテゴリにはまだ投稿がありません。最初のキャンパス写真を投稿しましょう。";
 "photograph.myEmptyFilteredMessage" = "現在のカテゴリにはまだ投稿がありません。";
 "auth.repositoryNotConfigured" = "認証リポジトリが設定されていません";
@@ -1740,7 +1745,6 @@
 "schedule.mapper.firstTerm" = "前期";
 "schedule.mapper.secondTerm" = "後期";
 "schedule.mapper.academicYear" = "%d-%d年度 %@";
-
 "profile.campusCredential" = "学内資格情報の管理";
 "login.campusCredentialConsentText" = "私は、学内認証、クイック認証、学内データ照会、および学校システムとの必要なセッション同期のために、必要な範囲で学内アカウント資格情報が処理されることに個別に同意します。";
 "login.campusCredentialConsentRequired" = "ログインする前に学内資格情報への同意を確認してください";
@@ -1853,18 +1857,15 @@
 "social.error.invalidRequest" = "無効なリクエストです";
 "social.error.clientMessageConflict" = "メッセージが競合しました。更新して再試行してください";
 "social.error.rateLimited" = "操作が多すぎます。しばらくしてから再試行してください";
-
 "home.commonServices" = "よく使うサービス";
 "home.allFunctions" = "すべての機能";
 "home.scheduleAction" = "時間割を見る";
 "home.weekUnknown.title" = "今日の授業を表示できません";
 "home.weekUnknown.message" = "この学校の現在の授業週は不明です。時間割ではすべての週の授業を確認できます。";
-
 "home.greeting.named" = "こんにちは、%@";
 "home.greeting.default" = "今日のキャンパス手帖";
 "home.editorial.subtitle" = "広東第二師範学院 · キャンパスノート";
 "home.footer.colophon" = "嶺南書院 · キャンパス版";
-
 /* Home and timetable redesign */
 "home.schedule.headline.none" = "今日は授業がありません";
 "home.schedule.headline.one" = "今日は1コマ、最初は%@";
@@ -1907,7 +1908,6 @@
 "home.todoLoading" = "やることを読み込み中";
 "login.brandName" = "広東二師アシスタント";
 "login.brandSubtitle" = "キャンパスサービス · 時間割 · 成績 · 生活";
-
 /* Mobile design v4 — Study, PE guide & Next Class */
 "feature.pe" = "体力測定";
 "homeEntry.pe.subtitle" = "WeChatで学校の体力測定システムを開いて確認";

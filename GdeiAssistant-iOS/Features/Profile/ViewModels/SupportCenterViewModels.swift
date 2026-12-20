@@ -139,10 +139,12 @@ final class AvatarEditViewModel: ObservableObject {
 
     private let repository: any AccountCenterRepository
     private let sessionState: SessionState
+    private let sessionGeneration: Int
 
     init(repository: any AccountCenterRepository, sessionState: SessionState) {
         self.repository = repository
         self.sessionState = sessionState
+        self.sessionGeneration = sessionState.sessionGeneration
     }
 
     // No actor-bound cleanup. Avoid the iOS 26.2 MainActor isolated-deinit
@@ -153,8 +155,7 @@ final class AvatarEditViewModel: ObservableObject {
         isLoading = true
         defer { isLoading = false }
         do {
-            avatarState = try await repository.fetchAvatarState()
-            updateSessionAvatarURL(avatarState.url)
+            apply(try await repository.fetchAvatarState())
         } catch {
             submitState = .failure((error as? LocalizedError)?.errorDescription ?? localizedString("avatar.loadFailed"))
         }
@@ -163,8 +164,7 @@ final class AvatarEditViewModel: ObservableObject {
     func uploadAvatar(_ avatar: UploadImageAsset) async {
         submitState = .submitting
         do {
-            avatarState = try await repository.uploadAvatar(avatar)
-            updateSessionAvatarURL(avatarState.url)
+            apply(try await repository.uploadAvatar(avatar))
             submitState = .success(localizedString("avatar.updateSuccess"))
         } catch {
             submitState = .failure((error as? LocalizedError)?.errorDescription ?? localizedString("avatar.updateFailed"))
@@ -174,21 +174,22 @@ final class AvatarEditViewModel: ObservableObject {
     func deleteAvatar() async {
         submitState = .submitting
         do {
-            avatarState = try await repository.deleteAvatar()
-            updateSessionAvatarURL(avatarState.url)
+            apply(try await repository.deleteAvatar())
             submitState = .success(localizedString("avatar.deleteSuccess"))
         } catch {
             submitState = .failure((error as? LocalizedError)?.errorDescription ?? localizedString("avatar.deleteFailed"))
         }
     }
 
-    private func updateSessionAvatarURL(_ url: String?) {
+    private func apply(_ state: AvatarState) {
+        guard sessionGeneration == sessionState.sessionGeneration else { return }
+        avatarState = state
         guard let currentUser = sessionState.currentUser else { return }
         sessionState.currentUser = UserProfile(
             id: currentUser.id,
             username: currentUser.username,
             nickname: currentUser.nickname,
-            avatarURL: url ?? "",
+            avatarURL: state.url ?? "",
             college: currentUser.college,
             major: currentUser.major,
             grade: currentUser.grade,

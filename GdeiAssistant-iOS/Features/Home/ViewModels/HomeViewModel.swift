@@ -14,6 +14,9 @@ final class HomeViewModel: ObservableObject {
     @Published private(set) var isChecklistLoading = false
     @Published private(set) var todayDate: Date
 
+    let school: SchoolAccess
+    @Published private(set) var scheduleUnavailable = false
+
     private var scheduleRepository: any ScheduleRepository
     private var messagesRepository: (any MessagesRepository)?
     private var deliveryRepository: (any DeliveryRepository)?
@@ -30,8 +33,11 @@ final class HomeViewModel: ObservableObject {
     private var sectionTimesLoadFailed = false
     private var isHomeVisible = false
     private var checklistLoaded = false
+    private var sessionObservation: AnyCancellable?
+    private var sessionEnded = false
 
     init(
+        school: SchoolAccess = .gdei,
         scheduleRepository: any ScheduleRepository,
         messagesRepository: (any MessagesRepository)? = nil,
         deliveryRepository: (any DeliveryRepository)? = nil,
@@ -41,18 +47,26 @@ final class HomeViewModel: ObservableObject {
             try await Task.sleep(nanoseconds: UInt64(ceil(interval * 1_000_000_000)))
         }
     ) {
+        self.school = school
         self.scheduleRepository = scheduleRepository
         self.messagesRepository = messagesRepository
         self.deliveryRepository = deliveryRepository
         self.now = now
         self.sleep = sleep
-        self.sectionTimes = scheduleRepository.cachedSectionTimes
+        self.sectionTimes = school.isDefault ? scheduleRepository.cachedSectionTimes : nil
         self.todayDate = now()
     }
 
     // No actor-bound cleanup. Avoid the iOS 26.2 MainActor isolated-deinit
     // back-deployment crash on synchronous release (swiftlang/swift#87316).
     nonisolated deinit {}
+
+    func observeSessionEnd(_ session: SessionState) {
+        sessionObservation = session.$sessionGeneration.dropFirst().first().sink { [weak self] _ in
+            self?.sessionEnded = true
+            self?.clearSessionState()
+        }
+    }
 
     func updateRepository(_ scheduleRepository: any ScheduleRepository) {
         updateRepositories(
@@ -68,21 +82,27 @@ final class HomeViewModel: ObservableObject {
         deliveryRepository: (any DeliveryRepository)?
     ) {
         self.scheduleRepository = scheduleRepository
+        self.messagesRepository = messagesRepository
+        self.deliveryRepository = deliveryRepository
+        clearSessionState()
+        sectionTimes = school.isDefault ? scheduleRepository.cachedSectionTimes : nil
+    }
+
+    private func clearSessionState() {
         scheduleLoadGeneration += 1
         sectionTimesLoadGeneration += 1
         sectionTimesLoadTask?.cancel()
         sectionTimesLoadTask = nil
         loadedScheduleDay = nil
         currentSchedule = nil
-        sectionTimes = scheduleRepository.cachedSectionTimes
+        sectionTimes = nil
+        scheduleUnavailable = false
         sectionTimesLoadFailed = false
         cancelNextCourseEndTimer()
         isScheduleLoading = false
         scheduleLoadFailed = false
         scheduleWeekUnknown = false
 
-        self.messagesRepository = messagesRepository
-        self.deliveryRepository = deliveryRepository
         checklistLoadGeneration += 1
         checklistLoadTask?.cancel()
         checklistLoadTask = nil
@@ -119,8 +139,9 @@ final class HomeViewModel: ObservableObject {
     }
 
     func handleAppear() {
+        guard !sessionEnded else { return }
         isHomeVisible = true
-        if sectionTimes == nil, let cached = scheduleRepository.cachedSectionTimes {
+        if school.isDefault, sectionTimes == nil, let cached = scheduleRepository.cachedSectionTimes {
             sectionTimes = cached
             sectionTimesLoadFailed = false
         }
@@ -192,6 +213,7 @@ final class HomeViewModel: ObservableObject {
     }
 
     private func loadSectionTimesIfNeeded() async {
+        guard !sessionEnded, school.isDefault, !scheduleUnavailable else { return }
         if let cached = scheduleRepository.cachedSectionTimes {
             sectionTimes = cached
             sectionTimesLoadFailed = false
@@ -241,6 +263,7 @@ final class HomeViewModel: ObservableObject {
     var scheduleLoadedDay: Date? { loadedScheduleDay }
 
     func loadTodaySchedule() async {
+        guard !sessionEnded, school.allows(.schedule), !scheduleUnavailable else { return }
         scheduleLoadGeneration += 1
         let generation = scheduleLoadGeneration
         let currentNow = now()
@@ -270,6 +293,9 @@ final class HomeViewModel: ObservableObject {
             currentSchedule = result
             loadedScheduleDay = requestedDay
             rescheduleNextCourseEndTimer()
+        } catch NetworkError.schoolFeatureUnavailable {
+            guard generation == scheduleLoadGeneration, !Task.isCancelled else { return }
+            scheduleUnavailable = true
         } catch CurrentScheduleError.weekUnknown {
             guard generation == scheduleLoadGeneration, !Task.isCancelled else { return }
             loadedScheduleDay = nil
@@ -289,7 +315,7 @@ final class HomeViewModel: ObservableObject {
     }
 
     func refreshChecklist() async {
-        guard !Task.isCancelled else { return }
+        guard !sessionEnded, !Task.isCancelled else { return }
         checklistLoadGeneration += 1
         let generation = checklistLoadGeneration
         checklistLoadTask?.cancel()

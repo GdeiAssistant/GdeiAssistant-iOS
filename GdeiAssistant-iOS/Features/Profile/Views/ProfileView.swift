@@ -14,6 +14,12 @@ struct ProfileView: View {
         _viewModel = StateObject(wrappedValue: viewModel)
     }
 
+    private var accountEntries: [ProfileMenuEntry] {
+        ProfileMenuEntry.accountFunctionEntries.filter {
+            $0.screen != .deleteAccount || container.sessionState.school?.isDefault != false
+        }
+    }
+
     var body: some View {
         NavigationStack {
             Group {
@@ -95,9 +101,9 @@ struct ProfileView: View {
                 }
 
                 profileSection(title: localizedString("profile.accountFunctions", locale: locale.identifier)) {
-                    ForEach(Array(ProfileMenuEntry.accountFunctionEntries.enumerated()), id: \.element.id) { index, entry in
+                    ForEach(Array(accountEntries.enumerated()), id: \.element.id) { index, entry in
                         menuRow(for: entry)
-                        if index < ProfileMenuEntry.accountFunctionEntries.count - 1 {
+                        if index < accountEntries.count - 1 {
                             DSHairlineDivider()
                         }
                     }
@@ -130,6 +136,7 @@ struct ProfileView: View {
                         )
                 }
                 .buttonStyle(DSPressableButtonStyle())
+                .accessibilityIdentifier("profile.logout")
             }
             .padding(.horizontal, DSSpacing.lg)
             .padding(.top, DSSpacing.sm)
@@ -209,14 +216,16 @@ struct ProfileView: View {
                 activeEditor = .birthday
             }
             DSHairlineDivider()
-            editableRow(title: localizedString("profile.faculty", locale: locale.identifier), value: viewModel.displayText(profile.collegeDisplayName(localeIdentifier: locale.identifier), fallback: localizedString("profile.notSelected", locale: locale.identifier))) {
-                activeEditor = .college
+            if container.sessionState.school?.isDefault != false {
+                editableRow(title: localizedString("profile.faculty", locale: locale.identifier), value: viewModel.displayText(profile.collegeDisplayName(localeIdentifier: locale.identifier), fallback: localizedString("profile.notSelected", locale: locale.identifier))) {
+                    activeEditor = .college
+                }
+                DSHairlineDivider()
+                editableRow(title: localizedString("profile.major", locale: locale.identifier), value: viewModel.displayText(profile.majorDisplayName(localeIdentifier: locale.identifier), fallback: localizedString("profile.notSelected", locale: locale.identifier))) {
+                    activeEditor = .major
+                }
+                DSHairlineDivider()
             }
-            DSHairlineDivider()
-            editableRow(title: localizedString("profile.major", locale: locale.identifier), value: viewModel.displayText(profile.majorDisplayName(localeIdentifier: locale.identifier), fallback: localizedString("profile.notSelected", locale: locale.identifier))) {
-                activeEditor = .major
-            }
-            DSHairlineDivider()
             editableRow(title: localizedString("profile.enrollment", locale: locale.identifier), value: viewModel.displayText(profile.grade, fallback: localizedString("profile.notSelected", locale: locale.identifier))) {
                 activeEditor = .grade
             }

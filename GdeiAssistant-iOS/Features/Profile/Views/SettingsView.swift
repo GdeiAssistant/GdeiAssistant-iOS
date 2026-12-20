@@ -9,6 +9,12 @@ struct SettingsView: View {
         _viewModel = StateObject(wrappedValue: viewModel)
     }
 
+    private var dataEntries: [SettingsMenuEntry] {
+        SettingsMenuEntry.dataEntries.filter {
+            $0.screen != .deleteAccount || container.sessionState.school?.isDefault != false
+        }
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.lg) {
@@ -38,9 +44,9 @@ struct SettingsView: View {
                 }
 
                 settingsSection(title: localizedString("settings.section.data", locale: locale.identifier)) {
-                    ForEach(Array(SettingsMenuEntry.dataEntries.enumerated()), id: \.element.id) { index, entry in
+                    ForEach(Array(dataEntries.enumerated()), id: \.element.id) { index, entry in
                         settingsRow(for: entry)
-                        if index < SettingsMenuEntry.dataEntries.count - 1 {
+                        if index < dataEntries.count - 1 {
                             DSHairlineDivider()
                         }
                     }

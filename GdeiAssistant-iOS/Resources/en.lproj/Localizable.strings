@@ -220,6 +220,17 @@
 "schedule.weekday.sun" = "Sunday";
 "schedule.weekday.unknown" = "Unknown";
 
+"login.school.label" = "School";
+"login.school.choose" = "Choose a school";
+"login.school.experimental" = "Experimental";
+"login.school.limited" = "Campus services are limited to grades and student timetables.";
+"login.school.signInOnly" = "Sign-in only. Academic services are unavailable for this school.";
+"login.school.reselect" = "This school is unavailable. Please choose a school again.";
+"login.school.removed" = "This school is unavailable. Only the default school is available for sign-in.";
+"login.school.importHint" = "Sign-in for this school is experimental. You can import your timetable without signing in.";
+"school.unavailableTitle" = "Feature unavailable";
+"school.featureUnavailable" = "This feature is unavailable for your school.";
+"network.featureDisabled" = "This feature is not enabled";
 "login.account" = "Account";
 "login.accountPlaceholder" = "Enter campus account";
 "login.password" = "Password";
@@ -1246,8 +1257,8 @@
 "collection.borrowLabel" = "Borrowed: ";
 "collection.returnLabel" = "Due: ";
 "collection.renewCount" = "Renewals: ";
-
 // MARK: - Grade
+"grade.currentYearUnavailable" = "Grades are not available for the current academic year";
 "grade.loading" = "Loading grades……";
 "grade.emptyTitle" = "No grade data";
 "grade.emptyMsg" = "Please try again later";
@@ -1378,13 +1389,11 @@
 "deleteAccount.confirmDialog" = "Confirm irreversible account deletion?";
 "deleteAccount.proceed" = "Proceed";
 "deleteAccount.verifyNote" = "Password and account status will be verified first.";
-
 // MARK: - Download Data
 "downloadData.title" = "Download Data";
 "downloadData.startExport" = "Start Export";
 "downloadData.refreshStatus" = "Refresh Status";
 "downloadData.getURL" = "Get Download URL";
-
 // MARK: - Feedback
 "feedback.title" = "Help & Feedback";
 "feedback.type" = "Type";
@@ -1393,13 +1402,11 @@
 "feedback.contactPlaceholder" = "Email / Phone (optional)";
 "feedback.submit" = "Submit";
 "feedback.done" = "Done";
-
 // MARK: - Login Record
 "loginRecord.title" = "Login Records";
 "loginRecord.loading" = "Loading login records……";
 "loginRecord.emptyTitle" = "No login records";
 "loginRecord.emptyMsg" = "No recent login records";
-
 // MARK: - Privacy
 "privacy.title" = "Privacy Settings";
 "privacy.faculty" = "Show faculty";
@@ -1412,11 +1419,9 @@
 "privacy.cache" = "Cache academic data";
 "privacy.robotsIndex" = "Allow search engine indexing";
 "privacy.loading" = "Loading……";
-
 // MARK: - Common
 "common.notice" = "Notice";
 "common.understood" = "Got it";
-
 "schedule.loadFailed" = "Failed to load schedule";
 "card.loadFailed" = "Failed to load campus card";
 "card.lostSuccess" = "Card reported lost. Please visit the service center soon.";
@@ -1526,7 +1531,7 @@
 "common.hidePassword" = "Hide password";
 "common.retryAfterSeconds" = "Retry in %d s";
 "passwordSheet.verificationTitle" = "Security Verification";
-"login.mockCredentialsHint" = "Demo account: gdeiassistant, password: gdeiassistant";
+"login.mockCredentialsHint" = "Demo account: %@, password: %@";
 "photograph.emptyCategoryMessage" = "There is no content in this category yet. Publish the first campus photo.";
 "photograph.myEmptyFilteredMessage" = "No posts yet in the current category.";
 "auth.repositoryNotConfigured" = "Authentication repository is not configured";
@@ -1740,7 +1745,6 @@
 "schedule.mapper.firstTerm" = "First Semester";
 "schedule.mapper.secondTerm" = "Second Semester";
 "schedule.mapper.academicYear" = "%d-%d Academic Year %@";
-
 "profile.campusCredential" = "Campus Credential Management";
 "login.campusCredentialConsentText" = "I have read and separately agree that the platform may process my campus account credential within the necessary scope for campus identity verification, quick authentication, campus data queries, and required session synchronization with school systems.";
 "login.campusCredentialConsentRequired" = "Please confirm the standalone campus credential consent before logging in.";
@@ -1853,18 +1857,15 @@
 "social.error.invalidRequest" = "Invalid request";
 "social.error.clientMessageConflict" = "Message conflict. Refresh and try again";
 "social.error.rateLimited" = "Too many requests. Please try later";
-
 "home.commonServices" = "Common Services";
 "home.allFunctions" = "All Functions";
 "home.scheduleAction" = "View schedule";
 "home.weekUnknown.title" = "Today's classes can't be shown";
 "home.weekUnknown.message" = "The current teaching week isn't known for your school. The timetable lists classes for all weeks.";
-
 "home.greeting.named" = "Hello, %@";
 "home.greeting.default" = "Campus Journal";
 "home.editorial.subtitle" = "Guangdong University of Education";
 "home.footer.colophon" = "Lingnan Academy · Campus Edition";
-
 /* Home and timetable redesign */
 "home.schedule.headline.none" = "No classes today";
 "home.schedule.headline.one" = "1 class today, the first in %@";
@@ -1907,7 +1908,6 @@
 "home.todoLoading" = "Loading to-dos";
 "login.brandName" = "GdeiAssistant";
 "login.brandSubtitle" = "Campus Services · Schedule · Grades · Life";
-
 /* Mobile design v4 — Study, PE guide & Next Class */
 "feature.pe" = "PE Scores";
 "homeEntry.pe.subtitle" = "Open the school PE system in WeChat to view results";

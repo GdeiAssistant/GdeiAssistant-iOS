@@ -172,6 +172,9 @@ final class AppContainer: ObservableObject {
             tokenProvider: { [weak authManager] in
                 authManager?.currentToken()
             },
+            isOtherSchool: { [weak authManager] in
+                authManager?.hasNonDefaultSchool ?? false
+            },
             onUnauthorized: { [weak authManager] in
                 authManager?.handleUnauthorized()
             }
@@ -324,16 +327,22 @@ final class AppContainer: ObservableObject {
     }
 
     func makeHomeViewModel() -> HomeViewModel {
-        coreAssembly.makeHomeViewModel(
+        let home = coreAssembly.makeHomeViewModel(
+            school: sessionState.school ?? .gdei,
             scheduleRepository: scheduleRepository,
             messagesRepository: messagesRepository,
             deliveryRepository: deliveryRepository
         )
+        home.observeSessionEnd(sessionState)
+        return home
     }
 
     // Campus services
     func makeScheduleViewModel(initialSectionTimes: SectionTimes? = nil) -> ScheduleViewModel {
-        campusServicesAssembly.makeScheduleViewModel(initialSectionTimes: initialSectionTimes)
+        campusServicesAssembly.makeScheduleViewModel(
+            initialSectionTimes: initialSectionTimes,
+            usesDefaultSectionTimes: sessionState.school?.isDefault ?? true
+        )
     }
     func makeGradeViewModel() -> GradeViewModel { campusServicesAssembly.makeGradeViewModel() }
     func makeCardViewModel() -> CardViewModel { campusServicesAssembly.makeCardViewModel() }
@@ -381,6 +390,7 @@ final class AppContainer: ObservableObject {
     func makeCampusCredentialViewModel() -> CampusCredentialViewModel { profileAssembly.makeCampusCredentialViewModel() }
     func makeMessagesViewModel() -> MessagesViewModel {
         profileAssembly.makeMessagesViewModel(
+            school: sessionState.school ?? .gdei,
             newsRepository: campusServicesAssembly.newsRepository,
             socialRepository: socialAssembly.socialRepository
         )

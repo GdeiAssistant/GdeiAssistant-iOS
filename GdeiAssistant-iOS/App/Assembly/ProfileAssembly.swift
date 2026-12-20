@@ -58,7 +58,15 @@ struct ProfileAssembly {
     // MARK: - ViewModel Factories
 
     func makeProfileViewModel(sessionState: SessionState) -> ProfileViewModel {
-        ProfileViewModel(repository: profileRepository, sessionState: sessionState)
+        #if DEBUG
+        if environment.dataSourceMode == .mock, sessionState.school?.id == MockLoginSchools.second.id {
+            return ProfileViewModel(
+                repository: MockProfileRepository(profile: MockLoginSchools.profile),
+                sessionState: sessionState
+            )
+        }
+        #endif
+        return ProfileViewModel(repository: profileRepository, sessionState: sessionState)
     }
 
     func makeSettingsViewModel(environment: AppEnvironment, preferences: UserPreferences) -> SettingsViewModel {
@@ -90,7 +98,15 @@ struct ProfileAssembly {
     }
 
     func makeAvatarEditViewModel(sessionState: SessionState) -> AvatarEditViewModel {
-        AvatarEditViewModel(repository: accountCenterRepository, sessionState: sessionState)
+        #if DEBUG
+        if environment.dataSourceMode == .mock, sessionState.school?.isDefault == false {
+            return AvatarEditViewModel(
+                repository: MockAccountCenterRepository(avatarURL: sessionState.currentUser?.avatarURL),
+                sessionState: sessionState
+            )
+        }
+        #endif
+        return AvatarEditViewModel(repository: accountCenterRepository, sessionState: sessionState)
     }
 
     func makeDeleteAccountViewModel() -> DeleteAccountViewModel {
@@ -102,10 +118,12 @@ struct ProfileAssembly {
     }
 
     func makeMessagesViewModel(
+        school: SchoolAccess = .gdei,
         newsRepository: any NewsRepository,
         socialRepository: (any SocialRepository)? = nil
     ) -> MessagesViewModel {
         MessagesViewModel(
+            school: school,
             newsRepository: newsRepository,
             messagesRepository: messagesRepository,
             socialRepository: socialRepository

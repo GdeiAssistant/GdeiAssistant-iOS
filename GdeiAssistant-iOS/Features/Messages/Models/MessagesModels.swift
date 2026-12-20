@@ -54,6 +54,10 @@ struct AppNotificationItem: Codable, Identifiable, Hashable {
     let targetID: String?
     let targetSubID: String?
 
+    func canNavigate(for school: SchoolAccess) -> Bool {
+        destination != nil && (destination != .news || school.allows(.news))
+    }
+
     var isInteractionItem: Bool {
         switch category {
         case .interaction, .comment, .like:

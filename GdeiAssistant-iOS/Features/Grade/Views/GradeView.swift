@@ -14,6 +14,8 @@ struct GradeView: View {
         Group {
             if viewModel.isLoading && viewModel.report == nil {
                 DSLoadingView(text: localizedString("grade.loading"))
+            } else if let message = viewModel.unavailableMessage {
+                DSEmptyStateView(category: .study, title: localizedString("school.unavailableTitle"), message: message)
             } else if let errorMessage = viewModel.errorMessage, viewModel.report == nil {
                 DSErrorStateView(message: errorMessage) {
                     Task { await viewModel.loadIfNeeded() }

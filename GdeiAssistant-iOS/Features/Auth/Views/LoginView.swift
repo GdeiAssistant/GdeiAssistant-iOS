@@ -41,6 +41,14 @@ struct LoginView: View {
                                 )
                                 .padding(.top, 32)
                             }
+
+                            #if DEBUG
+                            if environment.isDebug, viewModel.showsSchoolPicker {
+                                debugMockControls
+                                    .padding(.top, DSSpacing.lg)
+                                    .disabled(viewModel.isLoading)
+                            }
+                            #endif
                         }
                         .padding(.horizontal, DSSpacing.lg)
                         .padding(.top, 36)
@@ -51,6 +59,11 @@ struct LoginView: View {
                     }
                 }
                 .scrollDismissesKeyboard(.interactively)
+            }
+            .task(id: environment.dataSourceMode) {
+                // The unit-test host must never bootstrap a live catalogue.
+                guard !AppRuntime.isRunningTests || environment.dataSourceMode == .mock else { return }
+                await viewModel.loadSchools()
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -81,8 +94,70 @@ struct LoginView: View {
         .frame(maxWidth: .infinity)
     }
 
+    private var schoolMenu: some View {
+        let title = localizedString("login.school.label")
+        let selection = viewModel.selectedSchool?.displayName ?? localizedString("login.school.choose")
+        return VStack(alignment: .leading, spacing: DSSpacing.xs) {
+            Text(title)
+                .font(.footnote)
+                .foregroundStyle(DSColor.subtitle)
+                .accessibilityHidden(true)
+            Menu {
+                ForEach(viewModel.schools) { school in
+                    Button {
+                        viewModel.selectSchool(school)
+                    } label: {
+                        if school == viewModel.selectedSchool {
+                            Label(school.displayName, systemImage: "checkmark")
+                        } else {
+                            Text(school.displayName)
+                        }
+                    }
+                }
+            } label: {
+                HStack {
+                    Text(selection)
+                        .multilineTextAlignment(.leading)
+                    Spacer()
+                    Image(systemName: "chevron.down")
+                        .foregroundStyle(DSColor.subtitle)
+                }
+                .font(.subheadline)
+                .foregroundStyle(DSColor.title)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 12)
+                .frame(minHeight: 48)
+                .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous))
+                .dsHairlineBorder(DSRadius.field, color: DSColor.border)
+            }
+            .disabled(viewModel.isLoading)
+            .accessibilityLabel(title)
+            .accessibilityValue(selection)
+            .accessibilityIdentifier("login.school")
+
+            if let school = viewModel.selectedSchool, !school.access.isDefault {
+                if school.access.capabilities.isEmpty {
+                    schoolNote(localizedString("login.school.signInOnly"))
+                } else if school.experimental {
+                    schoolNote(localizedString("login.school.limited"))
+                }
+            }
+        }
+    }
+
+    private func schoolNote(_ text: String) -> some View {
+        Text(text)
+            .font(.caption)
+            .foregroundStyle(DSColor.subtitle)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
     private var loginForm: some View {
         VStack(alignment: .leading, spacing: 14) {
+            if viewModel.showsSchoolPicker {
+                schoolMenu
+            }
+
             VStack(alignment: .leading, spacing: 6) {
                 Text(localizedString("login.account"))
                     .font(.footnote)
@@ -141,6 +216,11 @@ struct LoginView: View {
                     .foregroundStyle(DSColor.danger)
             }
 
+            if viewModel.showImportHint {
+                schoolNote(localizedString("login.school.importHint"))
+                    .accessibilityIdentifier("login.school.importHint")
+            }
+
             DSButton(
                 title: localizedString("login.submit"),
                 variant: .primary,
@@ -161,17 +241,20 @@ struct LoginView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
+            #if DEBUG
             if viewModel.shouldShowMockHint {
-                Text(localizedString("login.mockCredentialsHint"))
+                Text(mockHint)
                     .font(.caption)
                     .foregroundStyle(DSColor.tertiaryText)
                     .frame(maxWidth: .infinity, alignment: .center)
             }
 
-            if environment.isDebug {
+            if environment.isDebug, !viewModel.showsSchoolPicker {
                 debugMockControls
                     .padding(.top, DSSpacing.xs)
+                    .disabled(viewModel.isLoading)
             }
+            #endif
         }
     }
 
@@ -195,6 +278,13 @@ struct LoginView: View {
         }
     }
 
+    #if DEBUG
+    private var mockHint: String {
+        let username = viewModel.selectedSchool?.id == MockLoginSchools.second.id
+            ? MockLoginSchools.username : MockLoginSchools.defaultUsername
+        return String(format: localizedString("login.mockCredentialsHint"), username, MockLoginSchools.password)
+    }
+
     private var debugMockControls: some View {
         DSFlatCard(horizontalPadding: 14, verticalPadding: 12, spacing: DSSpacing.xs) {
             Toggle(isOn: Binding(
@@ -211,14 +301,15 @@ struct LoginView: View {
             .tint(DSColor.primary)
             .accessibilityIdentifier("login.mock.toggle")
 
-            if preferences.useMockData {
-                Text(localizedString("login.mockCredentialsHint"))
+            if preferences.useMockData, !viewModel.showsSchoolPicker {
+                Text(mockHint)
                     .font(.caption)
                     .foregroundStyle(DSColor.subtitle)
                     .accessibilityIdentifier("login.mock.hint")
             }
         }
     }
+    #endif
 
     private var languageMenuButton: some View {
         Menu {

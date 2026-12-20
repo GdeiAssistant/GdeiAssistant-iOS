@@ -341,6 +341,54 @@ final class HomeChecklistTests: XCTestCase {
         XCTAssertEqual(viewModel.todayCourses.map(\.id), ["physics"])
     }
 
+    func testLogoutAndExpiryIsolateHomeAndProfileAcrossLogins() async throws {
+        for expires in [false, true] {
+            let container = AppContainer.testing
+            TestLifetimeRetainer.retain(container)
+            let auth = AuthRepositorySpy()
+            let manager = container.authManager
+            manager.configure(repository: auth, dataSourceModeProvider: { .remote })
+            try await manager.login(username: auth.profile.username, password: "test")
+            let profile = container.makeProfileViewModel()
+            let home = container.makeHomeViewModel()
+            let messages = HomeChecklistMessagesStub(unreadCount: 2)
+            home.updateRepositories(
+                scheduleRepository: HomeChecklistScheduleStub(), messagesRepository: messages, deliveryRepository: nil
+            )
+            await home.loadIfNeeded()
+            XCTAssertNotNil(home.currentSchedule)
+            XCTAssertEqual(home.checklistItems.first?.count, 2)
+            XCTAssertEqual(profile.displayProfile, auth.profile)
+            profile.nickname = "Unpublished draft"
+            messages.suspendRequests = [2]
+            let pending = Task { await home.refreshChecklist() }
+            await messages.waitForSuspendedRequest(2)
+
+            if expires { manager.handleUnauthorized() } else { await manager.logout() }
+            XCTAssertNil(profile.displayProfile)
+            XCTAssertTrue(profile.nickname.isEmpty)
+            XCTAssertNil(home.currentSchedule)
+            XCTAssertTrue(home.checklistItems.isEmpty)
+
+            auth.loginResponse = LoginResponse(token: "second-token")
+            auth.profile = MockLoginSchools.profile
+            let school = MockLoginSchools.second.access
+            try await manager.login(username: auth.profile.username, password: "test", school: school)
+            messages.resumeSuspendedRequest(2, returning: 9)
+            await pending.value
+            await home.loadIfNeeded()
+            XCTAssertNil(home.currentSchedule)
+            XCTAssertTrue(home.checklistItems.isEmpty)
+            XCTAssertEqual(profile.displayProfile, auth.profile)
+            XCTAssertEqual(profile.nickname, auth.profile.nickname)
+            XCTAssertEqual(container.makeProfileViewModel().displayProfile, auth.profile)
+            let nextHome = container.makeHomeViewModel()
+            XCTAssertEqual(nextHome.school, school)
+            XCTAssertNil(nextHome.currentSchedule)
+            XCTAssertTrue(nextHome.checklistItems.isEmpty)
+        }
+    }
+
     func testChecklistRefreshesOnReappearAfterMarkingMessagesRead() async throws {
         let now = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-07T01:00:00Z"))
         let scheduleRepository = HomeChecklistScheduleStub()

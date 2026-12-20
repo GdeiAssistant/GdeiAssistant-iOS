@@ -102,18 +102,14 @@ extension HomeEntryConfig {
         study + lifeServices + campusSocial
     }
 
-    static func filteredSections(matching query: String) -> [HomeEntrySection] {
+    static func filteredSections(matching query: String, school: SchoolAccess = .gdei) -> [HomeEntrySection] {
         let keyword = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !keyword.isEmpty else {
-            return allSections
-        }
         return allSections.compactMap { section in
-            if section.section.title.localizedCaseInsensitiveContains(keyword) {
-                return section
-            }
+            let wholeSection = keyword.isEmpty || section.section.title.localizedCaseInsensitiveContains(keyword)
             let matched = section.entries.filter { entry in
-                entry.title.localizedCaseInsensitiveContains(keyword)
-                    || entry.subtitle.localizedCaseInsensitiveContains(keyword)
+                school.allows(entry.destination) && (wholeSection
+                    || entry.title.localizedCaseInsensitiveContains(keyword)
+                    || entry.subtitle.localizedCaseInsensitiveContains(keyword))
             }
             guard !matched.isEmpty else { return nil }
             return HomeEntrySection(section: section.section, entries: matched)

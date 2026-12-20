@@ -1,13 +1,15 @@
 import SwiftUI
 
 struct HomeAllFunctionsView<Destination: View>: View {
+    let school: SchoolAccess
     let destination: (AppDestination) -> Destination
 
     @State private var selectedDestination: AppDestination?
     @State private var searchText = ""
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    init(@ViewBuilder destination: @escaping (AppDestination) -> Destination) {
+    init(school: SchoolAccess = .gdei, @ViewBuilder destination: @escaping (AppDestination) -> Destination) {
+        self.school = school
         self.destination = destination
     }
 
@@ -17,7 +19,7 @@ struct HomeAllFunctionsView<Destination: View>: View {
     }
 
     private var sections: [HomeEntrySection] {
-        HomeEntryConfig.filteredSections(matching: searchText)
+        HomeEntryConfig.filteredSections(matching: searchText, school: school)
     }
 
     var body: some View {

@@ -220,6 +220,17 @@
 "schedule.weekday.sun" = "星期日";
 "schedule.weekday.unknown" = "未知";
 
+"login.school.label" = "学校";
+"login.school.choose" = "请选择学校";
+"login.school.experimental" = "实验性";
+"login.school.limited" = "此学校目前仅支持查询成绩和学生课表。";
+"login.school.signInOnly" = "此学校目前仅支持登录，暂未开放教务查询。";
+"login.school.reselect" = "此学校暂不可用，请重新选择学校。";
+"login.school.removed" = "此学校暂不可用，目前仅支持默认学校登录。";
+"login.school.importHint" = "此学校的登录功能仍在试用中。你也可以免登录导入课表。";
+"school.unavailableTitle" = "功能暂不可用";
+"school.featureUnavailable" = "你所在的学校暂不支持此功能。";
+"network.featureDisabled" = "该功能未启用";
 "login.account" = "账号";
 "login.accountPlaceholder" = "请输入校园网账号";
 "login.password" = "密码";
@@ -1246,8 +1257,8 @@
 "collection.borrowLabel" = "借阅：";
 "collection.returnLabel" = "应还：";
 "collection.renewCount" = "续借：";
-
 // MARK: - Grade
+"grade.currentYearUnavailable" = "当前学年暂不可查询";
 "grade.loading" = "正在加载成绩……";
 "grade.emptyTitle" = "暂无成绩数据";
 "grade.emptyMsg" = "请稍后重试";
@@ -1378,13 +1389,11 @@
 "deleteAccount.confirmDialog" = "确认执行不可逆的账号注销？";
 "deleteAccount.proceed" = "继续注销";
 "deleteAccount.verifyNote" = "系统会先校验密码和账号状态，成功后将清除本地登录态。";
-
 // MARK: - Download Data
 "downloadData.title" = "下载个人数据";
 "downloadData.startExport" = "开始导出";
 "downloadData.refreshStatus" = "刷新导出状态";
 "downloadData.getURL" = "获取下载地址";
-
 // MARK: - Feedback
 "feedback.title" = "帮助与反馈";
 "feedback.type" = "反馈类型";
@@ -1393,13 +1402,11 @@
 "feedback.contactPlaceholder" = "邮箱 / 手机号（选填）";
 "feedback.submit" = "提交反馈";
 "feedback.done" = "完成";
-
 // MARK: - Login Record
 "loginRecord.title" = "登录记录";
 "loginRecord.loading" = "正在加载登录记录……";
 "loginRecord.emptyTitle" = "暂无登录记录";
 "loginRecord.emptyMsg" = "近期没有可展示的登录记录";
-
 // MARK: - Privacy
 "privacy.title" = "隐私设置";
 "privacy.faculty" = "公开我的院系";
@@ -1412,11 +1419,9 @@
 "privacy.cache" = "缓存我的教务数据";
 "privacy.robotsIndex" = "允许搜索引擎收录个人页";
 "privacy.loading" = "正在加载……";
-
 // MARK: - Common
 "common.notice" = "提示";
 "common.understood" = "知道了";
-
 "schedule.loadFailed" = "课表加载失败";
 "card.loadFailed" = "校园卡数据加载失败";
 "card.lostSuccess" = "校园卡已挂失，请尽快前往服务中心处理";
@@ -1526,7 +1531,7 @@
 "common.hidePassword" = "隐藏密码";
 "common.retryAfterSeconds" = "%d秒后重试";
 "passwordSheet.verificationTitle" = "安全验证";
-"login.mockCredentialsHint" = "演示模式账号：gdeiassistant，密码：gdeiassistant";
+"login.mockCredentialsHint" = "演示模式账号：%@，密码：%@";
 "photograph.emptyCategoryMessage" = "当前分类下还没有内容，去发布第一张校园照片";
 "photograph.myEmptyFilteredMessage" = "当前分类下还没有发布作品";
 "auth.repositoryNotConfigured" = "认证仓储未配置";
@@ -1740,7 +1745,6 @@
 "schedule.mapper.firstTerm" = "第一学期";
 "schedule.mapper.secondTerm" = "第二学期";
 "schedule.mapper.academicYear" = "%d-%d 学年%@";
-
 "profile.campusCredential" = "校园凭证管理";
 "login.campusCredentialConsentText" = "我已阅读并单独同意平台在必要范围内处理我的校园账号凭证，用于校园身份认证、快速认证、校园数据查询及与学校系统的必要会话同步。";
 "login.campusCredentialConsentRequired" = "请先勾选校园凭证单独授权后再登录";
@@ -1853,18 +1857,15 @@
 "social.error.invalidRequest" = "请求无效";
 "social.error.clientMessageConflict" = "消息冲突，请刷新后重试";
 "social.error.rateLimited" = "操作过于频繁，请稍后再试";
-
 "home.commonServices" = "常用服务";
 "home.allFunctions" = "全部功能";
 "home.scheduleAction" = "查看课表";
 "home.weekUnknown.title" = "无法显示今天的课程";
 "home.weekUnknown.message" = "你的学校当前教学周未知。课程表中列出了全部周次的课程。";
-
 "home.greeting.named" = "你好，%@";
 "home.greeting.default" = "岭南书声，今日开启";
 "home.editorial.subtitle" = "广东第二师范学院 · 校园手账";
 "home.footer.colophon" = "立德树人 · 格物致知";
-
 /* Home and timetable redesign */
 "home.schedule.headline.none" = "今天没有课";
 "home.schedule.headline.one" = "今天 1 节课，第一节在%@";
@@ -1907,7 +1908,6 @@
 "home.todoLoading" = "正在加载待办事项";
 "login.brandName" = "广东二师助手";
 "login.brandSubtitle" = "校园服务 · 课表 · 成绩 · 生活";
-
 /* Mobile design v4 — Study, PE guide & Next Class */
 "feature.pe" = "体测成绩";
 "homeEntry.pe.subtitle" = "在微信中打开学校体测系统查看成绩";

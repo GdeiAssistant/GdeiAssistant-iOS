@@ -34,7 +34,8 @@ struct HomeView: View {
                             initialWeekIndex: currentWeek,
                             currentWeekIndex: currentWeek,
                             currentWeekLearnedAt: viewModel.scheduleLoadedDay,
-                            initialSectionTimes: viewModel.sectionTimes
+                            initialSectionTimes: viewModel.sectionTimes,
+                            usesDefaultSectionTimes: viewModel.school.isDefault
                         ))
                     } else {
                         ScheduleView(viewModel: container.makeScheduleViewModel(
@@ -43,7 +44,7 @@ struct HomeView: View {
                     }
                 }
                 .navigationDestination(isPresented: $isAllFunctionsPresented) {
-                    HomeAllFunctionsView { destination in
+                    HomeAllFunctionsView(school: viewModel.school) { destination in
                         destinationView(for: destination)
                     }
                 }
@@ -120,15 +121,23 @@ struct HomeView: View {
                         .padding(.top, 14)
                         .accessibilityIdentifier("home.greeting")
 
-                    HomeTodayCourseCard(
-                        showsSkeleton: showsSkeleton,
-                        loadFailed: viewModel.scheduleLoadFailed,
-                        weekUnknown: viewModel.scheduleWeekUnknown,
-                        selection: viewModel.nextClassSelection,
-                        onOpenSchedule: { isSchedulePresented = true },
-                        onRetry: { Task { await viewModel.refresh() } }
-                    )
-                    .padding(.top, 16)
+                    if viewModel.scheduleUnavailable {
+                        DSFlatCard {
+                            Text(localizedString("school.featureUnavailable"))
+                                .foregroundStyle(DSColor.subtitle)
+                        }
+                        .padding(.top, 16)
+                    } else if viewModel.school.allows(.schedule) {
+                        HomeTodayCourseCard(
+                            showsSkeleton: showsSkeleton,
+                            loadFailed: viewModel.scheduleLoadFailed,
+                            weekUnknown: viewModel.scheduleWeekUnknown,
+                            selection: viewModel.nextClassSelection,
+                            onOpenSchedule: { isSchedulePresented = true },
+                            onRetry: { Task { await viewModel.refresh() } }
+                        )
+                        .padding(.top, 16)
+                    }
 
                     if viewModel.isChecklistLoading || !viewModel.checklistItems.isEmpty {
                         HomeChecklistSection(
@@ -217,7 +226,7 @@ struct HomeView: View {
             DSSectionTitle(title: localizedString("home.commonServices"))
 
             LazyVGrid(columns: tileColumns, spacing: 10) {
-                ForEach(HomeEntryConfig.homeTileEntries) { entry in
+                ForEach(HomeEntryConfig.homeTileEntries.filter { viewModel.school.allows($0.destination) }) { entry in
                     Button {
                         selectedDestination = entry.destination
                     } label: {
