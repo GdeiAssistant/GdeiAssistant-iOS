@@ -1,3 +1,5 @@
+import SwiftUI
+import UIKit
 import XCTest
 @testable import GdeiAssistant_iOS
 
@@ -37,6 +39,74 @@ final class LoginSchoolTests: XCTestCase {
         let schools = AuthRemoteMapper.mapSchools(try JSONDecoder().decode([LoginSchoolDTO].self, from: data))
         XCTAssertEqual(schools, [primary, other])
         XCTAssertTrue(other.displayName.contains(localizedString("login.school.experimental")))
+    }
+
+    func testCompletingCredentialsRevealsSubmitAboveKeyboardWithAndWithoutPicker() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        let suite = "gdeiassistant.login.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer {
+            window.isHidden = true
+            defaults.removePersistentDomain(forName: suite)
+        }
+        let preferences = UserPreferences(defaults: defaults)
+        preferences.setUseMockData(true)
+        let environment = AppEnvironment(networkEnvironment: .dev, dataSourceMode: .mock)
+        let clock = ContinuousClock()
+
+        // Reproduce the space left between the navigation bar and input assistant
+        // without depending on the simulator's software keyboard setting.
+        let keyboardTop: CGFloat = 539
+        let viewportHeight = keyboardTop - 116
+        for schools in [[primary], [primary, other]] {
+            let repository = AuthRepositorySpy()
+            repository.schools = schools
+            let manager = AuthManager(tokenStorage: InMemoryTokenStorage(), sessionState: SessionState())
+            manager.configure(repository: repository, dataSourceModeProvider: { .mock })
+            let form = LoginViewModel(authManager: manager)
+            await form.loadSchools()
+            form.username = "student"
+
+            let content = LoginView(viewModel: form, onOtherSchool: {})
+                .environmentObject(preferences)
+                .environmentObject(environment)
+                .environment(\.locale, Locale(identifier: "zh-Hans"))
+                .dynamicTypeSize(.large)
+                .frame(width: 402, height: viewportHeight)
+            let host = UIHostingController(rootView: content)
+            window.rootViewController = host
+            window.isHidden = false
+            let layoutDeadline = clock.now + .seconds(2)
+            while loginScrollView(in: host.view) == nil && clock.now < layoutDeadline {
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            let scroll = try XCTUnwrap(loginScrollView(in: host.view))
+            XCTAssertEqual(form.showsSchoolPicker, schools.count > 1)
+            XCTAssertFalse(form.canSubmit)
+
+            form.password = "test"
+            XCTAssertTrue(form.canSubmit)
+            // The bottom of the 74 pt button was at 615.7 / 685.3 in the two
+            // failing layouts. The constrained host also contains the navigation bar.
+            let minimumTravel: CGFloat = (form.showsSchoolPicker ? 685.3 : 615.7) - keyboardTop
+            let deadline = clock.now + .seconds(2)
+            while scroll.contentOffset.y + scroll.adjustedContentInset.top < minimumTravel && clock.now < deadline {
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            XCTAssertGreaterThanOrEqual(scroll.contentOffset.y + scroll.adjustedContentInset.top, minimumTravel)
+            XCTAssertTrue(repository.loginRequests.isEmpty)
+        }
+    }
+
+    private func loginScrollView(in view: UIView) -> UIScrollView? {
+        if let scroll = view as? UIScrollView, scroll.contentSize.height > scroll.bounds.height {
+            return scroll
+        }
+        for child in view.subviews {
+            if let scroll = loginScrollView(in: child) { return scroll }
+        }
+        return nil
     }
 
     func testFailedEmptyAndSingleCataloguesKeepOriginalLoginBody() async throws {

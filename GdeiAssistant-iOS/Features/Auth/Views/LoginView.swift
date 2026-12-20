@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct LoginView: View {
+    private static let submitID = "login.submit"
+
     @StateObject private var viewModel: LoginViewModel
     @EnvironmentObject private var preferences: UserPreferences
     @EnvironmentObject private var environment: AppEnvironment
@@ -24,41 +26,50 @@ struct LoginView: View {
 
                 DSLoginSkyline()
 
-                ScrollView {
-                    HStack(spacing: 0) {
-                        Spacer(minLength: 0)
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        HStack(spacing: 0) {
+                            Spacer(minLength: 0)
 
-                        VStack(spacing: 0) {
-                            brandHeader
-                            loginForm
-                                .padding(.top, 36)
+                            VStack(spacing: 0) {
+                                brandHeader
+                                loginForm
+                                    .padding(.top, 36)
 
-                            if let onOtherSchool {
-                                LocalModeEntryRow(
-                                    hasTimetable: hasLocalTimetable,
-                                    isEnabled: !viewModel.isLoading,
-                                    action: onOtherSchool
-                                )
-                                .padding(.top, 32)
+                                if let onOtherSchool {
+                                    LocalModeEntryRow(
+                                        hasTimetable: hasLocalTimetable,
+                                        isEnabled: !viewModel.isLoading,
+                                        action: onOtherSchool
+                                    )
+                                    .padding(.top, 32)
+                                }
+
+                                #if DEBUG
+                                if environment.isDebug, viewModel.showsSchoolPicker {
+                                    debugMockControls
+                                        .padding(.top, DSSpacing.lg)
+                                        .disabled(viewModel.isLoading)
+                                }
+                                #endif
                             }
+                            .padding(.horizontal, DSSpacing.lg)
+                            .padding(.top, 36)
+                            .padding(.bottom, 112)
+                            .frame(maxWidth: 440)
 
-                            #if DEBUG
-                            if environment.isDebug, viewModel.showsSchoolPicker {
-                                debugMockControls
-                                    .padding(.top, DSSpacing.lg)
-                                    .disabled(viewModel.isLoading)
-                            }
-                            #endif
+                            Spacer(minLength: 0)
                         }
-                        .padding(.horizontal, DSSpacing.lg)
-                        .padding(.top, 36)
-                        .padding(.bottom, 112)
-                        .frame(maxWidth: 440)
-
-                        Spacer(minLength: 0)
+                    }
+                    .scrollDismissesKeyboard(.interactively)
+                    // Keyboard avoidance only reveals the focused field. Scroll once
+                    // when the credentials become valid, leaving the keyboard open.
+                    .onChange(of: viewModel.canSubmit) { _, canSubmit in
+                        if canSubmit {
+                            proxy.scrollTo(Self.submitID, anchor: .bottom)
+                        }
                     }
                 }
-                .scrollDismissesKeyboard(.interactively)
             }
             .task(id: environment.dataSourceMode) {
                 // The unit-test host must never bootstrap a live catalogue.
@@ -227,12 +238,13 @@ struct LoginView: View {
                 isLoading: viewModel.isLoading,
                 isDisabled: !viewModel.canSubmit,
                 cornerRadius: DSRadius.tile,
-                accessibilityIdentifier: "login.submit"
+                accessibilityIdentifier: Self.submitID
             ) {
                 Task {
                     await viewModel.login()
                 }
             }
+            .id(Self.submitID)
 
             if viewModel.requiresCampusCredentialConsent {
                 Text(LocalizedStringKey("login.privacyNote"))
