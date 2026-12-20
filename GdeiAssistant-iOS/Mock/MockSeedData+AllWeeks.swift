@@ -85,8 +85,4 @@ enum MockAllWeeksAccount {
     }
 }
 
-/// The home card's strict current-week request has no teaching week for this account.
-enum MockAllWeeksError: Error {
-    case currentWeekUnknown
-}
 #endif

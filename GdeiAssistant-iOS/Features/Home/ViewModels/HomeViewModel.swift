@@ -7,6 +7,9 @@ final class HomeViewModel: ObservableObject {
     @Published private(set) var sectionTimes: SectionTimes?
     @Published private(set) var isScheduleLoading = false
     @Published private(set) var scheduleLoadFailed = false
+    /// The school calendar is unknown, so today's classes cannot be picked out.
+    /// Retrying gives the same answer; the card opens the timetable instead.
+    @Published private(set) var scheduleWeekUnknown = false
     @Published private(set) var checklistItems: [HomeChecklistItem] = []
     @Published private(set) var isChecklistLoading = false
     @Published private(set) var todayDate: Date
@@ -76,6 +79,7 @@ final class HomeViewModel: ObservableObject {
         cancelNextCourseEndTimer()
         isScheduleLoading = false
         scheduleLoadFailed = false
+        scheduleWeekUnknown = false
 
         self.messagesRepository = messagesRepository
         self.deliveryRepository = deliveryRepository
@@ -246,6 +250,7 @@ final class HomeViewModel: ObservableObject {
         let requestedDay = Self.campusCalendar.startOfDay(for: currentNow)
         isScheduleLoading = true
         scheduleLoadFailed = false
+        scheduleWeekUnknown = false
         currentSchedule = nil
         loadedScheduleDay = nil
         defer { if generation == scheduleLoadGeneration { isScheduleLoading = false } }
@@ -265,6 +270,10 @@ final class HomeViewModel: ObservableObject {
             currentSchedule = result
             loadedScheduleDay = requestedDay
             rescheduleNextCourseEndTimer()
+        } catch CurrentScheduleError.weekUnknown {
+            guard generation == scheduleLoadGeneration, !Task.isCancelled else { return }
+            loadedScheduleDay = nil
+            scheduleWeekUnknown = true
         } catch {
             guard generation == scheduleLoadGeneration, !Task.isCancelled else { return }
             loadedScheduleDay = nil

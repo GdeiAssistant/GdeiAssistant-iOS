@@ -1857,6 +1857,8 @@
 "home.commonServices" = "常用服務";
 "home.allFunctions" = "全部功能";
 "home.scheduleAction" = "睇課表";
+"home.weekUnknown.title" = "未能顯示今日嘅課程";
+"home.weekUnknown.message" = "你間學校嘅當前教學周未知。課表會列出全部周次嘅課程。";
 
 "home.greeting.named" = "你好，%@";
 "home.greeting.default" = "嶺南書聲，今日開啟";

@@ -1,8 +1,9 @@
 import XCTest
 @testable import GdeiAssistant_iOS
 
-/// `GET /schedule` answering `week: 0` (school calendar unknown): the home card stays
-/// unavailable, the timetable gets every course, and known weeks keep their requests.
+/// `GET /schedule` answering `week: 0` (school calendar unknown): the home card shows
+/// its week-unknown state, the timetable gets every course, known weeks keep their
+/// requests, and genuine failures keep the failed state with retry.
 @MainActor
 final class HomeWeekUnknownTests: XCTestCase {
     private let allWeeksBody = #"{"success":true,"data":{"week":0,"scheduleList":[{"id":"w1","scheduleName":"Calculus","column":0,"row":0,"scheduleLength":2,"minScheduleWeek":1,"maxScheduleWeek":16},{"id":"w2","scheduleName":"Data Structures","column":2,"row":2,"scheduleLength":2,"minScheduleWeek":1,"maxScheduleWeek":8},{"id":"w3","scheduleName":"Operating Systems","column":2,"row":2,"scheduleLength":2,"minScheduleWeek":9,"maxScheduleWeek":16}]}}"#
@@ -14,6 +15,7 @@ final class HomeWeekUnknownTests: XCTestCase {
         session?.invalidateAndCancel()
         session = nil
         WeekUnknownURLProtocol.body = ""
+        WeekUnknownURLProtocol.statusCode = 200
         WeekUnknownURLProtocol.requestedURLs = []
         super.tearDown()
     }
@@ -41,7 +43,7 @@ final class HomeWeekUnknownTests: XCTestCase {
         try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-10-12T00:00:00Z"))
     }
 
-    func testUnknownWeekIsUnavailableOnTheHomeCardRatherThanAnEmptyDay() async throws {
+    func testUnknownWeekShowsTheWeekUnknownStateRatherThanAFailureOrAnEmptyDay() async throws {
         let repository = try makeRepository()
         WeekUnknownURLProtocol.body = allWeeksBody
         let date = try monday()
@@ -49,7 +51,8 @@ final class HomeWeekUnknownTests: XCTestCase {
 
         await viewModel.loadTodaySchedule()
 
-        XCTAssertTrue(viewModel.scheduleLoadFailed)
+        XCTAssertTrue(viewModel.scheduleWeekUnknown)
+        XCTAssertFalse(viewModel.scheduleLoadFailed)
         XCTAssertNil(viewModel.currentSchedule)
         XCTAssertFalse(viewModel.isScheduleLoading)
         XCTAssertTrue(viewModel.todayCourses.isEmpty)
@@ -58,22 +61,84 @@ final class HomeWeekUnknownTests: XCTestCase {
         XCTAssertNil(WeekUnknownURLProtocol.requestedURLs.first.flatMap { weekQuery($0) })
     }
 
+    func testServerErrorKeepsTheFailedStateAndRetryRecovers() async throws {
+        let repository = try makeRepository()
+        WeekUnknownURLProtocol.statusCode = 500
+        WeekUnknownURLProtocol.body = #"{"success":false,"message":"unavailable"}"#
+        let date = try monday()
+        let viewModel = HomeViewModel(scheduleRepository: repository, now: { date })
+
+        await viewModel.loadTodaySchedule()
+
+        XCTAssertTrue(viewModel.scheduleLoadFailed)
+        XCTAssertFalse(viewModel.scheduleWeekUnknown)
+        XCTAssertNil(viewModel.currentSchedule)
+        XCTAssertFalse(viewModel.isScheduleLoading)
+
+        // Retry (the failed card's action) asks again and shows the known week.
+        WeekUnknownURLProtocol.statusCode = 200
+        WeekUnknownURLProtocol.body = knownWeekBody
+        await viewModel.loadTodaySchedule()
+
+        XCTAssertFalse(viewModel.scheduleLoadFailed)
+        XCTAssertFalse(viewModel.scheduleWeekUnknown)
+        XCTAssertEqual(viewModel.currentSchedule?.weekIndex, 8)
+        XCTAssertEqual(viewModel.todayCourses.map(\.id), ["w1"])
+        XCTAssertEqual(WeekUnknownURLProtocol.requestedURLs.count, 2)
+    }
+
+    func testInvalidWeekOrUndecodableBodyIsAFailureNotWeekUnknown() async throws {
+        let repository = try makeRepository()
+        let date = try monday()
+        let viewModel = HomeViewModel(scheduleRepository: repository, now: { date })
+
+        for body in [
+            #"{"success":true,"data":{"week":25,"scheduleList":[]}}"#,
+            #"{"success":true,"data":{"scheduleList":[]}}"#,
+            "not json"
+        ] {
+            WeekUnknownURLProtocol.body = body
+            await viewModel.loadTodaySchedule()
+
+            XCTAssertTrue(viewModel.scheduleLoadFailed, body)
+            XCTAssertFalse(viewModel.scheduleWeekUnknown, body)
+            XCTAssertNil(viewModel.currentSchedule, body)
+        }
+    }
+
+    func testKnownWeekAfterWeekUnknownClearsTheState() async throws {
+        let repository = try makeRepository()
+        WeekUnknownURLProtocol.body = allWeeksBody
+        let date = try monday()
+        let viewModel = HomeViewModel(scheduleRepository: repository, now: { date })
+
+        await viewModel.loadTodaySchedule()
+        XCTAssertTrue(viewModel.scheduleWeekUnknown)
+
+        WeekUnknownURLProtocol.body = knownWeekBody
+        await viewModel.loadTodaySchedule()
+
+        XCTAssertFalse(viewModel.scheduleWeekUnknown)
+        XCTAssertFalse(viewModel.scheduleLoadFailed)
+        XCTAssertEqual(viewModel.currentSchedule?.weekIndex, 8)
+    }
+
     func testGreetingHasNoCourseCountWithoutASchedule() throws {
-        // HomeView passes a nil count while `currentSchedule` is nil (unavailable).
+        // HomeView passes a nil count while `currentSchedule` is nil (week unknown or failed).
         let date = try monday()
         let line = HomeViewModel.greetingLine(on: date, displayName: "Synthetic", courseCount: nil, localize: { $0 })
         XCTAssertEqual(line, "home.greeting.namedOnly")
         XCTAssertFalse(line.contains("home.greeting.courses"))
     }
 
-    func testStrictCurrentWeekRejectsWeekZero() async throws {
+    func testStrictCurrentWeekRejectsWeekZeroWithTheTypedSignal() async throws {
         let repository = try makeRepository()
         WeekUnknownURLProtocol.body = allWeeksBody
         do {
             _ = try await repository.fetchCurrentWeeklySchedule()
             XCTFail("Week 0 must not become a current-week schedule")
-        } catch {
-            // Expected: the home card shows its unavailable state.
+        } catch let error as CurrentScheduleError {
+            XCTAssertEqual(error, .weekUnknown)
         }
     }
 
@@ -139,6 +204,7 @@ final class HomeWeekUnknownTests: XCTestCase {
 
 private final class WeekUnknownURLProtocol: URLProtocol {
     static var body = ""
+    static var statusCode = 200
     static var requestedURLs: [URL] = []
 
     override class func canInit(with request: URLRequest) -> Bool { true }
@@ -146,7 +212,7 @@ private final class WeekUnknownURLProtocol: URLProtocol {
 
     override func startLoading() {
         guard let url = request.url,
-              let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil) else {
+              let response = HTTPURLResponse(url: url, statusCode: Self.statusCode, httpVersion: nil, headerFields: nil) else {
             client?.urlProtocol(self, didFailWithError: URLError(.badURL))
             return
         }

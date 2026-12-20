@@ -1857,6 +1857,8 @@
 "home.commonServices" = "常用服务";
 "home.allFunctions" = "全部功能";
 "home.scheduleAction" = "查看课表";
+"home.weekUnknown.title" = "无法显示今天的课程";
+"home.weekUnknown.message" = "你的学校当前教学周未知。课程表中列出了全部周次的课程。";
 
 "home.greeting.named" = "你好，%@";
 "home.greeting.default" = "岭南书声，今日开启";

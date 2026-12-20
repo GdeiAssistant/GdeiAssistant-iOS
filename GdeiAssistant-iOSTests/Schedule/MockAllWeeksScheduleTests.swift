@@ -26,7 +26,7 @@ final class MockAllWeeksScheduleTests: XCTestCase {
         XCTAssertEqual(schedule.days.flatMap(\.courses).map(\.id).sorted(), ["w1", "w2", "w4"])
     }
 
-    func testSignInSelectsTheDatasetAndTheHomeCardStaysUnavailable() async throws {
+    func testSignInSelectsTheDatasetAndTheHomeCardReportsWeekUnknown() async throws {
         let auth = MockAuthRepository()
         _ = try await auth.login(request: LoginRequest(username: MockAllWeeksAccount.username, password: "gdeiassistant"))
         XCTAssertTrue(MockAllWeeksAccount.isSignedIn)
@@ -37,8 +37,8 @@ final class MockAllWeeksScheduleTests: XCTestCase {
         do {
             _ = try await repository.fetchCurrentWeeklySchedule()
             XCTFail("The synthetic account has no current teaching week")
-        } catch {
-            // Expected: the home card shows its unavailable state.
+        } catch let error as CurrentScheduleError {
+            XCTAssertEqual(error, .weekUnknown)
         }
 
         try await auth.logout()

@@ -17,9 +17,9 @@ final class MockScheduleRepository: ScheduleRepository {
 
     func fetchCurrentWeeklySchedule() async throws -> WeeklySchedule {
         if MockAllWeeksAccount.isSignedIn {
-            // Like the remote mapping: no teaching week means the home card is unavailable.
+            // Like the remote mapping: no teaching week, so the home card shows week unknown.
             try await Task.sleep(nanoseconds: 300_000_000)
-            throw MockAllWeeksError.currentWeekUnknown
+            throw CurrentScheduleError.weekUnknown
         }
         // The existing synthetic dataset uses week 6; production resolves it on the server.
         return try await fetchWeeklySchedule(weekIndex: 6)
