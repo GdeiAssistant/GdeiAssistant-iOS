@@ -171,6 +171,7 @@ struct ScheduleImportFlowView: View {
             Button(localizedString("schedule.close")) {
                 onClose()
             }
+            .accessibilityIdentifier("scheduleImport.close")
         case .toSearch:
             Button {
                 viewModel.search(state.query)

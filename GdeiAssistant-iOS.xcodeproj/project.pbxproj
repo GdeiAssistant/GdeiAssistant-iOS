@@ -10,6 +10,7 @@
 		3E24033623B018F07571CC25 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 452569A4EA1E4E426F6F3E6D /* Foundation.framework */; };
 		A7F100000000000000000001 /* MockUISmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7F100000000000000000003 /* MockUISmokeTests.swift */; };
 		A7F100000000000000000010 /* MockRuntimePerformanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7F100000000000000000011 /* MockRuntimePerformanceTests.swift */; };
+		A7F100000000000000000020 /* ImportAndAllWeeksTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7F100000000000000000021 /* ImportAndAllWeeksTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -37,6 +38,7 @@
 		69DC5B58D2579C0F23D05428 /* GdeiAssistant-iOSTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "GdeiAssistant-iOSTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		A7F100000000000000000003 /* MockUISmokeTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = MockUISmokeTests.swift; path = "GdeiAssistant-iOSUITests/MockUISmokeTests.swift"; sourceTree = "<group>"; };
 		A7F100000000000000000011 /* MockRuntimePerformanceTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = MockRuntimePerformanceTests.swift; path = "GdeiAssistant-iOSUITests/MockRuntimePerformanceTests.swift"; sourceTree = "<group>"; };
+		A7F100000000000000000021 /* ImportAndAllWeeksTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ImportAndAllWeeksTests.swift; path = "GdeiAssistant-iOSUITests/ImportAndAllWeeksTests.swift"; sourceTree = "<group>"; };
 		A7F100000000000000000004 /* GdeiAssistant-iOSUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "GdeiAssistant-iOSUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		D72127102F5D506E00AE6A6F /* GdeiAssistant-iOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "GdeiAssistant-iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -133,6 +135,7 @@
 			children = (
 				A7F100000000000000000003 /* MockUISmokeTests.swift */,
 				A7F100000000000000000011 /* MockRuntimePerformanceTests.swift */,
+				A7F100000000000000000021 /* ImportAndAllWeeksTests.swift */,
 			);
 			name = "GdeiAssistant-iOSUITests";
 			sourceTree = "<group>";
@@ -279,6 +282,7 @@
 			files = (
 				A7F100000000000000000001 /* MockUISmokeTests.swift in Sources */,
 				A7F100000000000000000010 /* MockRuntimePerformanceTests.swift in Sources */,
+				A7F100000000000000000020 /* ImportAndAllWeeksTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

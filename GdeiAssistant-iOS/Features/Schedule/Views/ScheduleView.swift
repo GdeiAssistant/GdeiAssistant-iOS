@@ -136,6 +136,7 @@ struct ScheduleView: View {
                 HStack(spacing: 4) {
                     if viewModel.weekUnknown {
                         weekMenu(schedule)
+                            .accessibilityIdentifier("schedule.weekMenu")
                     } else {
                         Text(String(format: localizedString("schedule.weekLabel"), schedule.weekIndex))
                             .monospacedDigit()

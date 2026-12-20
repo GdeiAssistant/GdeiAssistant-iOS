@@ -141,6 +141,7 @@ struct ImportSearchView: View {
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
             .submitLabel(.search)
+            .accessibilityIdentifier("scheduleImport.search")
 
             if !query.isEmpty {
                 Button {
@@ -196,6 +197,7 @@ struct ImportSearchView: View {
             }
             .buttonStyle(DSPressableButtonStyle())
             .disabled(isOpening)
+            .accessibilityIdentifier("scheduleImport.school")
 
             DSHairlineDivider()
         }
