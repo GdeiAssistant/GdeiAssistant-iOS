@@ -73,7 +73,8 @@ extension MockUISmokeTests {
         attachScreenshot(app, name: "all-weeks-wednesday")
 
         menu.tap()
-        let options = app.menus.firstMatch.buttons
+        // The open menu is exposed as a collection view of buttons.
+        let options = app.collectionViews.containing(.button, identifier: "第 1 周").firstMatch.buttons
         XCTAssertTrue(options["第 1 周"].waitForExistence(timeout: 5))
         XCTAssertEqual(options.element(boundBy: 0).label, "全周")
         XCTAssertEqual(options.element(boundBy: 1).label, "第 1 周")
