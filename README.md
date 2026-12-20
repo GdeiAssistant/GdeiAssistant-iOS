@@ -22,6 +22,8 @@
 | 资讯 | 新闻通知、系统公告、互动消息、私信会话 |
 | 个人中心 | 资料与头像、绑定手机/邮箱、隐私设置、登录记录、数据下载、主题与字体、反馈、设置 |
 
+其他学校的学生可以不登录，从学校网站把课表导入到本机，仅保存在设备上，不上传。该功能尚未在真机或模拟器上跑过，也未在真实学校站点验证，发布前请先阅读 [课表导入说明](docs/schedule-import.md)。账号会话始终优先于本地模式。课表在服务端无法确定当前周时显示“全部周”，见 [架构说明](docs/architecture.md)。
+
 社交实时通道走 WebSocket（`/api/social/realtime`），由 `SocialRealtimeManager` 管认证、重连和登出清理。
 
 ## 技术栈
@@ -93,6 +95,8 @@ python3 Tools/check_localization.py
 | `Configs/Staging.xcconfig` | `staging` | `https://gdeiassistant.azurewebsites.net/api` |
 | `Configs/Release.xcconfig` | `prod` | `https://gdeiassistant.azurewebsites.net/api`（默认）；正式发布可通过 `GDEI_API_BASE_URL_PRODUCTION=https://gdeiassistant.cn/api` 覆盖 |
 
+`Configs/app-info.plist` 会合并进 Debug 和 Release 的 Info.plist：允许对 `edu.cn` 及其子域的 HTTP 访问（课表导入用），并配置课表目录的镜像地址。
+
 Debug 构建可以在设置页切换 `dev / staging / prod` 和 `mock / remote`；Staging / Release 构建固定走远程接口，不读 debug 期间留下的覆盖值。
 
 命令行打测试环境包：
@@ -120,6 +124,7 @@ GdeiAssistant-iOS/
 │   ├── Storage/        Keychain、UserDefaults
 │   └── Utils/
 ├── Features/           按业务域拆分，每个域含 Models/DTOs/Mappers/Repositories/ViewModels/Views
+│                       （ScheduleImport 为本机课表导入与本地模式）
 └── Mock/
 ```
 
