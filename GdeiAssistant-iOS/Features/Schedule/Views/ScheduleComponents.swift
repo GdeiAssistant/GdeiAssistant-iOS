@@ -375,6 +375,7 @@ struct ScheduleDayStrip: View {
         }
         .buttonStyle(DSPressableButtonStyle())
         .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier("schedule.day.\(day.dayOfWeek)")
     }
 
     private func dotColor(selected: Bool, hasCourses: Bool) -> Color {

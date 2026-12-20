@@ -1,7 +1,7 @@
 import XCTest
 
 final class MockUISmokeTests: XCTestCase {
-    private enum InitialScreen: String {
+    enum InitialScreen: String {
         case home
         case messages
         case marketplace
@@ -244,7 +244,7 @@ final class MockUISmokeTests: XCTestCase {
         attachScreenshot(app, name: "profile-system-region-after-language-switch-ko")
     }
 
-    private func scrollToVisible(_ element: XCUIElement, in app: XCUIApplication) {
+    func scrollToVisible(_ element: XCUIElement, in app: XCUIApplication) {
         for _ in 0..<8 {
             if element.exists && element.isHittable { return }
             app.swipeUp()
@@ -417,7 +417,7 @@ final class MockUISmokeTests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 10), .completed)
     }
 
-    private func waitForDisappearance(_ element: XCUIElement) {
+    func waitForDisappearance(_ element: XCUIElement) {
         let expectation = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "exists == false"), object: element
         )
@@ -429,7 +429,7 @@ final class MockUISmokeTests: XCTestCase {
         _ = XCTWaiter.wait(for: [settle], timeout: 2)
     }
 
-    private func attachScreenshot(_ app: XCUIApplication, name: String) {
+    func attachScreenshot(_ app: XCUIApplication, name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name
         attachment.lifetime = .keepAlways
@@ -444,7 +444,7 @@ final class MockUISmokeTests: XCTestCase {
     }
 
     @discardableResult
-    private func launchApp(
+    func launchApp(
         authenticated: Bool = false,
         initialScreen: InitialScreen? = nil,
         failFirstImageSend: Bool = false,
@@ -478,11 +478,15 @@ final class MockUISmokeTests: XCTestCase {
         return app
     }
 
-    private func loginAsMockUser(_ app: XCUIApplication, expectedEntry: String = "home.entry.grade") {
+    func loginAsMockUser(
+        _ app: XCUIApplication,
+        username: String = "gdeiassistant",
+        expectedEntry: String = "home.entry.grade"
+    ) {
         let usernameField = app.textFields["login.username"]
         XCTAssertTrue(usernameField.waitForExistence(timeout: 5))
         usernameField.tap()
-        usernameField.typeText("gdeiassistant")
+        usernameField.typeText(username)
 
         let passwordField = app.secureTextFields["login.password"]
         XCTAssertTrue(passwordField.waitForExistence(timeout: 5))
