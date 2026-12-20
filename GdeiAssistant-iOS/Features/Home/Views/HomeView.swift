@@ -80,7 +80,7 @@ struct HomeView: View {
     }
 
     private var showsSkeleton: Bool {
-        viewModel.currentSchedule == nil && !viewModel.scheduleLoadFailed
+        viewModel.currentSchedule == nil && !viewModel.scheduleLoadFailed && !viewModel.scheduleWeekUnknown
     }
 
     private var userDisplayName: String? {
@@ -123,6 +123,7 @@ struct HomeView: View {
                     HomeTodayCourseCard(
                         showsSkeleton: showsSkeleton,
                         loadFailed: viewModel.scheduleLoadFailed,
+                        weekUnknown: viewModel.scheduleWeekUnknown,
                         selection: viewModel.nextClassSelection,
                         onOpenSchedule: { isSchedulePresented = true },
                         onRetry: { Task { await viewModel.refresh() } }

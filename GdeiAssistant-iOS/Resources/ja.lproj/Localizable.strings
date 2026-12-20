@@ -1857,6 +1857,8 @@
 "home.commonServices" = "よく使うサービス";
 "home.allFunctions" = "すべての機能";
 "home.scheduleAction" = "時間割を見る";
+"home.weekUnknown.title" = "今日の授業を表示できません";
+"home.weekUnknown.message" = "この学校の現在の授業週は不明です。時間割ではすべての週の授業を確認できます。";
 
 "home.greeting.named" = "こんにちは、%@";
 "home.greeting.default" = "今日のキャンパス手帖";

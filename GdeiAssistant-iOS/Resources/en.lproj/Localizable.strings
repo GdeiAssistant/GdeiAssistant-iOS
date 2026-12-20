@@ -1857,6 +1857,8 @@
 "home.commonServices" = "Common Services";
 "home.allFunctions" = "All Functions";
 "home.scheduleAction" = "View schedule";
+"home.weekUnknown.title" = "Today's classes can't be shown";
+"home.weekUnknown.message" = "The current teaching week isn't known for your school. The timetable lists classes for all weeks.";
 
 "home.greeting.named" = "Hello, %@";
 "home.greeting.default" = "Campus Journal";

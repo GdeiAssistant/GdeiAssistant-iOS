@@ -1857,6 +1857,8 @@
 "home.commonServices" = "자주 쓰는 서비스";
 "home.allFunctions" = "전체 기능";
 "home.scheduleAction" = "시간표 보기";
+"home.weekUnknown.title" = "오늘 수업을 표시할 수 없습니다";
+"home.weekUnknown.message" = "학교의 현재 수업 주차를 알 수 없습니다. 시간표에서 모든 주차의 수업을 볼 수 있습니다.";
 
 "home.greeting.named" = "안녕하세요, %@";
 "home.greeting.default" = "오늘의 캠퍼스 수첩";

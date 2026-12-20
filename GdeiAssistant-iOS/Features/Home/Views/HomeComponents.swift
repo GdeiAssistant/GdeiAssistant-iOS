@@ -3,6 +3,7 @@ import SwiftUI
 struct HomeTodayCourseCard: View {
     let showsSkeleton: Bool
     let loadFailed: Bool
+    let weekUnknown: Bool
     let selection: HomeNextClassSelection
     let onOpenSchedule: () -> Void
     let onRetry: () -> Void
@@ -14,6 +15,14 @@ struct HomeTodayCourseCard: View {
         DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 14) {
             if showsSkeleton {
                 skeletonContent
+            } else if weekUnknown {
+                // Not a fault: no retry. All weeks are listed on the timetable.
+                statusContent(
+                    eyebrow: localizedString("schedule.weekUnknown"),
+                    title: localizedString("home.weekUnknown.title"),
+                    message: localizedString("home.weekUnknown.message"),
+                    titleAccessibilityIdentifier: "home.todayCourses.weekUnknown"
+                )
             } else if loadFailed {
                 DSErrorStateView(message: localizedString("schedule.loadFailed"), retryAction: onRetry)
                     .frame(maxWidth: .infinity, minHeight: 160)
@@ -157,6 +166,7 @@ struct HomeTodayCourseCard: View {
     private func statusContent(
         eyebrow: String,
         title: String,
+        message: String? = nil,
         titleAccessibilityIdentifier: String
     ) -> some View {
         Button(action: onOpenSchedule) {
@@ -170,6 +180,14 @@ struct HomeTodayCourseCard: View {
                         .font(DSTypography.serif(emptyCourseTitleSize, weight: .semibold))
                         .foregroundStyle(DSColor.title)
                         .accessibilityIdentifier(titleAccessibilityIdentifier)
+
+                    if let message {
+                        Text(message)
+                            .font(.footnote)
+                            .foregroundStyle(DSColor.subtitle)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
 
                 Spacer(minLength: DSSpacing.xs)

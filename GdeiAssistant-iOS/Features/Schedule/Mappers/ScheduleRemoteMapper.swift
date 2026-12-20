@@ -48,6 +48,9 @@ enum ScheduleRemoteMapper {
     }
 
     static func mapCurrentSchedule(_ dto: ScheduleQueryResultDTO) throws -> WeeklySchedule {
+        if ScheduleWeeks.isAllWeeks(dto.week) {
+            throw CurrentScheduleError.weekUnknown
+        }
         guard let week = dto.week, (1...20).contains(week) else {
             throw CurrentScheduleMappingError.invalidCurrentWeek
         }
