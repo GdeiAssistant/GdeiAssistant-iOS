@@ -16,15 +16,18 @@ final class MockAuthRepository: AuthRepository {
         let username = request.username.trimmingCharacters(in: .whitespacesAndNewlines)
         let password = request.password.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        guard username == validUsername, password == validPassword else {
+        let isAllWeeksAccount = username == MockAllWeeksAccount.username
+        guard username == validUsername || isAllWeeksAccount, password == validPassword else {
             throw NetworkError.server(code: 40001, message: localizedString("auth.invalidCredentials"))
         }
 
+        MockAllWeeksAccount.isSignedIn = isAllWeeksAccount
         return MockFactory.makeLoginResponse(username: username)
     }
 
     func logout() async throws {
         try await Task.sleep(nanoseconds: 200_000_000)
+        MockAllWeeksAccount.isSignedIn = false
     }
 
     func fetchProfile() async throws -> UserProfile {

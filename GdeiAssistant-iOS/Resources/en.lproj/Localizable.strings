@@ -207,6 +207,9 @@
 "schedule.dayOfWeek" = "Day";
 "schedule.weeks" = "Weeks";
 "schedule.allWeeks" = "All Weeks";
+"schedule.weekUnknown" = "Week unknown";
+"schedule.weekRange" = "Weeks %@";
+"schedule.stackedTitle" = "Other classes at the same time";
 "schedule.sectionLocation" = "Section %d-%d · %@";
 "schedule.weekday.mon" = "Monday";
 "schedule.weekday.tue" = "Tuesday";

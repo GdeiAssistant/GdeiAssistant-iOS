@@ -6,12 +6,20 @@ protocol ScheduleRepository {
     var cachedSectionTimes: SectionTimes? { get }
     /// Pass nil to let the backend choose the current academic week.
     func fetchWeeklySchedule(weekIndex: Int?) async throws -> WeeklySchedule
+    /// Strict current week for the home card: a response without a teaching week throws.
     func fetchCurrentWeeklySchedule() async throws -> WeeklySchedule
+    /// Timetable request without a week. A school whose calendar is unknown answers
+    /// with every course and `weekIndex == ScheduleWeeks.allWeeks`.
+    func fetchCurrentOrAllWeeksSchedule() async throws -> WeeklySchedule
     func fetchSectionTimes() async throws -> SectionTimes
 }
 
 extension ScheduleRepository {
     var cachedSectionTimes: SectionTimes? { nil }
+
+    func fetchCurrentOrAllWeeksSchedule() async throws -> WeeklySchedule {
+        try await fetchCurrentWeeklySchedule()
+    }
 
     func fetchSectionTimes() async throws -> SectionTimes {
         throw ScheduleSectionTimesError.unavailable

@@ -9,6 +9,9 @@ final class ScheduleViewModel: ObservableObject {
     @Published private(set) var sectionTimes: SectionTimes?
     @Published var isLoading = false
     @Published var errorMessage: String?
+    /// A request without a week answered `week: 0`: the school calendar is unknown, so the
+    /// picker offers "All weeks" and `selectedWeekIndex` may be `ScheduleWeeks.allWeeks`.
+    @Published private(set) var weekUnknown = false
 
     private var loadGeneration = 0
     /// nil means the backend decides the current academic week.
@@ -46,6 +49,22 @@ final class ScheduleViewModel: ObservableObject {
     // No actor-bound cleanup. Avoid the iOS 26.2 MainActor isolated-deinit
     // back-deployment crash on synchronous release (swiftlang/swift#87316).
     nonisolated deinit {}
+
+    /// The loaded timetable lists every course of the term rather than one week.
+    var showsAllWeeks: Bool {
+        guard let schedule else { return false }
+        return ScheduleWeeks.isAllWeeks(schedule.weekIndex)
+    }
+
+    /// The week picker is offered only while the week is unknown; a known week has none.
+    var weekPickerOptions: [Int] {
+        weekUnknown ? ScheduleWeeks.pickerOptions(includesAllWeeks: true) : []
+    }
+
+    /// Only "All weeks" has nothing before it; a known week keeps the original button behavior.
+    var canGoToPreviousWeek: Bool {
+        !(weekUnknown && ScheduleWeeks.isAllWeeks(selectedWeekIndex))
+    }
 
     var todayCourses: [CourseItem] {
         guard let schedule else { return [] }
@@ -165,12 +184,29 @@ final class ScheduleViewModel: ObservableObject {
 
     /// Without a week it repeats the last request, so a retry still opens the current week.
     func loadSchedule(weekIndex: Int? = nil) async {
-        loadGeneration += 1
-        let generation = loadGeneration
         if let weekIndex {
             requestedWeekIndex = max(1, weekIndex)
             selectedWeekIndex = max(1, weekIndex)
         }
+        await performLoad()
+    }
+
+    /// Picker choice: week N requests that week; "All weeks" (only while the week is
+    /// unknown) requests without a week so the server returns every course.
+    func selectWeek(_ week: Int) async {
+        let selection = ScheduleWeeks.resolveSelection(week, weekUnknown: weekUnknown)
+        guard let requestWeek = ScheduleWeeks.requestWeek(for: selection) else {
+            requestedWeekIndex = nil
+            selectedWeekIndex = selection
+            await performLoad()
+            return
+        }
+        await loadSchedule(weekIndex: requestWeek)
+    }
+
+    private func performLoad() async {
+        loadGeneration += 1
+        let generation = loadGeneration
         let requestedCurrentWeek = requestedWeekIndex == nil
         let requestedWeekMonday = SchedulePresentation.mondayOfWeek(containing: now())
         isLoading = true
@@ -182,14 +218,23 @@ final class ScheduleViewModel: ObservableObject {
             // The current-week path rejects a response without a week, so a fallback
             // week is never mistaken for the server's current week.
             let result = requestedCurrentWeek
-                ? try await repository.fetchCurrentWeeklySchedule()
+                ? try await repository.fetchCurrentOrAllWeeksSchedule()
                 : try await repository.fetchWeeklySchedule(weekIndex: requestedWeekIndex)
             guard generation == loadGeneration, !Task.isCancelled else { return }
-            schedule = result
-            selectedWeekIndex = result.weekIndex
             if requestedCurrentWeek {
-                serverCurrentWeekIndex = result.weekIndex
-                serverCurrentWeekMonday = requestedWeekMonday
+                schedule = result
+                selectedWeekIndex = result.weekIndex
+                weekUnknown = ScheduleWeeks.isAllWeeks(result.weekIndex)
+                // Week 0 is not a teaching week: no dates or today highlight come from it.
+                serverCurrentWeekIndex = weekUnknown ? nil : result.weekIndex
+                serverCurrentWeekMonday = weekUnknown ? nil : requestedWeekMonday
+            } else if let requestedWeekIndex, result.weekIndex < 1 {
+                // An explicit week is never replaced by the all-weeks marker.
+                schedule = WeeklySchedule(weekIndex: requestedWeekIndex, termName: result.termName, days: result.days)
+                selectedWeekIndex = requestedWeekIndex
+            } else {
+                schedule = result
+                selectedWeekIndex = result.weekIndex
             }
         } catch {
             guard generation == loadGeneration, !Task.isCancelled else { return }
@@ -199,6 +244,12 @@ final class ScheduleViewModel: ObservableObject {
     }
 
     func previousWeek() async {
+        if weekUnknown && selectedWeekIndex <= 1 {
+            // Week 1 steps back to "All weeks"; "All weeks" is the first entry.
+            guard !ScheduleWeeks.isAllWeeks(selectedWeekIndex) else { return }
+            await selectWeek(ScheduleWeeks.allWeeks)
+            return
+        }
         await loadSchedule(weekIndex: max(1, selectedWeekIndex - 1))
     }
 
