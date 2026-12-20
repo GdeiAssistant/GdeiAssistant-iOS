@@ -489,6 +489,10 @@ final class MockUISmokeTests: XCTestCase {
     ) {
         let usernameField = app.textFields["login.username"]
         XCTAssertTrue(usernameField.waitForExistence(timeout: 5))
+        if app.launchEnvironment["GDEI_UI_SINGLE_SCHOOL"] != "1" {
+            // The mock catalogue arrives asynchronously and inserts the school picker above the fields.
+            XCTAssertTrue(app.descendants(matching: .any)["login.school"].waitForExistence(timeout: 10))
+        }
         usernameField.tap()
         usernameField.typeText(username)
 
