@@ -48,7 +48,8 @@ enum MockAllWeeksAccount {
                 dayOfWeek: offset + 1,
                 dayTitle: title,
                 dateText: "",
-                courses: SchedulePresentation.orderedCourses(items.filter { $0.dayOfWeek == offset + 1 })
+                // List order, like the server: the dataset is already ordered by day and section.
+                courses: items.filter { $0.dayOfWeek == offset + 1 }
             )
         }
         return WeeklySchedule(

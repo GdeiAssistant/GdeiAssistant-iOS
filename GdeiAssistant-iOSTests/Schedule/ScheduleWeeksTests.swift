@@ -101,13 +101,29 @@ final class ScheduleWeeksTests: XCTestCase {
         let later = course("evening", day: 3, start: 5, end: 6, weeks: [3])
         let monday = course("calculus", day: 1, start: 1, end: 2, weeks: Array(1...16))
 
-        let layout = ScheduleWeeks.gridLayout(schedule([second, overlapping, first, later, monday]))
+        // List order as the server returns it; `lab` is listed before `data` but starts later.
+        let layout = ScheduleWeeks.gridLayout(schedule([first, overlapping, second, later, monday]))
 
         let placedIDs = layout.placed.days.flatMap(\.courses).map(\.id)
         XCTAssertEqual(placedIDs, ["calculus", "data", "evening"])
+        // Visit order: data (3, listed 1st), systems (3, listed 3rd), lab (4), evening (5).
         XCTAssertEqual(layout.stacked.map(\.id), ["systems", "lab"])
         XCTAssertEqual(layout.placed.weekIndex, 0)
         XCTAssertEqual(layout.placed.days.map(\.dayOfWeek), Array(1...7))
+    }
+
+    func testGridLayoutDrawsTheFirstListedCourseInASlotRegardlessOfName() {
+        // "zeta" sorts after "alpha" by name, but the server lists it first.
+        let zeta = course("zeta", day: 2, start: 1, end: 2, weeks: Array(1...8))
+        let alpha = course("alpha", day: 2, start: 1, end: 2, weeks: Array(9...16))
+
+        let layout = ScheduleWeeks.gridLayout(schedule([zeta, alpha]))
+        XCTAssertEqual(layout.placed.days.flatMap(\.courses).map(\.id), ["zeta"])
+        XCTAssertEqual(layout.stacked.map(\.id), ["alpha"])
+
+        let reversed = ScheduleWeeks.gridLayout(schedule([alpha, zeta]))
+        XCTAssertEqual(reversed.placed.days.flatMap(\.courses).map(\.id), ["alpha"])
+        XCTAssertEqual(reversed.stacked.map(\.id), ["zeta"])
     }
 
     func testGridLayoutKeepsAKnownWeekWithoutOverlapsUnchanged() {

@@ -82,7 +82,10 @@ enum ScheduleRemoteMapper {
     }
 
     private static func makeSchedule(courseItems: [CourseItem], weekIndex: Int) -> WeeklySchedule {
-        let groupedCourses = Dictionary(grouping: courseItems, by: \.dayOfWeek)
+        // Keep the server's list position so courses sharing a start section stay in
+        // server order; the timetable grid draws the first of them and lists the rest.
+        let indexedCourses: [(index: Int, course: CourseItem)] = courseItems.enumerated().map { (index: $0.offset, course: $0.element) }
+        let groupedCourses = Dictionary(grouping: indexedCourses, by: { $0.course.dayOfWeek })
         let daySymbols = [
             localizedString("schedule.weekday.mon"),
             localizedString("schedule.weekday.tue"),
@@ -96,11 +99,12 @@ enum ScheduleRemoteMapper {
         let days = daySymbols.enumerated().map { index, title in
             let dayOfWeek = index + 1
             let sortedCourses = (groupedCourses[dayOfWeek] ?? []).sorted {
-                if $0.startSection == $1.startSection {
-                    return $0.courseName < $1.courseName
+                if $0.course.startSection == $1.course.startSection {
+                    return $0.index < $1.index
                 }
-                return $0.startSection < $1.startSection
+                return $0.course.startSection < $1.course.startSection
             }
+            .map { $0.course }
 
             return CourseDaySection(
                 dayOfWeek: dayOfWeek,

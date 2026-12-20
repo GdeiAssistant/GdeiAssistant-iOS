@@ -94,6 +94,19 @@ final class HomeWeekUnknownTests: XCTestCase {
         XCTAssertNil(weekQuery(url))
     }
 
+    func testSharedSlotKeepsServerOrderSoTheFirstListedCourseIsDrawn() async throws {
+        let repository = try makeRepository()
+        // "Operating Systems" is listed before "Data Structures" in the same slot.
+        WeekUnknownURLProtocol.body = #"{"success":true,"data":{"week":0,"scheduleList":[{"id":"w3","scheduleName":"Operating Systems","column":2,"row":2,"scheduleLength":2,"minScheduleWeek":9,"maxScheduleWeek":16},{"id":"w2","scheduleName":"Data Structures","column":2,"row":2,"scheduleLength":2,"minScheduleWeek":1,"maxScheduleWeek":8}]}}"#
+
+        let schedule = try await repository.fetchCurrentOrAllWeeksSchedule()
+
+        XCTAssertEqual(schedule.days.flatMap(\.courses).map(\.id), ["w3", "w2"])
+        let layout = ScheduleWeeks.gridLayout(schedule)
+        XCTAssertEqual(layout.placed.days.flatMap(\.courses).map(\.id), ["w3"])
+        XCTAssertEqual(layout.stacked.map(\.id), ["w2"])
+    }
+
     func testKnownWeekUsesTheSameRequestAndMappingAsBefore() async throws {
         let repository = try makeRepository()
         WeekUnknownURLProtocol.body = knownWeekBody

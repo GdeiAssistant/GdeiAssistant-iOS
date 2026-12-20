@@ -106,12 +106,20 @@ enum ScheduleWeeks {
     }
 
     /// Splits each day into courses that fit on the grid and courses whose sections
-    /// overlap a course already placed on that day.
+    /// overlap a course already placed on that day. Courses are visited by start
+    /// section and then by their position in the day's list (server order), so the
+    /// first listed course in a slot is drawn and later ones are stacked.
     static func gridLayout(_ schedule: WeeklySchedule) -> ScheduleGridLayout {
         var stacked: [CourseItem] = []
         let days = schedule.days.map { day -> CourseDaySection in
             var placed: [CourseItem] = []
-            for course in SchedulePresentation.orderedCourses(day.courses) {
+            let visitOrder = day.courses.enumerated().sorted { lhs, rhs in
+                if lhs.element.startSection != rhs.element.startSection {
+                    return lhs.element.startSection < rhs.element.startSection
+                }
+                return lhs.offset < rhs.offset
+            }
+            for (_, course) in visitOrder {
                 let overlaps = placed.contains { other in
                     course.startSection <= other.endSection && other.startSection <= course.endSection
                 }
@@ -133,8 +141,8 @@ enum ScheduleWeeks {
             termName: schedule.termName,
             days: days
         )
-        // Days are visited in their given order and courses in section order, so
-        // `stacked` already lists courses by day and then by section.
+        // Days are visited in their given order and courses in the explicit visit
+        // order above, so `stacked` lists courses by day, then section, then list position.
         return ScheduleGridLayout(placed: placedSchedule, stacked: stacked)
     }
 
