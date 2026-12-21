@@ -189,22 +189,30 @@ final class APIClient {
                 handleUnauthorized(for: urlRequest)
                 throw NetworkError.unauthorized
             }
+            let isSchoolFailure = scoped && httpResponse.statusCode == 200 && apiResponse.success == false
+            let isGradeQuery = request.method == .get && request.path == "/grade"
             if let errorCode = apiResponse.errorCode {
+                if isSchoolFailure {
+                    if errorCode == "FEATURE_NOT_ENABLED" {
+                        throw NetworkError.schoolFeatureUnavailable
+                    }
+                    if isGradeQuery, errorCode == "ACADEMIC_YEAR_UNAVAILABLE" {
+                        throw NetworkError.gradeYearUnavailable
+                    }
+                }
                 throw NetworkError.contract(
                     statusCode: apiResponse.code,
                     message: apiResponse.message,
                     errorCode: errorCode
                 )
             }
-            // GlobalRestExceptionHandler emits HTTP 200, success=false, no code/errorCode.
-            // Match only the exact translations for these uncoded business failures.
-            if scoped, httpResponse.statusCode == 200,
-               apiResponse.success == false, apiResponse.code == -1 {
+            // Older backends omit both codes. Match only their exact translations.
+            if isSchoolFailure, apiResponse.code == -1 {
                 for locale in AppLanguage.supportedLocaleIdentifiers {
                     if apiResponse.message == localizedString("network.featureDisabled", locale: locale) {
                         throw NetworkError.schoolFeatureUnavailable
                     }
-                    if request.method == .get, request.path == "/grade",
+                    if isGradeQuery,
                        apiResponse.message == localizedString("grade.currentYearUnavailable", locale: locale) {
                         throw NetworkError.gradeYearUnavailable
                     }
