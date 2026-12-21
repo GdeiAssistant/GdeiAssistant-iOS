@@ -183,6 +183,33 @@ final class ProfilePhase4ViewModelTests: XCTestCase {
         XCTAssertEqual(vm.errorMessage, localizedString("campusCredential.enableNeedCredential"))
     }
 
+    func testLateProfileAndAvatarResponsesCannotOverwriteANewLogin() async {
+        let session = SessionState()
+        let repository = Phase4ProfileStubRepository()
+        session.markLoggedIn(user: repository.profile)
+        let oldProfile = ProfileViewModel(repository: repository, sessionState: session)
+        repository.suspendNextFetch = true
+        let pending = Task { await oldProfile.loadProfile() }
+        await repository.waitForSuspendedFetch()
+
+        let replacement = MockLoginSchools.profile
+        let account = Phase4AccountCenterStubRepository()
+        let avatar = AvatarEditViewModel(repository: account, sessionState: session)
+        account.onAvatarFetch = {
+            session.markLoggedOut()
+            session.markLoggedIn(user: replacement, school: MockLoginSchools.second.access)
+        }
+        await avatar.load()
+        repository.resumeSuspendedFetch(returning: repository.profile)
+        await pending.value
+
+        XCTAssertNil(avatar.avatarState.url)
+        XCTAssertEqual(session.currentUser, replacement)
+        XCTAssertEqual(oldProfile.displayProfile, replacement)
+        XCTAssertEqual(oldProfile.nickname, replacement.nickname)
+        XCTAssertFalse(oldProfile.isLoading)
+    }
+
     func testProfileSaveFromPreviousAccountCannotRevertAnInPlaceSwitch() async {
         let repository = Phase4ProfileStubRepository()
         let sessionState = SessionState()
@@ -488,7 +515,11 @@ private final class Phase4AccountCenterStubRepository: AccountCenterRepository {
     func fetchDownloadStatus() async throws -> DownloadDataStatus { DownloadDataStatus(state: .idle, downloadURL: nil) }
     func startDataExport() async throws -> DownloadDataStatus { DownloadDataStatus(state: .exporting, downloadURL: nil) }
     func fetchDownloadURL() async throws -> DownloadDataStatus { DownloadDataStatus(state: .exported, downloadURL: nil) }
-    func fetchAvatarState() async throws -> AvatarState { AvatarState(url: nil) }
+    var onAvatarFetch: (() -> Void)?
+    func fetchAvatarState() async throws -> AvatarState {
+        onAvatarFetch?()
+        return AvatarState(url: "previous-avatar")
+    }
     func uploadAvatar(_ avatar: UploadImageAsset) async throws -> AvatarState { AvatarState(url: nil) }
     func deleteAvatar() async throws -> AvatarState { AvatarState(url: nil) }
     func deleteAccount(password: String) async throws {}

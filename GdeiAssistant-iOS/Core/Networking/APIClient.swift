@@ -9,14 +9,17 @@ final class APIClient {
     private let requestBuilder: RequestBuilder
     private let onUnauthorized: UnauthorizedHandler
     private let tokenProvider: @MainActor () -> String?
+    private let isOtherSchool: @MainActor () -> Bool
     private let decoder = JSONDecoder()
 
     init(
         environment: AppEnvironment,
         session: URLSession = .shared,
         tokenProvider: @escaping @MainActor () -> String?,
+        isOtherSchool: @escaping @MainActor () -> Bool = { false },
         onUnauthorized: @escaping UnauthorizedHandler
     ) {
+        self.isOtherSchool = isOtherSchool
         self.tokenProvider = tokenProvider
         self.session = session
         self.requestBuilder = RequestBuilder(environment: environment, tokenProvider: tokenProvider)
@@ -122,6 +125,7 @@ final class APIClient {
         responseType: T.Type
     ) async throws -> T {
         let urlRequest = try requestBuilder.build(from: request)
+        let scoped = request.requiresAuth && isOtherSchool()
         let requestId = urlRequest.value(forHTTPHeaderField: "X-Request-ID") ?? "?"
         let method = urlRequest.httpMethod ?? "?"
         let path = urlRequest.url?.path ?? "?"
@@ -191,6 +195,20 @@ final class APIClient {
                     message: apiResponse.message,
                     errorCode: errorCode
                 )
+            }
+            // GlobalRestExceptionHandler emits HTTP 200, success=false, no code/errorCode.
+            // Match only the exact translations for these uncoded business failures.
+            if scoped, httpResponse.statusCode == 200,
+               apiResponse.success == false, apiResponse.code == -1 {
+                for locale in AppLanguage.supportedLocaleIdentifiers {
+                    if apiResponse.message == localizedString("network.featureDisabled", locale: locale) {
+                        throw NetworkError.schoolFeatureUnavailable
+                    }
+                    if request.method == .get, request.path == "/grade",
+                       apiResponse.message == localizedString("grade.currentYearUnavailable", locale: locale) {
+                        throw NetworkError.gradeYearUnavailable
+                    }
+                }
             }
             throw NetworkError.server(code: apiResponse.code, message: apiResponse.message)
         }

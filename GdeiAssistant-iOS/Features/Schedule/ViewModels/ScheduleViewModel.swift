@@ -24,6 +24,7 @@ final class ScheduleViewModel: ObservableObject {
     /// stale, so dates and the today highlight must stay hidden until a reload.
     private(set) var serverCurrentWeekMonday: Date?
     private let repository: any ScheduleRepository
+    private let usesDefaultSectionTimes: Bool
     private let now: () -> Date
 
     init(
@@ -32,6 +33,7 @@ final class ScheduleViewModel: ObservableObject {
         currentWeekIndex: Int? = nil,
         currentWeekLearnedAt: Date? = nil,
         initialSectionTimes: SectionTimes? = nil,
+        usesDefaultSectionTimes: Bool = true,
         now: @escaping () -> Date = Date.init
     ) {
         self.repository = repository
@@ -41,7 +43,8 @@ final class ScheduleViewModel: ObservableObject {
         self.serverCurrentWeekMonday = currentWeekIndex == nil
             ? nil
             : SchedulePresentation.mondayOfWeek(containing: currentWeekLearnedAt ?? now())
-        self.sectionTimes = initialSectionTimes ?? repository.cachedSectionTimes
+        self.usesDefaultSectionTimes = usesDefaultSectionTimes
+        self.sectionTimes = usesDefaultSectionTimes ? (initialSectionTimes ?? repository.cachedSectionTimes) : nil
         self.now = now
         self.selectedDayOfWeek = SchedulePresentation.weekdayIndex(for: now())
     }
@@ -172,6 +175,7 @@ final class ScheduleViewModel: ObservableObject {
     }
 
     private func loadSectionTimesIfNeeded() async {
+        guard usesDefaultSectionTimes else { return }
         if let cached = repository.cachedSectionTimes {
             sectionTimes = cached
             return

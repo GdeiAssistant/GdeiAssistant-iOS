@@ -77,6 +77,11 @@ final class MessagesViewModel: ObservableObject {
 
     /// Account the overview currently serves; set by the host view when the session changes.
     var currentAccountID: String?
+    let school: SchoolAccess
+
+    var visibleSections: [MessagesSection] {
+        selectedTab.sections.filter { $0 != .news || school.allows(.news) }
+    }
 
     private var newsRepository: any NewsRepository
     private var messagesRepository: any MessagesRepository
@@ -90,10 +95,12 @@ final class MessagesViewModel: ObservableObject {
     private var directMessageRequestSeq: UInt64 = 0
 
     init(
+        school: SchoolAccess = .gdei,
         newsRepository: any NewsRepository,
         messagesRepository: any MessagesRepository,
         socialRepository: (any SocialRepository)? = nil
     ) {
+        self.school = school
         self.newsRepository = newsRepository
         self.messagesRepository = messagesRepository
         self.socialRepository = socialRepository
@@ -210,6 +217,7 @@ final class MessagesViewModel: ObservableObject {
     }
 
     func refreshNews() async {
+        guard school.allows(.news) else { return }
         let generation = repositoryGeneration
         newsRequestSeq &+= 1
         let seq = newsRequestSeq

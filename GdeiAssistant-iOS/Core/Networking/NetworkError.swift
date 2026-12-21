@@ -9,8 +9,22 @@ enum NetworkError: LocalizedError {
     case server(code: Int, message: String)
     /// Contract-stable business failure with machine-readable `errorCode` (e.g. SOCIAL PRIVACY_RESTRICTED).
     case contract(statusCode: Int, message: String, errorCode: String)
+    case schoolFeatureUnavailable
+    case gradeYearUnavailable
     case noData
     case decoding(Error)
+
+    var isLoginServiceFailure: Bool {
+        guard errorCode != "LOGIN_THROTTLED" else { return false }
+        switch self {
+        case .transport(let error):
+            return (error as? URLError)?.code == .timedOut
+        case .httpStatus(let status, _), .contract(let status, _, _), .server(let status, _):
+            return status == 408 || (500..<600).contains(status) || status == 50001 || status == 50301
+        default:
+            return false
+        }
+    }
 
     var errorCode: String? {
         switch self {
@@ -41,6 +55,10 @@ enum NetworkError: LocalizedError {
             }
             return SocialErrorCode.localizedMessage(for: errorCode)
                 ?? localizedString("network.serverUnavailable")
+        case .schoolFeatureUnavailable:
+            return localizedString("school.featureUnavailable")
+        case .gradeYearUnavailable:
+            return localizedString("grade.currentYearUnavailable")
         case .noData:
             return localizedString("network.noData")
         case .decoding:

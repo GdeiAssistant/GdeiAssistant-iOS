@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct InteractionMessagesListView: View {
+    @EnvironmentObject private var container: AppContainer
     @StateObject private var viewModel: InteractionMessageListViewModel
 
     init(viewModel: InteractionMessageListViewModel) {
@@ -82,7 +83,7 @@ struct InteractionMessagesListView: View {
 
     @ViewBuilder
     private func interactionRow(_ item: AppNotificationItem) -> some View {
-        if item.destination != nil {
+        if item.canNavigate(for: container.sessionState.school ?? .gdei) {
             NavigationLink {
                 MessageNavigationDestinationView(item: item)
             } label: {

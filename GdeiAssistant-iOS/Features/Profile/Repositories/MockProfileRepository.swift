@@ -3,7 +3,11 @@ import Foundation
 
 @MainActor
 final class MockProfileRepository: ProfileRepository {
-    private var currentProfile = MockFactory.makeUserProfile()
+    private var currentProfile: UserProfile
+
+    init(profile: UserProfile = MockFactory.makeUserProfile()) {
+        currentProfile = profile
+    }
 
     // No actor-bound cleanup; allow synchronous ARC release without the
     // iOS 26.2 MainActor isolated-deinit back-deployment path.

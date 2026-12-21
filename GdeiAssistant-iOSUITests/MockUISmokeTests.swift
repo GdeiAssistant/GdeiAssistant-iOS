@@ -448,6 +448,7 @@ final class MockUISmokeTests: XCTestCase {
         authenticated: Bool = false,
         initialScreen: InitialScreen? = nil,
         failFirstImageSend: Bool = false,
+        singleSchool: Bool = false,
         locale: String = "zh-Hans",
         appearance: String? = nil,
         fontScaleStep: Int = 1
@@ -458,6 +459,9 @@ final class MockUISmokeTests: XCTestCase {
         app.launchEnvironment["GDEI_UI_LOCALE"] = locale
         if let appearance {
             app.launchEnvironment["GDEI_UI_APPEARANCE"] = appearance
+        }
+        if singleSchool {
+            app.launchEnvironment["GDEI_UI_SINGLE_SCHOOL"] = "1"
         }
         if failFirstImageSend {
             app.launchEnvironment["GDEI_UI_FAIL_FIRST_CHAT_IMAGE"] = "1"
@@ -485,6 +489,10 @@ final class MockUISmokeTests: XCTestCase {
     ) {
         let usernameField = app.textFields["login.username"]
         XCTAssertTrue(usernameField.waitForExistence(timeout: 5))
+        if app.launchEnvironment["GDEI_UI_SINGLE_SCHOOL"] != "1" {
+            // The mock catalogue arrives asynchronously and inserts the school picker above the fields.
+            XCTAssertTrue(app.descendants(matching: .any)["login.school"].waitForExistence(timeout: 10))
+        }
         usernameField.tap()
         usernameField.typeText(username)
 
@@ -495,6 +503,9 @@ final class MockUISmokeTests: XCTestCase {
 
         let submitButton = app.buttons["login.submit"]
         XCTAssertTrue(submitButton.waitForExistence(timeout: 5))
+        if !submitButton.isHittable {
+            app.scrollViews.firstMatch.swipeUp()
+        }
         submitButton.tap()
 
         XCTAssertTrue(app.buttons[expectedEntry].waitForExistence(timeout: 20))

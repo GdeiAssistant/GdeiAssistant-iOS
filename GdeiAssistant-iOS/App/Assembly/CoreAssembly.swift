@@ -36,11 +36,13 @@ struct CoreAssembly {
     }
 
     func makeHomeViewModel(
+        school: SchoolAccess = .gdei,
         scheduleRepository: any ScheduleRepository,
         messagesRepository: any MessagesRepository,
         deliveryRepository: any DeliveryRepository
     ) -> HomeViewModel {
         HomeViewModel(
+            school: school,
             scheduleRepository: scheduleRepository,
             messagesRepository: messagesRepository,
             deliveryRepository: deliveryRepository

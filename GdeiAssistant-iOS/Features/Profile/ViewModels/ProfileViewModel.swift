@@ -24,6 +24,7 @@ final class ProfileViewModel: ObservableObject {
 
     private var repository: any ProfileRepository
     private let sessionState: SessionState
+    private let sessionGeneration: Int
     private var cancellables = Set<AnyCancellable>()
     private var hasLoadedProfileOptions = false
     private var repositoryGeneration: UInt64 = 0
@@ -36,6 +37,7 @@ final class ProfileViewModel: ObservableObject {
     init(repository: any ProfileRepository, sessionState: SessionState) {
         self.repository = repository
         self.sessionState = sessionState
+        self.sessionGeneration = sessionState.sessionGeneration
         self.profile = sessionState.currentUser
         if let currentUser = sessionState.currentUser {
             syncDraft(with: currentUser)
@@ -52,7 +54,7 @@ final class ProfileViewModel: ObservableObject {
         clearSessionState()
     }
 
-    func clearSessionState() {
+    func clearSessionState(clearProfile: Bool = false) {
         repositoryGeneration &+= 1
         profileRequestSeq &+= 1
         optionsRequestSeq &+= 1
@@ -62,8 +64,18 @@ final class ProfileViewModel: ObservableObject {
         isSaving = false
         errorMessage = nil
         saveErrorMessage = nil
-        if sessionState.currentUser == nil {
+        if clearProfile || sessionState.currentUser == nil {
             profile = nil
+            nickname = ""
+            facultyCode = 0
+            majorCode = nil
+            enrollment = nil
+            bio = ""
+            birthday = ""
+            location = ""
+            hometown = ""
+            locationSelection = nil
+            hometownSelection = nil
         }
     }
 
@@ -162,7 +174,7 @@ final class ProfileViewModel: ObservableObject {
         if profile == nil {
             await loadProfile()
         }
-        if !hasLoadedProfileOptions {
+        if sessionState.school?.isDefault != false, !hasLoadedProfileOptions {
             await loadProfileOptions()
         }
         if locationRegions.isEmpty {
@@ -171,6 +183,7 @@ final class ProfileViewModel: ObservableObject {
     }
 
     func loadProfile() async {
+        guard sessionGeneration == sessionState.sessionGeneration else { return }
         let generation = repositoryGeneration
         profileRequestSeq &+= 1
         let seq = profileRequestSeq
@@ -294,7 +307,7 @@ final class ProfileViewModel: ObservableObject {
 
     @discardableResult
     func saveProfile() async -> Bool {
-        guard !isSaving else {
+        guard sessionGeneration == sessionState.sessionGeneration, !isSaving else {
             return false
         }
 
@@ -379,12 +392,13 @@ final class ProfileViewModel: ObservableObject {
     }
 
     private func bindSessionState() {
+        // Invalidate pending profile writes synchronously on the main actor, before another login.
         sessionState.$currentUser
-            .receive(on: RunLoop.main)
+            .dropFirst()
             .sink { [weak self] user in
                 guard let self else { return }
                 guard let user else {
-                    self.clearSessionState()
+                    self.clearSessionState(clearProfile: true)
                     return
                 }
                 if self.profile?.id != user.id {

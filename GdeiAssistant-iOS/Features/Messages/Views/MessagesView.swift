@@ -67,7 +67,7 @@ struct MessagesView: View {
                     tab.title
                 }
 
-                ForEach(viewModel.selectedTab.sections, id: \.self) { section in
+                ForEach(viewModel.visibleSections, id: \.self) { section in
                     sectionView(section)
                 }
             }
@@ -352,7 +352,7 @@ struct MessagesView: View {
 
     @ViewBuilder
     private func overviewInteractionRow(_ item: AppNotificationItem) -> some View {
-        if item.destination != nil {
+        if item.canNavigate(for: viewModel.school) {
             NavigationLink {
                 MessageNavigationDestinationView(item: item)
             } label: {

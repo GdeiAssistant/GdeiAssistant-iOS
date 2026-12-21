@@ -303,16 +303,19 @@ struct DSInlineRetryBanner: View {
     let retryAction: () -> Void
 
     var body: some View {
+        let unavailable = message == localizedString("school.featureUnavailable")
         DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.field) {
             HStack(spacing: DSSpacing.sm) {
                 Text(message)
                     .font(.footnote)
-                    .foregroundStyle(DSColor.danger)
+                    .foregroundStyle(unavailable ? DSColor.subtitle : DSColor.danger)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                Button(localizedString("common.retry"), action: retryAction)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(DSColor.primary)
+                if !unavailable {
+                    Button(localizedString("common.retry"), action: retryAction)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(DSColor.primary)
+                }
             }
         }
     }

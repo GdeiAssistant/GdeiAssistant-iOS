@@ -35,6 +35,16 @@ final class TrackingTokenStorage: TokenStorage {
 
 @MainActor
 final class AuthRepositorySpy: AuthRepository {
+    var schools: [LoginSchool] = []
+    var schoolsError: Error?
+    private(set) var schoolRequests = 0
+
+    func fetchSchools() async throws -> [LoginSchool] {
+        schoolRequests += 1
+        if let schoolsError { throw schoolsError }
+        return schools
+    }
+
     var loginResponse = LoginResponse(token: "token-123")
     var loginError: Error?
     var profile = UserProfile(
@@ -69,7 +79,7 @@ final class AuthRepositorySpy: AuthRepository {
         }
     }
 
-    func fetchProfile() async throws -> UserProfile {
+    func fetchProfile(school: SchoolAccess) async throws -> UserProfile {
         fetchProfileCallCount += 1
         if let profileError {
             throw profileError

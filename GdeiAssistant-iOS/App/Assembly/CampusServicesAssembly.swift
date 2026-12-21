@@ -151,10 +151,14 @@ struct CampusServicesAssembly {
 
     // MARK: - ViewModel Factories
 
-    func makeScheduleViewModel(initialSectionTimes: SectionTimes? = nil) -> ScheduleViewModel {
+    func makeScheduleViewModel(
+        initialSectionTimes: SectionTimes? = nil,
+        usesDefaultSectionTimes: Bool = true
+    ) -> ScheduleViewModel {
         ScheduleViewModel(
             repository: scheduleRepository,
-            initialSectionTimes: initialSectionTimes ?? scheduleRepository.cachedSectionTimes
+            initialSectionTimes: initialSectionTimes,
+            usesDefaultSectionTimes: usesDefaultSectionTimes
         )
     }
 

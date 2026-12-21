@@ -220,6 +220,17 @@
 "schedule.weekday.sun" = "星期日";
 "schedule.weekday.unknown" = "未知";
 
+"login.school.label" = "學校";
+"login.school.choose" = "請選擇學校";
+"login.school.experimental" = "實驗性";
+"login.school.limited" = "呢間學校目前只支援查詢成績同學生課表。";
+"login.school.signInOnly" = "呢間學校目前只支援登入，暫時未開放教務查詢。";
+"login.school.reselect" = "呢間學校暫時無法使用，請重新選擇學校。";
+"login.school.removed" = "呢間學校暫時無法使用，目前只支援預設學校登入。";
+"login.school.importHint" = "呢間學校嘅登入功能仲喺試用階段。你亦可以免登入匯入課表。";
+"school.unavailableTitle" = "功能暫時無法使用";
+"school.featureUnavailable" = "你嘅學校暫時未支援呢個功能。";
+"network.featureDisabled" = "呢個功能未開放";
 "login.account" = "賬號";
 "login.accountPlaceholder" = "請輸入校園網賬號";
 "login.password" = "密碼";
@@ -1246,8 +1257,8 @@
 "collection.borrowLabel" = "借閱：";
 "collection.returnLabel" = "應還：";
 "collection.renewCount" = "續借：";
-
 // MARK: - Grade
+"grade.currentYearUnavailable" = "暫時查唔到今個學年嘅成績";
 "grade.loading" = "正在載入成績……";
 "grade.emptyTitle" = "暫時未有成績數據";
 "grade.emptyMsg" = "請遲啲再試";
@@ -1378,13 +1389,11 @@
 "deleteAccount.confirmDialog" = "確定要註銷賬號嗎？呢個操作無法復原。";
 "deleteAccount.proceed" = "繼續註銷";
 "deleteAccount.verifyNote" = "系統會先驗證密碼同賬號狀態，成功後會清除本機登入狀態。";
-
 // MARK: - Download Data
 "downloadData.title" = "下載個人數據";
 "downloadData.startExport" = "開始導出";
 "downloadData.refreshStatus" = "重新整理導出狀態";
 "downloadData.getURL" = "獲取下載地址";
-
 // MARK: - Feedback
 "feedback.title" = "幫助與意見回饋";
 "feedback.type" = "意見回饋類型";
@@ -1393,13 +1402,11 @@
 "feedback.contactPlaceholder" = "電郵 / 手機號（選填）";
 "feedback.submit" = "提交意見回饋";
 "feedback.done" = "完成";
-
 // MARK: - Login Record
 "loginRecord.title" = "登入紀錄";
 "loginRecord.loading" = "正在載入登入紀錄……";
 "loginRecord.emptyTitle" = "暫時未有登入紀錄";
 "loginRecord.emptyMsg" = "近期沒有可展示的登入紀錄";
-
 // MARK: - Privacy
 "privacy.title" = "私隱設定";
 "privacy.faculty" = "公開我嘅院系";
@@ -1412,11 +1419,9 @@
 "privacy.cache" = "快取我嘅教務數據";
 "privacy.robotsIndex" = "允許搜尋引擎收錄個人頁";
 "privacy.loading" = "正在載入……";
-
 // MARK: - Common
 "common.notice" = "提示";
 "common.understood" = "知道喇";
-
 "schedule.loadFailed" = "課表載入失敗";
 "card.loadFailed" = "校園卡數據載入失敗";
 "card.lostSuccess" = "校園卡已掛失，請盡快前往服務中心處理";
@@ -1526,7 +1531,7 @@
 "common.hidePassword" = "隱藏密碼";
 "common.retryAfterSeconds" = "%d 秒後重試";
 "passwordSheet.verificationTitle" = "安全驗證";
-"login.mockCredentialsHint" = "演示模式賬號：gdeiassistant，密碼：gdeiassistant";
+"login.mockCredentialsHint" = "演示模式賬號：%@，密碼：%@";
 "photograph.emptyCategoryMessage" = "目前分類下還沒有內容，去發佈第一張校園照片";
 "photograph.myEmptyFilteredMessage" = "目前分類下還沒有發佈作品";
 "auth.repositoryNotConfigured" = "認證倉儲未配置";
@@ -1740,7 +1745,6 @@
 "schedule.mapper.firstTerm" = "第一學期";
 "schedule.mapper.secondTerm" = "第二學期";
 "schedule.mapper.academicYear" = "%d-%d 學年%@";
-
 "profile.campusCredential" = "校園憑證管理";
 "login.campusCredentialConsentText" = "我已閱讀並單獨同意平台在必要範圍內處理我的校園賬號憑證，用於校園身份認證、快速認證、校園數據查詢及與學校系統的必要會話同步。";
 "login.campusCredentialConsentRequired" = "請先勾選校園憑證單獨授權後再登入";
@@ -1853,18 +1857,15 @@
 "social.error.invalidRequest" = "請求無效";
 "social.error.clientMessageConflict" = "訊息有衝突，請重新整理再試";
 "social.error.rateLimited" = "操作太頻密，請遲啲再試";
-
 "home.commonServices" = "常用服務";
 "home.allFunctions" = "全部功能";
 "home.scheduleAction" = "睇課表";
 "home.weekUnknown.title" = "未能顯示今日嘅課程";
 "home.weekUnknown.message" = "你間學校嘅當前教學周未知。課表會列出全部周次嘅課程。";
-
 "home.greeting.named" = "你好，%@";
 "home.greeting.default" = "嶺南書聲，今日開啟";
 "home.editorial.subtitle" = "廣東第二師範學院 · 校園手賬";
 "home.footer.colophon" = "立德樹人 · 格物致知";
-
 /* Home and timetable redesign */
 "home.schedule.headline.none" = "今天沒有課";
 "home.schedule.headline.one" = "今天 1 節課，第一節在%@";
@@ -1907,7 +1908,6 @@
 "home.todoLoading" = "正在載入待辦事項";
 "login.brandName" = "廣東二師助手";
 "login.brandSubtitle" = "校園服務 · 課表 · 成績 · 生活";
-
 /* Mobile design v4 — Study, PE guide & Next Class */
 "feature.pe" = "體測成績";
 "homeEntry.pe.subtitle" = "喺微信打開學校體測系統睇成績";

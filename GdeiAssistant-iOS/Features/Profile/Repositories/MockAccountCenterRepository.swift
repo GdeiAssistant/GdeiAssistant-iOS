@@ -28,7 +28,7 @@ final class MockAccountCenterRepository: AccountCenterRepository {
         state: .idle,
         downloadURL: nil
     )
-    private var avatarState = AvatarState(url: MockFactory.makeUserProfile().avatarURL)
+    private var avatarState: AvatarState
     private var campusCredentialStatus = CampusCredentialStatus(
         hasActiveConsent: true,
         hasSavedCredential: true,
@@ -44,6 +44,10 @@ final class MockAccountCenterRepository: AccountCenterRepository {
         LoginRecordItem(id: "2", timeText: "2026-03-07 21:16", ip: "113.108.18.15", area: "广东 广州", device: "Web", statusText: localizedString("loginRecord.success")),
         LoginRecordItem(id: "3", timeText: "2026-03-05 08:02", ip: "120.230.17.88", area: "广东 佛山", device: "iPad", statusText: localizedString("loginRecord.success"))
     ]
+
+    init(avatarURL: String? = MockFactory.makeUserProfile().avatarURL) {
+        avatarState = AccountCenterRemoteMapper.mapAvatarState(avatarURL)
+    }
 
     func fetchPrivacySettings() async throws -> PrivacySettings {
         try await Task.sleep(nanoseconds: 150_000_000)
