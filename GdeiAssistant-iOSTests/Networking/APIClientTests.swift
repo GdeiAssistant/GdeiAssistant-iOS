@@ -206,6 +206,55 @@ final class APIClientTests: XCTestCase {
         )
     }
 
+    func testSchoolErrorCodesTakePrecedenceOverMessages() async throws {
+        let scoped = try makeOtherSchoolClient()
+        let disabled = localizedString("network.featureDisabled")
+        stub(statusCode: 200, body: #"{"success":false,"errorCode":"FEATURE_NOT_ENABLED","message":"changed"}"#)
+        do {
+            let _: EmptyPayload = try await scoped.get("/schedule")
+            XCTFail("Expected school restriction")
+        } catch NetworkError.schoolFeatureUnavailable { }
+
+        stub(statusCode: 200, body: #"{"success":false,"errorCode":"ACADEMIC_YEAR_UNAVAILABLE","message":"\#(disabled)"}"#)
+        do {
+            let _: EmptyPayload = try await scoped.get("/grade")
+            XCTFail("Expected unavailable academic year")
+        } catch NetworkError.gradeYearUnavailable { }
+        do {
+            let _: EmptyPayload = try await scoped.get("/schedule")
+            XCTFail("Expected original schedule error")
+        } catch NetworkError.contract(_, _, let code) {
+            XCTAssertEqual(code, "ACADEMIC_YEAR_UNAVAILABLE")
+        }
+    }
+
+    func testDefaultSchoolRetainsSchoolContractErrors() async throws {
+        for code in ["FEATURE_NOT_ENABLED", "ACADEMIC_YEAR_UNAVAILABLE"] {
+            stub(statusCode: 200, body: #"{"success":false,"errorCode":"\#(code)"}"#)
+            do {
+                let _: EmptyPayload = try await client.get("/grade")
+                XCTFail("Expected original default-school error")
+            } catch NetworkError.contract(_, _, let actual) {
+                XCTAssertEqual(actual, code)
+            }
+        }
+    }
+
+    func testUnrelatedErrorCodePreventsSchoolMessageFallback() async throws {
+        let scoped = try makeOtherSchoolClient()
+        for key in ["network.featureDisabled", "grade.currentYearUnavailable"] {
+            let message = localizedString(key)
+            stub(statusCode: 200, body: #"{"success":false,"errorCode":"INVALID_REQUEST","message":"\#(message)"}"#)
+            do {
+                let _: EmptyPayload = try await scoped.get("/grade")
+                XCTFail("Expected original contract error")
+            } catch NetworkError.contract(_, let text, let code) {
+                XCTAssertEqual(code, "INVALID_REQUEST")
+                XCTAssertEqual(text, message)
+            }
+        }
+    }
+
     func testOnlyKnownUncodedFeatureFailuresBecomeSchoolUnavailable() async throws {
         let scoped = try makeOtherSchoolClient()
         for locale in AppLanguage.supportedLocaleIdentifiers {
