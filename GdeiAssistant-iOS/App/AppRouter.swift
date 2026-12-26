@@ -125,6 +125,7 @@ final class AppContainer: ObservableObject {
     var lostFoundRepository: any LostFoundRepository { communityAssembly.lostFoundRepository }
     var secretRepository: any SecretRepository { communityAssembly.secretRepository }
     var datingRepository: any DatingRepository { communityAssembly.datingRepository }
+    var moderationRepository: any ModerationRepository { communityAssembly.moderationRepository }
 
     var profileRepository: any ProfileRepository { profileAssembly.profileRepository }
     var accountCenterRepository: any AccountCenterRepository { profileAssembly.accountCenterRepository }

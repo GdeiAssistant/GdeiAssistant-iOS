@@ -53,6 +53,7 @@ struct PhotographDetailView: View {
             }
         }
         .dsPage(title: localizedString("photograph.detailTitle"), scene: .photograph)
+        .reportable(.photograph, targetID: postID)
         .sheet(item: $previewImageItem) { imageItem in
             DSRemoteImagePreviewSheet(urlString: imageItem.urlString)
         }

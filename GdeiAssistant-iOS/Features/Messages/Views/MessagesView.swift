@@ -92,7 +92,8 @@ struct MessagesView: View {
                 }
             }
 
-            if !viewModel.interactionNoticeItems.isEmpty {
+            // Unread records can sit below a preview that filtered to nothing.
+            if !viewModel.interactionNoticeItems.isEmpty || viewModel.interactionUnreadCount > 0 {
                 HStack {
                     NavigationLink {
                         InteractionMessagesListView(

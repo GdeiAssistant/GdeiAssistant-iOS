@@ -2,7 +2,7 @@ import Foundation
 
 /// Owns repository construction for community features:
 /// topic, express, delivery, photograph, marketplace,
-/// lost & found, secret, and dating.
+/// lost & found, secret, dating, and content reports.
 @MainActor
 struct CommunityAssembly {
     private let environment: AppEnvironment
@@ -14,6 +14,7 @@ struct CommunityAssembly {
     private let remoteLostFoundRepository: RemoteLostFoundRepository
     private let remoteSecretRepository: RemoteSecretRepository
     private let remoteDatingRepository: RemoteDatingRepository
+    private let remoteModerationRepository: RemoteModerationRepository
     #if DEBUG
     private let mockTopicRepository: MockTopicRepository
     private let mockExpressRepository: MockExpressRepository
@@ -23,6 +24,7 @@ struct CommunityAssembly {
     private let mockLostFoundRepository: MockLostFoundRepository
     private let mockSecretRepository: MockSecretRepository
     private let mockDatingRepository: MockDatingRepository
+    private let mockModerationRepository: MockModerationRepository
     #endif
 
     var topicRepository: any TopicRepository {
@@ -86,6 +88,14 @@ struct CommunityAssembly {
         #endif
     }
 
+    var moderationRepository: any ModerationRepository {
+        #if DEBUG
+        return environment.dataSourceMode == .mock ? mockModerationRepository : remoteModerationRepository
+        #else
+        return remoteModerationRepository
+        #endif
+    }
+
     init(apiClient: APIClient, environment: AppEnvironment) {
         self.environment = environment
         self.remoteTopicRepository = RemoteTopicRepository(apiClient: apiClient)
@@ -96,6 +106,7 @@ struct CommunityAssembly {
         self.remoteLostFoundRepository = RemoteLostFoundRepository(apiClient: apiClient)
         self.remoteSecretRepository = RemoteSecretRepository(apiClient: apiClient)
         self.remoteDatingRepository = RemoteDatingRepository(apiClient: apiClient)
+        self.remoteModerationRepository = RemoteModerationRepository(apiClient: apiClient)
         #if DEBUG
         self.mockTopicRepository = MockTopicRepository()
         self.mockExpressRepository = MockExpressRepository()
@@ -105,6 +116,7 @@ struct CommunityAssembly {
         self.mockLostFoundRepository = MockLostFoundRepository()
         self.mockSecretRepository = MockSecretRepository()
         self.mockDatingRepository = MockDatingRepository()
+        self.mockModerationRepository = MockModerationRepository()
         #endif
     }
 

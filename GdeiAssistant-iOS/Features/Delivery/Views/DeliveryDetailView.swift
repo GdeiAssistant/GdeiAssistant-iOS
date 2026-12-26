@@ -51,6 +51,7 @@ struct DeliveryDetailView: View {
             }
         }
         .dsPage(title: localizedString("delivery.detailTitle"), scene: .delivery)
+        .reportable(.delivery, targetID: orderID)
         .task {
             await loadDetail()
         }

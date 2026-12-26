@@ -37,6 +37,7 @@ struct LostFoundDetailView: View {
             }
         }
         .dsPage(title: localizedString("lostFound.detail"), scene: .lostFound)
+        .reportable(.lostFound, targetID: itemID)
         .confirmationDialog(localizedString("lostFound.confirmMarkFound"), isPresented: $confirmDidFound) {
             Button(localizedString("lostFound.confirmMarkFoundBtn")) {
                 Task { await markDidFound() }

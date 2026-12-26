@@ -1815,3 +1815,20 @@
 "scheduleImport.warning.noSlots" = "未有提供上課時間，因此只顯示節次。";
 "scheduleImport.warning.outsideGrid" = "部分週次或節次超出課表檢視的顯示範圍，但仍會完整儲存。";
 "scheduleImport.warning.beyondTerm" = "部分課堂超出學校網站設定的學期週數。";
+
+/* Reports */
+"report.action" = "舉報";
+"report.title" = "舉報內容";
+"report.titleUser" = "舉報用戶";
+"report.reason" = "原因";
+"report.reason.spam" = "廣告或者洗版";
+"report.reason.abuse" = "辱罵或者騷擾";
+"report.reason.sexual" = "色情內容";
+"report.reason.fraud" = "詐騙或者虛假資訊";
+"report.reason.privacy" = "洩露私隱";
+"report.reason.other" = "其他";
+"report.detail" = "補充說明（選填）";
+"report.detailPlaceholder" = "講下具體情況，方便核實";
+"report.submit" = "提交舉報";
+"report.success" = "已經收到你嘅舉報，我哋會盡快處理";
+"report.failed" = "舉報未能提交，請稍後再試";
