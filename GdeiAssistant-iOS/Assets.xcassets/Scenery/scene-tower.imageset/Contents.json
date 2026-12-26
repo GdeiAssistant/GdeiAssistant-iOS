@@ -1,0 +1,25 @@
+{
+  "images": [
+    {
+      "filename": "scene-tower.svg",
+      "idiom": "universal"
+    },
+    {
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "filename": "scene-tower-night.svg",
+      "idiom": "universal"
+    }
+  ],
+  "properties": {
+    "template-rendering-intent": "original"
+  },
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

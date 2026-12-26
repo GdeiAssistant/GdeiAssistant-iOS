@@ -1,0 +1,25 @@
+{
+  "images": [
+    {
+      "filename": "landmark-qilou.svg",
+      "idiom": "universal"
+    },
+    {
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "filename": "landmark-qilou-night.svg",
+      "idiom": "universal"
+    }
+  ],
+  "properties": {
+    "template-rendering-intent": "original"
+  },
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
