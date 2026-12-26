@@ -26,6 +26,15 @@ final class DSPageSceneTests: XCTestCase {
         }
     }
 
+    func testDuskSkyCarriesABlackAndAWhiteStatusBar() {
+        var (red, green, blue): (CGFloat, CGFloat, CGFloat) = (0, 0, 0)
+        UIColor(DSSceneTime.dusk.sky[0]).getRed(&red, green: &green, blue: &blue, alpha: nil)
+        let linear = [red, green, blue].map { $0 <= 0.04045 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
+        let luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+        XCTAssertGreaterThanOrEqual((luminance + 0.05) / 0.05, 4.5, "Black text")
+        XCTAssertGreaterThanOrEqual(1.05 / (luminance + 0.05), 4.5, "White text")
+    }
+
     func testBarTitleReplacesTheHeaderOnlyOnceItHasScrolledAway() {
         let chrome = DSPageChrome()
         chrome.barBottom = 100
