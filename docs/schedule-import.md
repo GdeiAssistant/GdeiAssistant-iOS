@@ -6,7 +6,7 @@ Students of schools that the backend does not cover can import a timetable from 
 
 Read this before enabling or shipping the feature.
 
-- The import and local-mode screens have not been run on a device or a simulator.
+- CI opens the login entry and the school search on a simulator. The school page, import, review and local-mode screens have not been run on a simulator, and nothing has been run on a device.
 - No adapter has been exercised against a real school site.
 - Compilation and unit tests (`GdeiAssistant-iOSTests/ScheduleImport/`) are verified only by the macOS jobs in `.github/workflows/ios-ci.yml`.
 

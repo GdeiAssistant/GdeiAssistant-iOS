@@ -10,6 +10,10 @@ This repository (`GdeiAssistant-iOS`) is licensed under the Apache License, Vers
 
 Titles use a subset of **Noto Serif SC Black**, distributed under the SIL Open Font License 1.1. The licence ships with the app: [NOTO-SERIF-OFL.txt](GdeiAssistant-iOS/Resources/NOTO-SERIF-OFL.txt).
 
+## Place Names
+
+Translated place names are adapted from **GeoNames** (`https://www.geonames.org/`) under the [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) licence. See [`docs/location-names.md`](docs/location-names.md).
+
 ## Schedule Catalogue and Adapters
 
 `ShiGuangSchedule/shiguang_warehouse` is distributed under the MIT License. The app downloads the catalogue and selected adapters on demand at the revision specified by the bundled pin. See [On-device schedule import](docs/schedule-import.md).

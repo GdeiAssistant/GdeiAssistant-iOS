@@ -26,7 +26,7 @@
 
 服务端开放多所学校登录时，登录页会显示学校选择器，默认选中广东第二师范学院。标有“实验性”的学校目前最多支持成绩和学生课表两项教务服务，实际范围以登录后显示的功能为准。
 
-其他学校的学生可以不登录，从学校网站把课表导入到本机，仅保存在设备上，不上传。该功能尚未在真机或模拟器上跑过，也未在真实学校站点验证，发布前请先阅读 [课表导入说明](docs/schedule-import.md)。账号会话始终优先于本地模式。课表在服务端无法确定当前周时显示“全部周”，见 [架构说明](docs/architecture.md)。
+其他学校的学生可以不登录，从学校网站把课表导入到本机，仅保存在设备上，不上传。目前模拟器测试只覆盖到搜索学校，导入过程没有在真机或真实学校站点上验证过，发布前请先阅读 [课表导入说明](docs/schedule-import.md)。账号会话始终优先于本地模式。课表在服务端无法确定当前周时显示“全部周”，见 [架构说明](docs/architecture.md)。
 
 社交实时通道走 WebSocket（`/api/social/realtime`），由 `SocialRealtimeManager` 管认证、重连和登出清理。
 
@@ -39,7 +39,7 @@ Swift · SwiftUI · MVVM · Repository Pattern · URLSession · Keychain · JWT
 ### 环境要求
 
 - Xcode 26.3 及以上
-- iOS 17 SDK
+- 模拟器或真机为 iOS 17 及以上
 - 完整的 Xcode，不是只有 Command Line Tools
 
 如果 `xcode-select` 指向的不是完整 Xcode：
