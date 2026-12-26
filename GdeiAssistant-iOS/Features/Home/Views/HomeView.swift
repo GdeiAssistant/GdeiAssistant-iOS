@@ -7,6 +7,8 @@ struct HomeView: View {
     private let messagesViewModel: MessagesViewModel
     @State private var isSchedulePresented = false
     @State private var searchText = ""
+    @State private var statusBarBottom: CGFloat = 0
+    @State private var isSceneryGone = false
     @State private var selectedDestination: AppDestination?
     @State private var selectedChecklistRoute: HomeChecklistRoute?
     @EnvironmentObject private var container: AppContainer
@@ -77,6 +79,12 @@ struct HomeView: View {
         ScrollView {
             VStack(spacing: 0) {
                 HomeHero(date: viewModel.todayDate, week: viewModel.currentSchedule?.weekIndex, locale: locale)
+                    .onGeometryChange(for: CGFloat.self) { proxy in
+                        proxy.frame(in: .global).maxY
+                    } action: { bottom in
+                        let isGone = bottom <= statusBarBottom
+                        if isGone != isSceneryGone { isSceneryGone = isGone }
+                    }
 
                 VStack(alignment: .leading, spacing: DSSpacing.xl) {
                     todayCard
@@ -100,6 +108,18 @@ struct HomeView: View {
                 .padding(.bottom, DSSpacing.xxl)
                 .frame(maxWidth: horizontalSizeClass == .regular ? 680 : .infinity)
             }
+        }
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.frame(in: .global).minY
+        } action: { top in
+            statusBarBottom = top
+        }
+        .overlay(alignment: .top) {
+            // Without a navigation bar, text would run behind the clock.
+            Color.clear
+                .frame(height: 0)
+                .background(DSColor.background, ignoresSafeAreaEdges: .top)
+                .opacity(isSceneryGone ? 1 : 0)
         }
         .background(DSColor.background.ignoresSafeArea())
         .scrollDismissesKeyboard(.interactively)

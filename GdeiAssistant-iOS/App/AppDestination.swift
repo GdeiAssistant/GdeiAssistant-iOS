@@ -110,7 +110,7 @@ extension AppDestination {
         case .express:
             return "heart.text.square"
         case .delivery:
-            return "shippingbox.circle"
+            return "shippingbox"
         case .photograph:
             return "camera"
         case .schedule:
@@ -140,11 +140,11 @@ extension AppDestination {
         case .marketplace:
             return "bag"
         case .lostFound:
-            return "shippingbox"
+            return "umbrella"
         case .secret:
             return "moon.stars"
         case .dating:
-            return "person.3"
+            return "person.2"
         }
     }
 }
