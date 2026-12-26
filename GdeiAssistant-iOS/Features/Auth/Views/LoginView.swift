@@ -78,7 +78,7 @@ struct LoginView: View {
         }
     }
 
-    /// The old town at dusk; the sky stays dark in both appearances, so its text is always light.
+    /// The old town at dusk, the same in both appearances, so its text is always white.
     private var brandHeader: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(localizedString("login.brandName"))
@@ -88,7 +88,7 @@ struct LoginView: View {
             Text(localizedString("login.brandSubtitle"))
                 .font(.subheadline)
         }
-        .foregroundStyle(Color(dsLight: 0xFFF6E6, dark: 0xFFF6E6))
+        .foregroundStyle(.white)
         .padding(.horizontal, 22)
         .padding(.top, DSSpacing.xs)
         .padding(.bottom, DSLandscape.townHeight + DSSpacing.lg)
