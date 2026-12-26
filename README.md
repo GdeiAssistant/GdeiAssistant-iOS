@@ -17,9 +17,11 @@
 
 | 模块 | 内容 |
 | --- | --- |
-| 教务 | 成绩、课表、四六级、考研、教室、图书馆、教学评价、数据中心 |
-| 校园生活 | 二手交易、全民快递、失物招领、校园树洞、卖室友、表白墙、校园话题、拍好校园 |
-| 资讯 | 新闻通知、系统公告、互动消息、私信会话 |
+| 教务 | 成绩、课表、四六级、考研、教室、图书馆、教学评价、体测 |
+| 生活服务 | 校园卡、电费、黄页 |
+| 社区 | 二手交易、全民快递、失物招领、校园树洞、卖室友、表白墙、校园话题、拍好校园 |
+| 资讯 | 新闻通知、系统公告、互动消息、私信会话；公告与互动消息可以全部标为已读 |
+| 社交 | 用户搜索与公开主页、关注与拉黑、举报内容和用户 |
 | 个人中心 | 资料与头像、绑定手机/邮箱、隐私设置、登录记录、数据下载、主题与字体、反馈、设置 |
 
 服务端开放多所学校登录时，登录页会显示学校选择器，默认选中广东第二师范学院。标有“实验性”的学校目前最多支持成绩和学生课表两项教务服务，实际范围以登录后显示的功能为准。
@@ -152,11 +154,11 @@ mock 数据只用于界面联调和主链路验证，不是真实校园业务数
 
 ### 主题
 
-采用《岭南书院人文风》（Warm Editorial Lingnan Academy）设计系统，由 `GeneratedDesignTokens.swift` 与 `DSColor.swift` 驱动：支持浅色「岭南晨纸」（`#F7F6F2`）、深色「珠江夜读」（`#0D1311`）和跟随系统，内置 **榕荫翠 / 木棉丹 / 海珠蓝 / 紫荆紫** 四套正交校园主题色、4 档字号及 Dynamic Type 适配，并通过 `Localizable.strings` 支持 6 种语言，偏好持久化在 `UserDefaults`。多端设计规范见 [主仓说明](https://github.com/GdeiAssistant/GdeiAssistant#设计系统)，本端效果见下方 [界面预览](#界面预览)。
+四端共用一套岭南风景与配色：首页是陈家祠、骑楼、五羊石像与广州塔，其他页面各有一座地标。提供浅色、深色和跟随系统三种外观、4 档字号并适配 Dynamic Type，以及 6 种语言，偏好保存在 `UserDefaults`。颜色来自 `GeneratedDesignTokens.swift`，由主仓的设计令牌生成。设计约定见 [docs/design.md](docs/design.md)，界面效果见下方 [界面预览](#界面预览)。
 
 ## 界面预览
 
-iOS 端在演示数据模式下的实际界面截图，由 CI 的模拟器 UI 测试生成（v4 岭南设计系统）：首页镂空日期与下一节课、登录页、课表、发现页和个人中心，含浅色与深色。
+演示数据模式下的实际界面，由 CI 的模拟器 UI 测试生成：首页、登录、成绩、校园话题和个人中心，含浅色与深色。
 
 <p align="center">
   <img src="assets/screenshots/ios-home-light.png" alt="iOS 首页浅色" width="260" />
@@ -165,8 +167,8 @@ iOS 端在演示数据模式下的实际界面截图，由 CI 的模拟器 UI �
 </p>
 
 <p align="center">
-  <img src="assets/screenshots/ios-schedule-light.png" alt="iOS 课表" width="260" />
-  <img src="assets/screenshots/ios-community-light.png" alt="iOS 发现页" width="260" />
+  <img src="assets/screenshots/ios-grade-light.png" alt="iOS 成绩" width="260" />
+  <img src="assets/screenshots/ios-topic-light.png" alt="iOS 校园话题" width="260" />
   <img src="assets/screenshots/ios-profile-dark.png" alt="iOS 个人中心深色" width="260" />
 </p>
 
