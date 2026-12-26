@@ -6,10 +6,7 @@ struct MyPhotographPostsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
-                DSPageHeader(
-                    eyebrow: localizedString("photograph.title"),
-                    title: localizedString("photograph.myTitle")
-                )
+                DSPageHeader()
 
                 DSUnderlineTabs(
                     tabs: MyPhotographFilter.allCases,
@@ -28,13 +25,11 @@ struct MyPhotographPostsView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
         .refreshable {
             await viewModel.loadMyPosts()
             await viewModel.loadMoreMyPostsUntilVisible()
         }
-        .navigationTitle(localizedString("photograph.myTitle"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("photograph.myTitle"), scene: .photograph)
         .task(id: viewModel.selectedMyPostsFilter) {
             await viewModel.loadMyPostsIfNeeded()
             await viewModel.loadMoreMyPostsUntilVisible()
@@ -46,22 +41,20 @@ struct MyPhotographPostsView: View {
         switch viewModel.myPostsDisplayState {
         case .loading:
             DSLoadingView(text: localizedString("photograph.myLoading"))
-                .frame(maxWidth: .infinity, minHeight: 260)
+                .frame(maxWidth: .infinity, minHeight: 200)
         case .error(let message):
             DSErrorStateView(message: message) {
                 Task { await viewModel.loadMyPosts() }
             }
-            .frame(maxWidth: .infinity, minHeight: 280)
+            .frame(maxWidth: .infinity, minHeight: 200)
         case .empty:
             DSEmptyStateView(
-                icon: "camera.macro",
-                category: viewModel.selectedMyPostsFilter == .all ? .community : .noResults,
                 title: localizedString("photograph.myEmpty"),
                 message: viewModel.selectedMyPostsFilter == .all
                     ? localizedString("photograph.myEmptyMsg")
                     : localizedString("photograph.myEmptyFilteredMessage")
             )
-            .frame(maxWidth: .infinity, minHeight: 280)
+            .frame(maxWidth: .infinity, minHeight: 200)
         case .content:
             LazyVStack(alignment: .leading, spacing: 18) {
                 ForEach(viewModel.visibleMyPosts) { post in

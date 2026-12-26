@@ -10,8 +10,10 @@ struct MarketplaceProfileView: View {
     var body: some View {
         Group {
             if let errorMessage = viewModel.mySummaryErrorMessage {
-                DSErrorStateView(message: errorMessage) {
-                    Task { await loadData() }
+                DSScrollPage {
+                    DSErrorStateView(message: errorMessage) {
+                        Task { await loadData() }
+                    }
                 }
             } else if let summary = viewModel.mySummary {
                 MarketplaceProfileSummaryView(
@@ -28,11 +30,12 @@ struct MarketplaceProfileView: View {
                     await loadData()
                 }
             } else {
-                DSLoadingView(text: localizedString("marketplace.profileLoading"))
+                DSScrollPage {
+                    DSLoadingView(text: localizedString("marketplace.profileLoading"))
+                }
             }
         }
-        .navigationTitle(localizedString("marketplace.profileCenter"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("marketplace.profileCenter"), scene: .marketplace)
         .sheet(item: $editingDetail, onDismiss: {
             viewModel.cancelPendingEditRequest()
         }) { detail in
@@ -137,32 +140,27 @@ struct MarketplaceProfileSummaryView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
-                DSPageHeader(
-                    eyebrow: AppDestination.marketplace.title,
-                    title: localizedString("marketplace.profileCenter")
-                )
+                DSPageHeader()
 
                 MarketplaceProfileHeaderView(summary: summary)
-                MarketplaceProfileTabSelector(selectedTab: $selectedTab)
+                DSUnderlineTabs(tabs: MarketplaceProfileTab.allCases, selected: $selectedTab) { "\($0.title) \(items(in: $0).count)" }
 
                 if let actionMessage {
-                    DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.field) {
+                    DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.control) {
                         Text(actionMessage)
                             .font(.footnote.weight(.medium))
                             .foregroundStyle(DSColor.primary)
                     }
                 }
 
-                if currentItems.isEmpty {
+                if items(in: selectedTab).isEmpty {
                     DSEmptyStateView(
-                        icon: "bag",
-                        category: .life,
                         title: selectedTab.emptyTitle,
                         message: selectedTab.emptyMessage
                     )
-                    .frame(maxWidth: .infinity, minHeight: 240)
+                    .frame(maxWidth: .infinity, minHeight: 200)
                 } else {
-                    DSHairlineList(currentItems, showsBottomDivider: true) { item in
+                    DSHairlineList(items(in: selectedTab), showsBottomDivider: true) { item in
                         MarketplaceProfileItemCard(
                             viewModel: viewModel,
                             item: item,
@@ -177,11 +175,10 @@ struct MarketplaceProfileSummaryView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
     }
 
-    private var currentItems: [MarketplaceItem] {
-        switch selectedTab {
+    private func items(in tab: MarketplaceProfileTab) -> [MarketplaceItem] {
+        switch tab {
         case .doing:
             return summary.doing
         case .sold:
@@ -194,8 +191,6 @@ struct MarketplaceProfileSummaryView: View {
 
 struct MarketplaceProfileHeaderView: View {
     let summary: MarketplacePersonalSummary
-
-    @ScaledMetric(relativeTo: .title3) private var countSize: CGFloat = 20
 
     var body: some View {
         DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 16, spacing: DSSpacing.sm) {
@@ -213,57 +208,6 @@ struct MarketplaceProfileHeaderView: View {
                 Spacer(minLength: 0)
             }
 
-            DSHairlineDivider()
-
-            HStack(spacing: DSSpacing.sm) {
-                summaryMetric(title: localizedString("marketplace.tabSelling"), count: summary.doing.count, tint: DSColor.primary)
-                summaryMetric(title: localizedString("marketplace.tabSold"), count: summary.sold.count, tint: DSColor.title)
-                summaryMetric(title: localizedString("marketplace.tabOff"), count: summary.off.count, tint: DSColor.subtitle)
-            }
-        }
-    }
-
-    private func summaryMetric(title: String, count: Int, tint: Color) -> some View {
-        VStack(spacing: 2) {
-            Text("\(count)")
-                .font(DSTypography.keyNumberSerif(countSize, weight: .semibold))
-                .foregroundStyle(tint)
-            Text(title)
-                .font(.caption)
-                .foregroundStyle(DSColor.subtitle)
-        }
-        .frame(maxWidth: .infinity)
-    }
-}
-
-struct MarketplaceProfileTabSelector: View {
-    @Binding var selectedTab: MarketplaceProfileTab
-
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: DSSpacing.md) {
-                ForEach(MarketplaceProfileTab.allCases) { tab in
-                    let isSelected = selectedTab == tab
-                    Button {
-                        selectedTab = tab
-                    } label: {
-                        VStack(spacing: 8) {
-                            Text(tab.title)
-                                .font(.subheadline.weight(isSelected ? .semibold : .regular))
-                                .foregroundStyle(isSelected ? DSColor.title : DSColor.subtitle)
-                            Rectangle()
-                                .fill(isSelected ? DSColor.primary : Color.clear)
-                                .frame(height: 2)
-                        }
-                        .fixedSize(horizontal: true, vertical: false)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(isSelected ? .isSelected : [])
-                }
-                Spacer(minLength: 0)
-            }
-            DSHairlineDivider()
         }
     }
 }
@@ -339,7 +283,7 @@ struct MarketplaceProfileItemCard: View {
                                 .lineLimit(1)
 
                             Text(String(format: "\u{00A5}%.2f", item.price))
-                                .font(DSTypography.keyNumberSerif(priceSize, weight: .semibold))
+                                .font(DSTypography.keyNumberSerif(priceSize))
                                 .foregroundStyle(DSColor.kapok)
 
                             HStack(spacing: 6) {

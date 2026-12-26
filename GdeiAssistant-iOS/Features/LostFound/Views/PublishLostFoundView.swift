@@ -20,10 +20,7 @@ struct PublishLostFoundView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                DSPageHeader(
-                    eyebrow: localizedString("lostFound.title"),
-                    title: localizedString("lostFound.publishTitle")
-                )
+                DSPageHeader()
 
                 LostFoundModeSegment(selectedType: $publishViewModel.selectedType)
 
@@ -41,7 +38,7 @@ struct PublishLostFoundView: View {
                     title: localizedString("lostFound.submitBtn"),
                     isLoading: publishViewModel.submitState.isSubmitting,
                     isDisabled: publishViewModel.submitState.isSubmitting || !publishViewModel.isFormValid,
-                    cornerRadius: DSRadius.tile
+                    cornerRadius: DSRadius.card
                 ) {
                     Task { await publish() }
                 }
@@ -50,10 +47,8 @@ struct PublishLostFoundView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(localizedString("lostFound.publishTitle"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("lostFound.publishTitle"), scene: .lostFound)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -205,7 +200,7 @@ struct PublishLostFoundView: View {
                             .foregroundStyle(DSColor.subtitle)
                             .frame(width: 80, height: 80)
                             .overlay(
-                                RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+                                DSRadius.controlShape
                                     .stroke(DSColor.border, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                             )
                         }
@@ -263,7 +258,7 @@ struct PublishLostFoundView: View {
         }
         .frame(width: 80, height: 80)
         .background(DSColor.surface)
-        .clipShape(RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous))
+        .clipShape(DSRadius.controlShape)
     }
 }
 

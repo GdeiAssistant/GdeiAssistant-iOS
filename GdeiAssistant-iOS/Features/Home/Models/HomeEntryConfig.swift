@@ -23,6 +23,7 @@ struct HomeEntryConfig: Identifiable, Hashable {
     var id: String { destination.featureID }
 
     let title: String
+    /// Only for searching; the directory shows the icon and the name.
     let subtitle: String
     let icon: String
     let destination: AppDestination
@@ -59,7 +60,8 @@ extension HomeEntryConfig {
     static var lifeServices: [HomeEntryConfig] {
         [
             HomeEntryConfig(destination: .card, subtitleKey: "homeEntry.card.subtitle"),
-            HomeEntryConfig(destination: .dataCenter, subtitleKey: "homeEntry.dataCenter.subtitle"),
+            HomeEntryConfig(destination: .electricity, subtitleKey: "homeEntry.electricity.subtitle"),
+            HomeEntryConfig(destination: .yellowPage, subtitleKey: "homeEntry.yellowPage.subtitle"),
             HomeEntryConfig(destination: .delivery, subtitleKey: "homeEntry.delivery.subtitle"),
             HomeEntryConfig(destination: .marketplace, subtitleKey: "homeEntry.marketplace.subtitle"),
             HomeEntryConfig(destination: .lostFound, subtitleKey: "homeEntry.lostFound.subtitle")
@@ -72,20 +74,6 @@ extension HomeEntryConfig {
             HomeEntryConfig(destination: .express, subtitleKey: "homeEntry.express.subtitle"),
             HomeEntryConfig(destination: .secret, subtitleKey: "homeEntry.secret.subtitle"),
             HomeEntryConfig(destination: .dating, subtitleKey: "homeEntry.dating.subtitle"),
-            HomeEntryConfig(destination: .photograph, subtitleKey: "homeEntry.photograph.subtitle")
-        ]
-    }
-
-    /// Retained for CommunityFeedView until the social phase is updated.
-    static var campusLife: [HomeEntryConfig] {
-        [
-            HomeEntryConfig(destination: .marketplace, subtitleKey: "homeEntry.marketplace.subtitle"),
-            HomeEntryConfig(destination: .delivery, subtitleKey: "homeEntry.delivery.subtitle"),
-            HomeEntryConfig(destination: .lostFound, subtitleKey: "homeEntry.lostFound.subtitle"),
-            HomeEntryConfig(destination: .secret, subtitleKey: "homeEntry.secret.subtitle"),
-            HomeEntryConfig(destination: .dating, subtitleKey: "homeEntry.dating.subtitle"),
-            HomeEntryConfig(destination: .express, subtitleKey: "homeEntry.express.subtitle"),
-            HomeEntryConfig(destination: .topic, subtitleKey: "homeEntry.topic.subtitle"),
             HomeEntryConfig(destination: .photograph, subtitleKey: "homeEntry.photograph.subtitle")
         ]
     }
@@ -113,23 +101,6 @@ extension HomeEntryConfig {
             }
             guard !matched.isEmpty else { return nil }
             return HomeEntrySection(section: section.section, entries: matched)
-        }
-    }
-
-    /// Page 4's common services; all existing destinations remain in All Functions.
-    static var commonEntries: [HomeEntryConfig] {
-        let destinations: [AppDestination] = [.card, .grade, .library, .delivery]
-        return destinations.compactMap { destination in
-            allEntries.first { $0.destination == destination }
-        }
-    }
-
-    /// Six tiles shown in the v4 home 3x2 grid, preserving the audited common
-    /// services order at the front and adding schedule and spare rooms.
-    static var homeTileEntries: [HomeEntryConfig] {
-        let destinations: [AppDestination] = [.card, .grade, .library, .delivery, .schedule, .spare]
-        return destinations.compactMap { destination in
-            allEntries.first { $0.destination == destination }
         }
     }
 }

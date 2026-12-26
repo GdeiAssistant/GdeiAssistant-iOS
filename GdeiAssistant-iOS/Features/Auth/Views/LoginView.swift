@@ -20,54 +20,44 @@ struct LoginView: View {
 
     var body: some View {
         NavigationStack {
-            ZStack(alignment: .bottom) {
-                DSColor.background
-                    .ignoresSafeArea()
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        brandHeader
 
-                DSLoginSkyline()
+                        VStack(spacing: 0) {
+                            loginForm
 
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        HStack(spacing: 0) {
-                            Spacer(minLength: 0)
-
-                            VStack(spacing: 0) {
-                                brandHeader
-                                loginForm
-                                    .padding(.top, 36)
-
-                                if let onOtherSchool {
-                                    LocalModeEntryRow(
-                                        hasTimetable: hasLocalTimetable,
-                                        isEnabled: !viewModel.isLoading,
-                                        action: onOtherSchool
-                                    )
-                                    .padding(.top, 32)
-                                }
-
-                                #if DEBUG
-                                if environment.isDebug, viewModel.showsSchoolPicker {
-                                    debugMockControls
-                                        .padding(.top, DSSpacing.lg)
-                                        .disabled(viewModel.isLoading)
-                                }
-                                #endif
+                            if let onOtherSchool {
+                                LocalModeEntryRow(
+                                    hasTimetable: hasLocalTimetable,
+                                    isEnabled: !viewModel.isLoading,
+                                    action: onOtherSchool
+                                )
+                                .padding(.top, DSSpacing.xl)
                             }
-                            .padding(.horizontal, DSSpacing.lg)
-                            .padding(.top, 36)
-                            .padding(.bottom, 112)
-                            .frame(maxWidth: 440)
 
-                            Spacer(minLength: 0)
+                            #if DEBUG
+                            if environment.isDebug, viewModel.showsSchoolPicker {
+                                debugMockControls
+                                    .padding(.top, DSSpacing.lg)
+                                    .disabled(viewModel.isLoading)
+                            }
+                            #endif
                         }
+                        .padding(.horizontal, DSSpacing.lg)
+                        .padding(.top, DSSpacing.sm)
+                        .padding(.bottom, DSSpacing.xxl)
+                        .frame(maxWidth: 440)
                     }
-                    .scrollDismissesKeyboard(.interactively)
-                    // Keyboard avoidance only reveals the focused field. Scroll once
-                    // when the credentials become valid, leaving the keyboard open.
-                    .onChange(of: viewModel.canSubmit) { _, canSubmit in
-                        if canSubmit {
-                            proxy.scrollTo(Self.submitID, anchor: .bottom)
-                        }
+                }
+                .background(DSColor.background.ignoresSafeArea())
+                .scrollDismissesKeyboard(.interactively)
+                // Keyboard avoidance only reveals the focused field. Scroll once
+                // when the credentials become valid, leaving the keyboard open.
+                .onChange(of: viewModel.canSubmit) { _, canSubmit in
+                    if canSubmit {
+                        proxy.scrollTo(Self.submitID, anchor: .bottom)
                     }
                 }
             }
@@ -77,6 +67,9 @@ struct LoginView: View {
                 await viewModel.loadSchools()
             }
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(DSSceneTime.dusk.sky[0], for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     languageMenuButton
@@ -85,24 +78,22 @@ struct LoginView: View {
         }
     }
 
+    /// The old town at dusk; the sky stays dark in both appearances, so its text is always light.
     private var brandHeader: some View {
-        VStack(spacing: 0) {
-            DSAppIconMark(size: 72)
-
+        VStack(alignment: .leading, spacing: 4) {
             Text(localizedString("login.brandName"))
-                .font(DSTypography.serif(brandTitleSize, weight: .semibold))
-                .foregroundStyle(DSColor.title)
-                .multilineTextAlignment(.center)
-                .padding(.top, 12)
+                .font(DSTypography.serif(brandTitleSize))
                 .accessibilityAddTraits(.isHeader)
 
             Text(localizedString("login.brandSubtitle"))
                 .font(.subheadline)
-                .foregroundStyle(DSColor.subtitle)
-                .multilineTextAlignment(.center)
-                .padding(.top, 4)
         }
-        .frame(maxWidth: .infinity)
+        .foregroundStyle(Color(dsLight: 0xFFF6E6, dark: 0xFFF6E6))
+        .padding(.horizontal, 22)
+        .padding(.top, DSSpacing.xs)
+        .padding(.bottom, DSLandscape.townHeight + DSSpacing.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background { DSLandscape(time: .dusk) }
     }
 
     private var schoolMenu: some View {
@@ -138,8 +129,8 @@ struct LoginView: View {
                 .padding(.horizontal, 14)
                 .padding(.vertical, 12)
                 .frame(minHeight: 48)
-                .background(DSColor.surface, in: RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous))
-                .dsHairlineBorder(DSRadius.field, color: DSColor.border)
+                .background(DSColor.surface, in: DSRadius.controlShape)
+                .dsHairlineBorder(DSRadius.control, color: DSColor.border)
             }
             .disabled(viewModel.isLoading)
             .accessibilityLabel(title)
@@ -188,9 +179,9 @@ struct LoginView: View {
                 .frame(minHeight: 48)
                 .background(
                     DSColor.surface,
-                    in: RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+                    in: DSRadius.controlShape
                 )
-                .dsHairlineBorder(DSRadius.field, color: DSColor.border)
+                .dsHairlineBorder(DSRadius.control, color: DSColor.border)
             }
 
             VStack(alignment: .leading, spacing: 6) {
@@ -214,9 +205,9 @@ struct LoginView: View {
                 .frame(minHeight: 48)
                 .background(
                     DSColor.surface,
-                    in: RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+                    in: DSRadius.controlShape
                 )
-                .dsHairlineBorder(DSRadius.field, color: DSColor.border)
+                .dsHairlineBorder(DSRadius.control, color: DSColor.border)
             }
 
             agreementRow
@@ -237,7 +228,6 @@ struct LoginView: View {
                 variant: .primary,
                 isLoading: viewModel.isLoading,
                 isDisabled: !viewModel.canSubmit,
-                cornerRadius: DSRadius.tile,
                 accessibilityIdentifier: Self.submitID
             ) {
                 Task {

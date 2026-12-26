@@ -1,159 +1,59 @@
 import SwiftUI
 
-enum DSCardSurfaceStyle {
-    case elevated
-    case canvas
-}
-
-struct DSCard<Content: View>: View {
-    var padding: CGFloat
-    var surfaceStyle: DSCardSurfaceStyle
-    private let content: Content
-
-    init(
-        padding: CGFloat = DSSpacing.md,
-        surfaceStyle: DSCardSurfaceStyle = .elevated,
-        @ViewBuilder content: () -> Content
-    ) {
-        self.padding = padding
-        self.surfaceStyle = surfaceStyle
-        self.content = content()
-    }
-
-    private var fillColor: Color {
-        switch surfaceStyle {
-        case .elevated:
-            return DSColor.surface
-        case .canvas:
-            return DSColor.background
-        }
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: DSSpacing.sm) {
-            content
-        }
-        .padding(padding)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(fillColor, in: DSRadius.cardShape)
-        .overlay(
-            DSRadius.cardShape
-                .stroke(DSColor.border, lineWidth: 1)
-        )
-    }
-}
-
-struct DSSectionHeader: View {
-    let title: String
-    var subtitle: String?
-    var useSerifTitle: Bool = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title)
-                .font(useSerifTitle ? DSTypography.headlineSerif : .headline)
-                .foregroundStyle(DSColor.title)
-                .accessibilityAddTraits(.isHeader)
-
-            if let subtitle, !subtitle.isEmpty {
-                Text(subtitle)
-                    .font(.footnote)
-                    .foregroundStyle(DSColor.subtitle)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .textCase(nil)
-    }
-}
-
+/// Status in words; the colour carries the tone, without a filled badge.
 struct DSTag: View {
     let text: String
-    var tint: Color? = nil
-    var background: Color? = nil
-
-    private var resolvedTint: Color {
-        tint ?? DSColor.primary
-    }
-
-    private var resolvedBackground: Color {
-        background ?? DSColor.primarySoft
-    }
+    var tint: Color = DSColor.primaryInk
 
     var body: some View {
         Text(text)
-            .font(.caption.weight(.medium))
-            .foregroundStyle(resolvedTint)
+            .font(.footnote.weight(.semibold))
+            .monospacedDigit()
+            .foregroundStyle(tint)
             .lineLimit(1)
-            .padding(.horizontal, 9)
-            .padding(.vertical, 4)
-            .background(resolvedBackground, in: Capsule())
+    }
+}
+
+/// One choice out of a few, for filters and short option lists.
+struct DSChoiceChip: View {
+    let title: String
+    let isSelected: Bool
+
+    var body: some View {
+        Text(title)
+            .font(.subheadline.weight(isSelected ? .semibold : .regular))
+            .foregroundStyle(isSelected ? DSColor.primaryInk : DSColor.subtitle)
+            .lineLimit(1)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(isSelected ? DSColor.primarySoft : DSColor.surface, in: DSRadius.controlShape)
             .overlay(
-                Capsule()
-                    .stroke(resolvedTint.opacity(0.22), lineWidth: 1)
+                DSRadius.controlShape
+                    .strokeBorder(isSelected ? DSColor.primary : DSColor.divider, lineWidth: 1)
             )
+            .contentShape(DSRadius.controlShape)
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
-struct DSIconTile: View {
-    let systemName: String
-    var size: CGFloat = 28
-    var tint: Color? = nil
-    var background: Color? = nil
+/// Kapok-red number of unread items; nothing when there is none.
+struct DSCountBadge: View {
+    let count: Int
 
     var body: some View {
-        Image(systemName: systemName)
-            .font(.body.weight(.semibold))
-            .foregroundStyle(tint ?? DSColor.primary)
-            .frame(width: size, height: size)
-            .background(
-                background ?? DSColor.primarySoft,
-                in: RoundedRectangle(cornerRadius: 7, style: .continuous)
-            )
-            .accessibilityHidden(true)
-    }
-}
-
-/// Inset-grouped section for scroll-based pages: caption header outside, one
-/// continuous surface inside with a crisp 1pt hairline border.
-struct DSGroupedSection<Content: View>: View {
-    var title: String?
-    var footer: String?
-    private let content: Content
-
-    init(_ title: String? = nil, footer: String? = nil, @ViewBuilder content: () -> Content) {
-        self.title = title
-        self.footer = footer
-        self.content = content()
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: DSSpacing.xs) {
-            if let title, !title.isEmpty {
-                Text(title)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(DSColor.subtitle)
-                    .padding(.horizontal, DSSpacing.md)
-                    .accessibilityAddTraits(.isHeader)
-            }
-
-            VStack(alignment: .leading, spacing: 0) {
-                content
-            }
-            .padding(.horizontal, DSSpacing.md)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .dsSurface()
-
-            if let footer, !footer.isEmpty {
-                Text(footer)
-                    .font(.footnote)
-                    .foregroundStyle(DSColor.tertiaryText)
-                    .padding(.horizontal, DSSpacing.md)
-            }
+        if count > 0 {
+            Text(count > 99 ? "99+" : "\(count)")
+                .font(.caption2.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(.white)
+                .padding(.horizontal, 5)
+                .frame(minWidth: 18, minHeight: 18)
+                .background(DSColor.kapok, in: Capsule())
         }
     }
 }
 
-/// 1pt editorial hairline rule for separating sections, lists, and feed rows.
+/// 1pt hairline rule between sections, lists and feed rows.
 struct DSHairlineDivider: View {
     var leadingInset: CGFloat = 0
     var trailingInset: CGFloat = 0
@@ -166,15 +66,6 @@ struct DSHairlineDivider: View {
             .frame(height: thickness)
             .padding(.leading, leadingInset)
             .padding(.trailing, trailingInset)
-    }
-}
-
-/// Hairline separator for rows inside `DSGroupedSection`.
-struct DSRowDivider: View {
-    var leadingInset: CGFloat = 0
-
-    var body: some View {
-        DSHairlineDivider(leadingInset: leadingInset, thickness: 1)
     }
 }
 

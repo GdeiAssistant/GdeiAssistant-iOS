@@ -1,8 +1,7 @@
 import SwiftUI
 
+/// Centred note for empty, failed and finished states.
 struct DSEmptyStateView: View {
-    var icon: String = "tray"
-    var category: DSEmptyCategory? = nil
     var title: String
     var message: String
     var actionTitle: String? = nil
@@ -10,44 +9,17 @@ struct DSEmptyStateView: View {
     var action: (() -> Void)? = nil
 
     var body: some View {
-        if let category {
-            motifBody(category)
-        } else {
-            iconBody
-        }
-    }
-
-    private var iconBody: some View {
-        ContentUnavailableView {
-            Label(title, systemImage: icon)
-        } description: {
-            Text(message)
-        } actions: {
-            if let actionTitle, let action {
-                Button(actionTitle, action: action)
-                    .buttonStyle(.bordered)
-                    .tint(DSColor.primary)
-            }
-        }
-        .symbolRenderingMode(.hierarchical)
-        .foregroundStyle(DSColor.title, DSColor.primary)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
-    private func motifBody(_ category: DSEmptyCategory) -> some View {
-        VStack(spacing: DSSpacing.sm) {
-            DSMotifSpot(category: category)
-
+        VStack(spacing: DSSpacing.xs) {
             Text(title)
-                .font(.title3.weight(.semibold))
+                .font(.body.weight(.semibold))
                 .foregroundStyle(DSColor.title)
-                .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
 
-            Text(message)
-                .font(.subheadline)
-                .foregroundStyle(DSColor.subtitle)
-                .multilineTextAlignment(.center)
+            if !message.isEmpty {
+                Text(message)
+                    .font(.subheadline)
+                    .foregroundStyle(DSColor.subtitle)
+            }
 
             if let actionTitle, let action {
                 Button(action: action) {
@@ -59,9 +31,12 @@ struct DSEmptyStateView: View {
                 }
                 .buttonStyle(.bordered)
                 .tint(DSColor.primary)
+                .padding(.top, DSSpacing.xs)
             }
         }
+        .multilineTextAlignment(.center)
         .padding(.horizontal, DSSpacing.lg)
+        .padding(.vertical, DSSpacing.xl)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

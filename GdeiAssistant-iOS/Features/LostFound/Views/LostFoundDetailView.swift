@@ -23,17 +23,20 @@ struct LostFoundDetailView: View {
     var body: some View {
         Group {
             if isLoading {
-                DSLoadingView(text: localizedString("lostFound.detailLoading"))
+                DSScrollPage {
+                    DSLoadingView(text: localizedString("lostFound.detailLoading"))
+                }
             } else if let errorMessage {
-                DSErrorStateView(message: errorMessage) {
-                    Task { await loadDetail() }
+                DSScrollPage {
+                    DSErrorStateView(message: errorMessage) {
+                        Task { await loadDetail() }
+                    }
                 }
             } else if let detail {
                 detailContent(detail)
             }
         }
-        .navigationTitle(localizedString("lostFound.detail"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("lostFound.detail"), scene: .lostFound)
         .confirmationDialog(localizedString("lostFound.confirmMarkFound"), isPresented: $confirmDidFound) {
             Button(localizedString("lostFound.confirmMarkFoundBtn")) {
                 Task { await markDidFound() }
@@ -80,6 +83,9 @@ struct LostFoundDetailView: View {
     private func detailContent(_ detail: LostFoundDetail) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                DSPageHeader()
+                    .padding(.horizontal, DSSpacing.lg)
+
                 if !detail.imageURLs.isEmpty {
                     imageGallery(detail.imageURLs)
                 }
@@ -113,7 +119,7 @@ struct LostFoundDetailView: View {
                         DSButton(
                             title: localizedString("lostFound.copyContact"),
                             icon: "doc.on.doc",
-                            cornerRadius: DSRadius.tile
+                            cornerRadius: DSRadius.card
                         ) {
                             triggerCopyContact(detail)
                         }
@@ -123,7 +129,7 @@ struct LostFoundDetailView: View {
                 .padding(.vertical, DSSpacing.md)
             }
         }
-        .background(DSColor.background.ignoresSafeArea())
+        .background(DSColor.surface)
     }
 
     private func imageGallery(_ imageURLs: [String]) -> some View {
@@ -152,7 +158,7 @@ struct LostFoundDetailView: View {
             }
 
             Text(detail.item.title)
-                .font(DSTypography.serif(titleSize, weight: .semibold))
+                .font(DSTypography.serif(titleSize))
                 .foregroundStyle(DSColor.title)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -269,7 +275,7 @@ struct LostFoundDetailView: View {
                     title: isSubmitting ? localizedString("lostFound.processing") : localizedString("lostFound.markFound"),
                     isLoading: isSubmitting,
                     isDisabled: isSubmitting,
-                    cornerRadius: DSRadius.tile
+                    cornerRadius: DSRadius.card
                 ) {
                     confirmDidFound = true
                 }
@@ -277,7 +283,7 @@ struct LostFoundDetailView: View {
                 DSButton(
                     title: localizedString("lostFound.editInfo"),
                     variant: .secondary,
-                    cornerRadius: DSRadius.tile
+                    cornerRadius: DSRadius.card
                 ) {
                     editingDetail = detail
                 }
@@ -290,7 +296,7 @@ struct LostFoundDetailView: View {
     }
 
     private func feedbackBanner(_ message: String) -> some View {
-        DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.field) {
+        DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.control) {
             Text(message)
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(DSColor.primary)

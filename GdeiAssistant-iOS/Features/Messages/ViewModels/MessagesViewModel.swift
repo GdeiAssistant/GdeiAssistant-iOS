@@ -1,7 +1,7 @@
 import Foundation
 import Combine
 
-/// Sections of the messages page; each filter tab shows a fixed subset.
+/// Sections of the messages page; each tab shows a fixed subset.
 enum MessagesSection: Hashable {
     case directMessages
     case festival
@@ -11,20 +11,17 @@ enum MessagesSection: Hashable {
 }
 
 enum MessagesFilterTab: String, CaseIterable, Identifiable, Hashable {
-    case all
-    case notices
-    case interaction
     case directMessages
+    case interaction
+    case notices
 
     var id: String { rawValue }
 
     /// The single mapping from tab to visible sections; the view switches on it.
     var sections: [MessagesSection] {
         switch self {
-        case .all:
-            return [.directMessages, .festival, .news, .systemNotices, .interaction]
         case .notices:
-            return [.festival, .news, .systemNotices]
+            return [.festival, .systemNotices, .news]
         case .interaction:
             return [.interaction]
         case .directMessages:
@@ -32,14 +29,8 @@ enum MessagesFilterTab: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    func shows(_ section: MessagesSection) -> Bool {
-        sections.contains(section)
-    }
-
     var title: String {
         switch self {
-        case .all:
-            return localizedString("messages.tab.all")
         case .notices:
             return localizedString("messages.tab.notices")
         case .interaction:
@@ -52,7 +43,7 @@ enum MessagesFilterTab: String, CaseIterable, Identifiable, Hashable {
 
 @MainActor
 final class MessagesViewModel: ObservableObject {
-    @Published var selectedTab: MessagesFilterTab = .all
+    @Published var selectedTab: MessagesFilterTab = .directMessages
     @Published var newsItems: [NewsItem] = []
     @Published var systemNoticeItems: [AppNotificationItem] = []
     @Published var interactionNoticeItems: [AppNotificationItem] = []
@@ -152,23 +143,8 @@ final class MessagesViewModel: ObservableObject {
         max(0, interactionUnreadCount) + max(0, directMessageUnreadCount)
     }
 
-    var isInitialLoading: Bool {
-        if hasAnyContent {
-            return false
-        }
-        return isNewsLoading || isSystemLoading || isInteractionLoading
-    }
-
     var hasAnyError: Bool {
         newsErrorMessage != nil || systemErrorMessage != nil || interactionErrorMessage != nil
-    }
-
-    var primaryErrorMessage: String {
-        newsErrorMessage
-            ?? systemErrorMessage
-            ?? interactionErrorMessage
-            ?? directMessageErrorMessage
-            ?? localizedString("messages.loadFailed")
     }
 
     var hasAnyContent: Bool {

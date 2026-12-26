@@ -10,6 +10,7 @@ final class SystemNoticeListViewModel: ObservableObject {
     @Published var errorMessage: String?
     @Published var loadMoreErrorMessage: String?
     @Published private(set) var hasLoadedOnce = false
+    @Published private(set) var unreadCount = 0
 
     private let repository: any MessagesRepository
     private let pageSize = 5
@@ -27,6 +28,23 @@ final class SystemNoticeListViewModel: ObservableObject {
     func loadIfNeeded() async {
         guard !hasLoadedOnce, items.isEmpty else { return }
         await refresh()
+    }
+
+    /// Runs on every appearance: reading an announcement changes the count.
+    func refreshUnreadCount() async {
+        if let count = try? await repository.fetchAnnouncementUnreadCount() {
+            unreadCount = count
+        }
+    }
+
+    func markAllRead() async {
+        do {
+            try await repository.markAllAnnouncementsRead()
+            unreadCount = 0
+        } catch {
+            if error.isCancellationLike { return }
+            errorMessage = (error as? LocalizedError)?.errorDescription ?? localizedString("messages.updateStatusFailed")
+        }
     }
 
     func refresh() async {

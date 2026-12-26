@@ -10,12 +10,7 @@ struct SpareView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
-                DSPageHeader(
-                    eyebrow: localizedString("spare.eyebrow"),
-                    title: localizedString("spare.title")
-                )
-
-                filterChipsRow
+                DSPageHeader(subtitle: localizedString("spare.eyebrow"))
 
                 VStack(alignment: .leading, spacing: DSSpacing.xs) {
                     DSSectionTitle(title: localizedString("spare.queryConditions"))
@@ -32,7 +27,7 @@ struct SpareView: View {
                     title: localizedString("spare.search"),
                     isLoading: viewModel.isLoading,
                     isDisabled: viewModel.isLoading,
-                    cornerRadius: DSRadius.tile
+                    cornerRadius: DSRadius.card
                 ) {
                     Task { await viewModel.submitQuery() }
                 }
@@ -42,38 +37,10 @@ struct SpareView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
-        .navigationTitle(localizedString("spare.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("spare.title"), scene: .timetable)
         .onChange(of: viewModel.query.startTime) { _, newStart in
             if viewModel.query.endTime < newStart {
                 viewModel.query.endTime = newStart
-            }
-        }
-    }
-
-    private var filterChipsRow: some View {
-        let zoneTitle = safeTitle(SpareRemoteMapper.zoneTitles, index: viewModel.query.zone)
-        let typeTitle = safeTitle(SpareRemoteMapper.typeTitles, index: viewModel.query.type)
-        let weekTypeTitle = safeTitle(SpareRemoteMapper.weekTypeTitles, index: viewModel.query.weekType)
-        let sectionSummary = String(
-            format: localizedString("schedule.sectionRange"),
-            viewModel.query.startTime,
-            viewModel.query.endTime
-        )
-        let chips = [zoneTitle, typeTitle, sectionSummary, weekTypeTitle]
-
-        return ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: DSSpacing.xs) {
-                ForEach(Array(chips.enumerated()), id: \.offset) { _, label in
-                    Text(label)
-                        .font(.footnote)
-                        .monospacedDigit()
-                        .foregroundStyle(DSColor.title)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background(DSColor.surface, in: Capsule())
-                }
             }
         }
     }
@@ -178,8 +145,6 @@ struct SpareView: View {
                 .frame(maxWidth: .infinity, minHeight: 140)
         } else if viewModel.items.isEmpty {
             DSEmptyStateView(
-                icon: "building.2",
-                category: .study,
                 title: localizedString("spare.emptyTitle"),
                 message: localizedString("spare.emptyMessage")
             )
@@ -223,11 +188,6 @@ struct SpareView: View {
                 }
             }
         }
-    }
-
-    private func safeTitle(_ list: [String], index: Int) -> String {
-        guard list.indices.contains(index) else { return list.first ?? "" }
-        return list[index]
     }
 }
 

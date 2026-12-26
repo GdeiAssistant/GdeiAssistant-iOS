@@ -13,10 +13,7 @@ struct ExpressView: View {
         ZStack(alignment: .bottomTrailing) {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.md) {
-                    DSPageHeader(
-                        eyebrow: localizedString("express.eyebrow"),
-                        title: localizedString("express.title")
-                    )
+                    DSPageHeader()
 
                     if let errorMessage = viewModel.errorMessage, viewModel.displayState == .content {
                         DSInlineRetryBanner(message: errorMessage) {
@@ -30,7 +27,6 @@ struct ExpressView: View {
                 .padding(.top, DSSpacing.sm)
                 .padding(.bottom, 88)
             }
-            .background(DSColor.background.ignoresSafeArea())
             .refreshable {
                 await viewModel.refresh()
             }
@@ -43,8 +39,7 @@ struct ExpressView: View {
                 isPublishPresented = true
             }
         }
-        .navigationTitle(LocalizedStringKey("express.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("express.title"), scene: .express)
         .navigationDestination(isPresented: $isPublishPresented) {
             PublishExpressView(
                 viewModel: container.makePublishExpressViewModel(),
@@ -69,20 +64,18 @@ struct ExpressView: View {
         switch viewModel.displayState {
         case .loading:
             DSLoadingView(text: localizedString("express.loading"))
-                .frame(maxWidth: .infinity, minHeight: 260)
+                .frame(maxWidth: .infinity, minHeight: 200)
         case .error(let message):
             DSErrorStateView(message: message) {
                 Task { await viewModel.refresh() }
             }
-            .frame(maxWidth: .infinity, minHeight: 280)
+            .frame(maxWidth: .infinity, minHeight: 200)
         case .empty:
             DSEmptyStateView(
-                icon: "heart.text.square",
-                category: .community,
                 title: localizedString("express.emptyTitle"),
                 message: localizedString("express.emptyMessage")
             )
-            .frame(maxWidth: .infinity, minHeight: 280)
+            .frame(maxWidth: .infinity, minHeight: 200)
         case .content:
             LazyVStack(alignment: .leading, spacing: DSSpacing.sm) {
                 ForEach(viewModel.posts) { post in
@@ -114,7 +107,7 @@ struct ExpressPostCard: View {
     let post: ExpressPost
 
     var body: some View {
-        DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 14, cornerRadius: DSRadius.tile, spacing: 10) {
+        DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 14, cornerRadius: DSRadius.card, spacing: 10) {
             HStack(spacing: 6) {
                 Text(post.nickname)
                     .font(DSTypography.headlineSerif)
@@ -136,16 +129,10 @@ struct ExpressPostCard: View {
                 Text(post.canGuess ? localizedString("express.canGuess") : localizedString("express.cannotGuess"))
                     .font(.caption2.weight(.medium))
                     .foregroundStyle(post.canGuess ? DSColor.primaryInk : DSColor.subtitle)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(
-                        post.canGuess ? DSColor.primarySoft : DSColor.background,
-                        in: Capsule()
-                    )
             }
 
             Text(post.contentPreview)
-                .font(DSTypography.pullQuoteSerif)
+                .font(.body)
                 .foregroundStyle(DSColor.title)
                 .lineSpacing(4)
                 .lineLimit(4)

@@ -33,7 +33,7 @@ struct ImportBanner: View {
         }
         .padding(DSSpacing.sm)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(fill, in: RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous))
+        .background(fill, in: DSRadius.controlShape)
         .accessibilityElement(children: .combine)
     }
 }

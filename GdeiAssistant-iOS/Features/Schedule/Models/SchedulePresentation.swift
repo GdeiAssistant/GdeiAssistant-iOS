@@ -11,7 +11,6 @@ struct RoomPlate: Equatable {
 /// formatting can be unit tested on its own.
 enum SchedulePresentation {
     static let weekCount = 20
-    static let weekLabelWeeks = [1, 5, 10, 15, 20]
 
     // MARK: - Calendar (always Beijing time)
 

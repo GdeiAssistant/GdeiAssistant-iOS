@@ -7,7 +7,7 @@ enum HomeChecklistRoute: String, Hashable {
     case systemNotice
 }
 
-/// Visual status dot colour for a checklist row in the v4 home design.
+/// Visual status dot colour for a checklist row.
 enum HomeChecklistDotStatus: Equatable {
     case kapok
     case amber
@@ -38,14 +38,6 @@ struct HomeChecklistItem: Identifiable, Equatable {
         }
     }
 
-    var tagKey: String {
-        switch kind {
-        case .delivery: return "home.todoTagDelivery"
-        case .interaction, .service: return "home.todoTagMessage"
-        case .announcement: return "home.todoTagNotice"
-        }
-    }
-
     var countKey: String {
         kind == .delivery ? "home.todoDeliveryMeta" : "home.todoUnread"
     }
@@ -68,10 +60,6 @@ struct HomeChecklistItem: Identifiable, Equatable {
 
     func title(localize: (String) -> String = { localizedString($0) }) -> String {
         localize(titleKey)
-    }
-
-    func tag(localize: (String) -> String = { localizedString($0) }) -> String {
-        localize(tagKey)
     }
 
     func meta(localize: (String) -> String = { localizedString($0) }) -> String {

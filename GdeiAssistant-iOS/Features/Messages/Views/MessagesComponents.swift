@@ -1,240 +1,104 @@
 import SwiftUI
 
-struct MessagesAvatarChip: View {
-    let systemImage: String
-    let tint: Color
-    let background: Color
-    var badgeCount: Int = 0
-    var showUnreadDot: Bool = false
-
-    var body: some View {
-        ZStack(alignment: .topTrailing) {
-            RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous)
-                .fill(background)
-                .frame(width: 36, height: 38)
-                .overlay {
-                    Image(systemName: systemImage)
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(tint)
-                }
-
-            if badgeCount > 0 {
-                Text(badgeCount > 99 ? "99+" : "\(badgeCount)")
-                    .font(.caption2.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 5)
-                    .frame(minWidth: 16, minHeight: 16)
-                    .background(DSColor.kapok, in: Capsule())
-                    .offset(x: 6, y: -5)
-            } else if showUnreadDot {
-                Circle()
-                    .fill(DSColor.kapok)
-                    .frame(width: 8, height: 8)
-                    .offset(x: 2, y: -2)
-            }
-        }
-        .accessibilityHidden(true)
-    }
-}
-
-struct MessagesSectionHeader<Accessory: View>: View {
+/// One entry of a message feed: title and date, two lines of text, and what it belongs to.
+struct MessageRow: View {
     let title: String
-    let accessibilityIdentifier: String
-    private let accessory: Accessory
-
-    init(
-        title: String,
-        accessibilityIdentifier: String,
-        @ViewBuilder accessory: () -> Accessory
-    ) {
-        self.title = title
-        self.accessibilityIdentifier = accessibilityIdentifier
-        self.accessory = accessory()
-    }
+    let message: String
+    let date: String
+    var label: String? = nil
+    var isUnread = false
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: DSSpacing.xs) {
-            Text(title)
-                .font(DSTypography.sectionTitleSerif)
-                .foregroundStyle(DSColor.title)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier(accessibilityIdentifier)
-
-            Spacer(minLength: DSSpacing.xs)
-
-            accessory
-        }
-        .padding(.top, DSSpacing.xs)
-    }
-}
-
-struct MessagesNewsRow: View {
-    let item: NewsItem
-
-    var body: some View {
-        DSHairlineRow {
-            HStack(alignment: .top, spacing: DSSpacing.sm) {
-                MessagesAvatarChip(
-                    systemImage: "newspaper",
-                    tint: DSColor.primaryInk,
-                    background: DSColor.primarySoft
-                )
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(alignment: .firstTextBaseline, spacing: DSSpacing.xs) {
-                        Text(item.title)
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(DSColor.title)
-                            .lineLimit(2)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Text(item.publishDate)
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(DSColor.subtitle)
-                            .fixedSize()
+        DSHairlineRow(verticalPadding: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: DSSpacing.xs) {
+                    if isUnread {
+                        Circle()
+                            .fill(DSColor.kapok)
+                            .frame(width: 8, height: 8)
+                            .accessibilityLabel(localizedString("messages.read.unread"))
                     }
-                    Text(item.content)
+                    Text(title)
+                        .font(.body.weight(isUnread ? .semibold : .medium))
+                        .foregroundStyle(DSColor.title)
+                        .lineLimit(2)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(date)
                         .font(.caption)
+                        .monospacedDigit()
+                        .foregroundStyle(DSColor.subtitle)
+                        .fixedSize()
+                }
+
+                if !message.isEmpty {
+                    Text(message)
+                        .font(.subheadline)
                         .foregroundStyle(DSColor.subtitle)
                         .lineLimit(2)
-                    Text(item.sourceTitle)
-                        .font(.caption2.weight(.medium))
-                        .foregroundStyle(DSColor.primary)
+                }
+
+                if let label, !label.isEmpty {
+                    Text(label)
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(DSColor.primaryInk)
                 }
             }
+            .multilineTextAlignment(.leading)
         }
     }
 }
 
-struct MessagesSystemNoticeRow: View {
+/// An interaction that opens the post it is about; opening it also marks it read.
+struct InteractionMessageLink: View {
+    let item: AppNotificationItem
+    let school: SchoolAccess
+    let onOpen: () async -> Void
+
+    var body: some View {
+        Group {
+            if item.canNavigate(for: school) {
+                NavigationLink {
+                    MessageNavigationDestinationView(item: item)
+                } label: {
+                    row
+                }
+                .buttonStyle(.plain)
+                .simultaneousGesture(TapGesture().onEnded {
+                    Task { await onOpen() }
+                })
+            } else {
+                row
+            }
+        }
+        .accessibilityIdentifier("messages.interaction.\(item.id)")
+    }
+
+    private var row: some View {
+        MessageRow(
+            title: item.title,
+            message: item.message,
+            date: item.createdAt,
+            label: [item.moduleBadgeText, item.actionBadgeText].compactMap { $0 }.joined(separator: " · "),
+            isUnread: item.isInteractionItem && !item.isRead
+        )
+    }
+}
+
+struct SystemNoticeLink: View {
     let item: AppNotificationItem
 
     var body: some View {
-        DSHairlineRow {
-            HStack(alignment: .top, spacing: DSSpacing.sm) {
-                MessagesAvatarChip(
-                    systemImage: "bell",
-                    tint: DSColor.warning,
-                    background: DSColor.warningSoft
-                )
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(alignment: .firstTextBaseline, spacing: DSSpacing.xs) {
-                        Text(item.title)
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(DSColor.title)
-                            .lineLimit(2)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Text(item.createdAt)
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(DSColor.subtitle)
-                            .fixedSize()
-                    }
-                    Text(item.message)
-                        .font(.caption)
-                        .foregroundStyle(DSColor.subtitle)
-                        .lineLimit(2)
-                }
-            }
+        NavigationLink {
+            AnnouncementDetailView(
+                navigationTitleText: localizedString("messages.systemNoticeSection"),
+                announcementID: item.targetID ?? item.id,
+                fallbackTitle: item.title,
+                fallbackContent: item.message,
+                fallbackCreatedAt: item.createdAt
+            )
+        } label: {
+            MessageRow(title: item.title, message: item.message, date: item.createdAt)
         }
-    }
-}
-
-struct MessagesInteractionRow: View {
-    let item: AppNotificationItem
-
-    var body: some View {
-        let iconSpec = NotificationIconSpec.resolve(for: item)
-        DSHairlineRow {
-            HStack(alignment: .top, spacing: DSSpacing.sm) {
-                MessagesAvatarChip(
-                    systemImage: iconSpec.systemImage,
-                    tint: iconSpec.tint,
-                    background: iconSpec.background,
-                    showUnreadDot: item.isInteractionItem && !item.isRead
-                )
-
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .firstTextBaseline, spacing: DSSpacing.xs) {
-                        Text(item.title)
-                            .font(.subheadline.weight(item.isRead ? .medium : .semibold))
-                            .foregroundStyle(DSColor.title)
-                            .lineLimit(2)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-
-                        Text(item.createdAt)
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(DSColor.subtitle)
-                            .fixedSize()
-                    }
-
-                    Text(item.message)
-                        .font(.caption)
-                        .foregroundStyle(DSColor.subtitle)
-                        .lineLimit(2)
-
-                    HStack(spacing: DSSpacing.xs) {
-                        if let moduleBadgeText = item.moduleBadgeText {
-                            metaTag(title: moduleBadgeText, tint: DSColor.subtitle)
-                        }
-                        if let actionBadgeText = item.actionBadgeText {
-                            metaTag(title: actionBadgeText, tint: DSColor.primary)
-                        }
-                        if let readBadgeText = item.readBadgeText {
-                            metaTag(title: readBadgeText, tint: item.isRead ? DSColor.subtitle : DSColor.kapok)
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private func metaTag(title: String, tint: Color) -> some View {
-        Text(title)
-            .font(.caption2.weight(.medium))
-            .foregroundStyle(tint)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .background(tint.opacity(0.11), in: Capsule())
-    }
-}
-
-private struct NotificationIconSpec {
-    let systemImage: String
-    let tint: Color
-    let background: Color
-
-    static func resolve(for item: AppNotificationItem) -> NotificationIconSpec {
-        switch item.destination {
-        case .announcement:
-            return NotificationIconSpec(systemImage: "bell", tint: DSColor.warning, background: DSColor.warningSoft)
-        case .news:
-            return NotificationIconSpec(systemImage: "newspaper", tint: DSColor.primaryInk, background: DSColor.primarySoft)
-        case .marketplace:
-            return NotificationIconSpec(systemImage: "bag", tint: DSColor.warning, background: DSColor.warningSoft)
-        case .lostFound:
-            return NotificationIconSpec(systemImage: "mappin.and.ellipse", tint: DSColor.warning, background: DSColor.warningSoft)
-        case .delivery:
-            return NotificationIconSpec(systemImage: "shippingbox", tint: DSColor.primaryInk, background: DSColor.primarySoft)
-        case .secret:
-            return NotificationIconSpec(systemImage: "bubble.left", tint: DSColor.primaryInk, background: DSColor.primarySoft)
-        case .express:
-            return NotificationIconSpec(systemImage: "heart.text.square", tint: DSColor.kapok, background: DSColor.kapokSoft)
-        case .topic:
-            return NotificationIconSpec(systemImage: "text.bubble", tint: DSColor.primaryInk, background: DSColor.primarySoft)
-        case .photograph:
-            return NotificationIconSpec(systemImage: "camera", tint: DSColor.primaryInk, background: DSColor.primarySoft)
-        case .datingCenter:
-            return NotificationIconSpec(systemImage: "person.2", tint: DSColor.primaryInk, background: DSColor.primarySoft)
-        case nil:
-            switch item.category {
-            case .system:
-                return NotificationIconSpec(systemImage: "bell", tint: DSColor.warning, background: DSColor.warningSoft)
-            case .service:
-                return NotificationIconSpec(systemImage: "book.closed", tint: DSColor.primaryInk, background: DSColor.primarySoft)
-            case .comment, .like, .interaction:
-                return NotificationIconSpec(systemImage: "person", tint: DSColor.primaryInk, background: DSColor.primarySoft)
-            case .all:
-                return NotificationIconSpec(systemImage: "bell", tint: DSColor.subtitle, background: DSColor.surface)
-            }
-        }
+        .buttonStyle(.plain)
     }
 }

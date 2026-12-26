@@ -13,6 +13,8 @@ struct CampusCredentialView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.lg) {
+                DSPageHeader()
+
                 if let errorMessage = viewModel.errorMessage {
                     DSInlineRetryBanner(message: errorMessage) {
                         Task { await viewModel.load() }
@@ -27,9 +29,7 @@ struct CampusCredentialView: View {
             .padding(.top, DSSpacing.sm)
             .padding(.bottom, DSSpacing.xxl)
         }
-        .dsScreenBackground()
-        .navigationTitle(localizedString("campusCredential.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("campusCredential.title"), scene: .settings)
         .task {
             await viewModel.load()
         }
@@ -84,12 +84,9 @@ struct CampusCredentialView: View {
 
     private var statusSection: some View {
         VStack(alignment: .leading, spacing: DSSpacing.xs) {
-            HStack(spacing: DSSpacing.xs) {
-                DSSectionTitle(title: localizedString("campusCredential.title"))
-                if viewModel.isLoading {
-                    ProgressView()
-                        .controlSize(.mini)
-                }
+            if viewModel.isLoading {
+                ProgressView()
+                    .controlSize(.mini)
             }
 
             DSFlatCard(horizontalPadding: 16, verticalPadding: 6, spacing: 0) {

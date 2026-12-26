@@ -14,10 +14,7 @@ struct AppearanceView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.lg) {
-                DSPageHeader(
-                    eyebrow: localizedString("appearance.eyebrow", locale: locale.identifier),
-                    title: localizedString("appearance.title", locale: locale.identifier)
-                )
+                DSPageHeader()
 
                 themeSection
                 fontScaleSection
@@ -27,9 +24,7 @@ struct AppearanceView: View {
             .padding(.top, DSSpacing.xs)
             .padding(.bottom, DSSpacing.xxl)
         }
-        .dsScreenBackground()
-        .navigationTitle(localizedString("appearance.title", locale: locale.identifier))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("appearance.title", locale: locale.identifier), scene: .settings)
     }
 
     private var themeSection: some View {
@@ -55,10 +50,10 @@ struct AppearanceView: View {
                         .frame(maxWidth: .infinity)
                         .background(
                             DSColor.background,
-                            in: RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+                            in: DSRadius.controlShape
                         )
                         .overlay(
-                            RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+                            DSRadius.controlShape
                                 .strokeBorder(isSelected ? DSColor.primary : DSColor.border, lineWidth: isSelected ? 2 : 1)
                         )
                         .contentShape(Rectangle())
@@ -73,9 +68,9 @@ struct AppearanceView: View {
 
     @ViewBuilder
     private func themeSwatch(for mode: UserPreferences.ThemeMode) -> some View {
-        let swatchShape = RoundedRectangle(cornerRadius: DSRadius.compact, style: .continuous)
-        let lightPaper = Color(dsLight: 0xFBF4EC, dark: 0xFBF4EC)
-        let darkInk = Color(dsLight: 0x15130F, dark: 0x15130F)
+        let swatchShape = DSRadius.controlShape
+        let lightPaper = GeneratedDesignTokens.Light.bg
+        let darkInk = GeneratedDesignTokens.Dark.bg
 
         Group {
             switch mode {

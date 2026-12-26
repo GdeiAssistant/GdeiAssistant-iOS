@@ -13,10 +13,7 @@ struct GraduateExamView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
-                DSPageHeader(
-                    eyebrow: localizedString("graduateExam.eyebrow"),
-                    title: localizedString("graduateExam.title")
-                )
+                DSPageHeader(subtitle: localizedString("graduateExam.eyebrow"))
 
                 queryForm
 
@@ -32,10 +29,8 @@ struct GraduateExamView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(localizedString("graduateExam.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("graduateExam.title"), scene: .exams)
     }
 
     private var queryForm: some View {
@@ -70,7 +65,7 @@ struct GraduateExamView: View {
                 title: localizedString("graduateExam.query"),
                 isLoading: viewModel.isLoading,
                 isDisabled: viewModel.isLoading,
-                cornerRadius: DSRadius.tile
+                cornerRadius: DSRadius.card
             ) {
                 Task { await viewModel.submit() }
             }
@@ -89,7 +84,7 @@ struct GraduateExamView: View {
                     .foregroundStyle(DSColor.subtitle)
 
                 Text(score.totalScore)
-                    .font(DSTypography.keyNumberSerif(scoreSize, weight: .semibold))
+                    .font(DSTypography.keyNumberSerif(scoreSize))
                     .foregroundStyle(DSColor.title)
 
                 Text(

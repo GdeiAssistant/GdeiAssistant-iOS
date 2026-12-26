@@ -1,8 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// Flat surface card for the v4 mobile design: surface fill, 16pt continuous radius,
-/// no border and no shadow.
+/// White card on the page colour: no border and no shadow.
 struct DSFlatCard<Content: View>: View {
     var horizontalPadding: CGFloat
     var verticalPadding: CGFloat
@@ -13,7 +12,7 @@ struct DSFlatCard<Content: View>: View {
     init(
         horizontalPadding: CGFloat = DSSpacing.md,
         verticalPadding: CGFloat = 14,
-        cornerRadius: CGFloat = DSRadius.surfaceCard,
+        cornerRadius: CGFloat = DSRadius.card,
         spacing: CGFloat = 0,
         @ViewBuilder content: () -> Content
     ) {
@@ -38,47 +37,52 @@ struct DSFlatCard<Content: View>: View {
     }
 }
 
-/// Editorial page header (v4 plaque): optional muted eyebrow over a semibold serif title.
-struct DSPageHeader<Eyebrow: View>: View {
-    let title: String
-    private let eyebrow: Eyebrow
-
-    @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 28
-
-    init(title: String, @ViewBuilder eyebrow: () -> Eyebrow) {
-        self.title = title
-        self.eyebrow = eyebrow()
-    }
+/// Card whose corners are cut in by a quarter circle; home uses it for the next class.
+struct DSNotchedCard<Content: View>: View {
+    @ViewBuilder let content: Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            eyebrow
-                .font(.footnote)
-                .foregroundStyle(DSColor.subtitle)
-
-            Text(title)
-                .font(DSTypography.serif(titleSize, weight: .semibold))
-                .foregroundStyle(DSColor.title)
-                .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 0) {
+            content
         }
+        .padding(.horizontal, 22)
+        .padding(.vertical, 18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 4)
-        .padding(.bottom, 8)
+        .background(DSColor.surface, in: DSNotchedShape())
     }
 }
 
-extension DSPageHeader where Eyebrow == Text? {
-    init(eyebrow: String? = nil, title: String) {
-        self.title = title
-        if let eyebrow, !eyebrow.isEmpty {
-            self.eyebrow = Text(eyebrow)
-        } else {
-            self.eyebrow = nil
-        }
+private struct DSNotchedShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let radius: CGFloat = 10
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX + radius, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX - radius, y: rect.minY))
+        path.addArc(
+            center: CGPoint(x: rect.maxX, y: rect.minY), radius: radius,
+            startAngle: .degrees(180), endAngle: .degrees(90), clockwise: true
+        )
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - radius))
+        path.addArc(
+            center: CGPoint(x: rect.maxX, y: rect.maxY), radius: radius,
+            startAngle: .degrees(270), endAngle: .degrees(180), clockwise: true
+        )
+        path.addLine(to: CGPoint(x: rect.minX + radius, y: rect.maxY))
+        path.addArc(
+            center: CGPoint(x: rect.minX, y: rect.maxY), radius: radius,
+            startAngle: .degrees(0), endAngle: .degrees(270), clockwise: true
+        )
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + radius))
+        path.addArc(
+            center: CGPoint(x: rect.minX, y: rect.minY), radius: radius,
+            startAngle: .degrees(90), endAngle: .degrees(0), clockwise: true
+        )
+        path.closeSubpath()
+        return path
     }
 }
 
-/// Labeled v4 input surface container: muted caption above a flat 12pt rounded field.
+/// Labelled input: muted caption above a white field with a hairline outline.
 struct DSFieldBlock<Content: View>: View {
     let label: String
     private let content: Content
@@ -100,27 +104,25 @@ struct DSFieldBlock<Content: View>: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(
                     DSColor.surface,
-                    in: RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+                    in: DSRadius.controlShape
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+                    DSRadius.controlShape
                         .strokeBorder(DSColor.border, lineWidth: 1)
                 )
         }
     }
 }
 
-/// Editorial section title: 17pt semibold serif with optional muted baseline detail.
+/// Section heading with an optional muted detail on the same baseline.
 struct DSSectionTitle: View {
     let title: String
     var detail: String? = nil
 
-    @ScaledMetric(relativeTo: .headline) private var titleSize: CGFloat = 17
-
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: DSSpacing.xs) {
             Text(title)
-                .font(DSTypography.serif(titleSize, weight: .semibold))
+                .font(.headline.weight(.bold))
                 .foregroundStyle(DSColor.title)
                 .accessibilityAddTraits(.isHeader)
 
@@ -135,7 +137,7 @@ struct DSSectionTitle: View {
     }
 }
 
-/// Hairline-separated list row container with standard editorial vertical padding.
+/// Hairline-separated list row container with standard vertical padding.
 struct DSHairlineRow<Content: View>: View {
     var verticalPadding: CGFloat
     private let content: Content
@@ -193,96 +195,31 @@ where Items.Element: Identifiable {
     }
 }
 
-/// Room seal badge: kapok 1.5pt outline, 4pt radius, semibold serif room code.
-struct DSRoomSeal: View {
-    let code: String
-
-    @ScaledMetric(relativeTo: .headline) private var fontSize: CGFloat = 17
-
-    var body: some View {
-        Text(code)
-            .font(DSTypography.keyNumberSerif(fontSize, weight: .semibold))
-            .foregroundStyle(DSColor.kapok)
-            .lineLimit(1)
-            .fixedSize(horizontal: true, vertical: false)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .overlay(
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .strokeBorder(DSColor.kapok, lineWidth: 1.5)
-            )
-    }
-}
-
-/// Displays the app's primary icon asset clipped to a continuous rounded square,
-/// with a faithful brand fallback when running outside a full app bundle.
-struct DSAppIconMark: View {
-    var size: CGFloat = 72
-
-    private var cornerRadius: CGFloat {
-        size * 224 / 1024
-    }
-
-    private static var bundleAppIcon: UIImage? {
-        guard let icons = Bundle.main.infoDictionary?["CFBundleIcons"] as? [String: Any],
-              let primary = icons["CFBundlePrimaryIcon"] as? [String: Any],
-              let files = primary["CFBundleIconFiles"] as? [String],
-              let lastName = files.last else {
-            return nil
-        }
-        return UIImage(named: lastName)
-    }
-
-    var body: some View {
-        Group {
-            if let icon = Self.bundleAppIcon {
-                Image(uiImage: icon)
-                    .resizable()
-                    .scaledToFill()
-            } else {
-                ZStack {
-                    LinearGradient(
-                        colors: [
-                            Color(red: 16 / 255, green: 160 / 255, blue: 123 / 255),
-                            Color(red: 10 / 255, green: 117 / 255, blue: 89 / 255)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    Image(systemName: "graduationcap.fill")
-                        .font(.system(size: size * 0.48, weight: .medium))
-                        .foregroundStyle(.white)
-                }
-            }
-        }
-        .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-        .accessibilityHidden(true)
-    }
-}
-
-/// Editorial underline tab strip (v4 `seg u`): semibold active label with a 2pt primary underline
-/// and a full-width hairline rule underneath.
+/// Underlined tabs over a hairline; the selected one carries a kapok-red line.
 struct DSUnderlineTabs<Tab: Identifiable & Hashable>: View {
     let tabs: [Tab]
     @Binding var selected: Tab
+    var count: (Tab) -> Int = { _ in 0 }
     let title: (Tab) -> String
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: DSSpacing.md) {
+            HStack(spacing: DSSpacing.xl) {
                 ForEach(tabs) { tab in
                     let isSelected = selected == tab
                     Button {
                         selected = tab
                     } label: {
                         VStack(spacing: 8) {
-                            Text(title(tab))
-                                .font(.subheadline.weight(isSelected ? .semibold : .regular))
-                                .foregroundStyle(isSelected ? DSColor.title : DSColor.subtitle)
+                            HStack(spacing: 6) {
+                                Text(title(tab))
+                                    .font(.subheadline.weight(isSelected ? .bold : .regular))
+                                    .foregroundStyle(isSelected ? DSColor.title : DSColor.subtitle)
+                                DSCountBadge(count: count(tab))
+                            }
                             Rectangle()
-                                .fill(isSelected ? DSColor.primary : Color.clear)
-                                .frame(height: 2)
+                                .fill(isSelected ? DSColor.kapok : Color.clear)
+                                .frame(height: 3)
                         }
                         .fixedSize(horizontal: true, vertical: false)
                         .contentShape(Rectangle())
@@ -304,7 +241,7 @@ struct DSInlineRetryBanner: View {
 
     var body: some View {
         let unavailable = message == localizedString("school.featureUnavailable")
-        DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.field) {
+        DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.control) {
             HStack(spacing: DSSpacing.sm) {
                 Text(message)
                     .font(.footnote)
@@ -321,7 +258,7 @@ struct DSInlineRetryBanner: View {
     }
 }
 
-/// Circular v4 floating publish button positioned at the bottom-trailing corner of feed screens.
+/// Round floating publish button positioned at the bottom-trailing corner of feed screens.
 struct DSPublishFloatingButton: View {
     var systemImage: String = "plus"
     let accessibilityLabel: String

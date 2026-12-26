@@ -12,6 +12,8 @@ struct BindPhoneView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.lg) {
+                DSPageHeader()
+
                 VStack(alignment: .leading, spacing: DSSpacing.xs) {
                     DSFlatCard(horizontalPadding: 16, verticalPadding: 6, spacing: 0) {
                         DSValueRow(
@@ -39,8 +41,6 @@ struct BindPhoneView: View {
                 }
 
                 VStack(alignment: .leading, spacing: DSSpacing.md) {
-                    DSSectionTitle(title: localizedString("bindPhone.phone"))
-
                     DSFieldBlock(label: localizedString("bindPhone.intlCode")) {
                         Button {
                             showAreaCodePicker = true
@@ -111,7 +111,7 @@ struct BindPhoneView: View {
                             .foregroundStyle(DSColor.kapok)
                             .frame(maxWidth: .infinity, minHeight: 48)
                             .overlay(
-                                RoundedRectangle(cornerRadius: DSRadius.tile, style: .continuous)
+                                DSRadius.cardShape
                                     .strokeBorder(DSColor.kapok, lineWidth: 1.5)
                             )
                     }
@@ -122,10 +122,8 @@ struct BindPhoneView: View {
             .padding(.top, DSSpacing.sm)
             .padding(.bottom, DSSpacing.xxl)
         }
-        .dsScreenBackground()
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(localizedString("bindPhone.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("bindPhone.title"), scene: .settings)
         .task {
             await viewModel.load()
         }

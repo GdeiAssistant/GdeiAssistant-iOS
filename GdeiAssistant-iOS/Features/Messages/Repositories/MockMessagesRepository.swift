@@ -9,6 +9,7 @@ final class MockMessagesRepository: MessagesRepository {
 
     private var announcementItems = MockFactory.makeNotifications().filter { $0.destination == .announcement }
     private var interactionItems = MockFactory.makeNotifications().filter(\.isInteractionItem)
+    private var readAnnouncementIDs: Set<String> = []
     private let announcementDetailsByID = MockFactory.makeAnnouncementDetailsByID()
 
     func fetchAnnouncementPage(start: Int, size: Int) async throws -> [AppNotificationItem] {
@@ -37,6 +38,18 @@ final class MockMessagesRepository: MessagesRepository {
         }
 
         throw NetworkError.server(code: 404, message: localizedString("messages.announcementNotFound"))
+    }
+
+    func fetchAnnouncementUnreadCount() async throws -> Int {
+        announcementItems.filter { !readAnnouncementIDs.contains($0.targetID ?? $0.id) }.count
+    }
+
+    func markAnnouncementRead(id: String) async throws {
+        readAnnouncementIDs.insert(id)
+    }
+
+    func markAllAnnouncementsRead() async throws {
+        readAnnouncementIDs.formUnion(announcementItems.map { $0.targetID ?? $0.id })
     }
 
     func fetchFestival() async throws -> Festival? {

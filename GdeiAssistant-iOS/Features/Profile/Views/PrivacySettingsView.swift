@@ -12,10 +12,14 @@ struct PrivacySettingsView: View {
     var body: some View {
         Group {
             if viewModel.isLoading && !viewModel.hasLoaded {
-                DSLoadingView(text: localizedString("privacy.loading"))
+                DSScrollPage {
+                    DSLoadingView(text: localizedString("privacy.loading"))
+                }
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: DSSpacing.lg) {
+                        DSPageHeader()
+
                         if let errorMessage = viewModel.errorMessage {
                             DSInlineRetryBanner(message: errorMessage) {
                                 Task { await viewModel.load() }
@@ -24,8 +28,6 @@ struct PrivacySettingsView: View {
 
                         if viewModel.hasLoaded {
                             VStack(alignment: .leading, spacing: DSSpacing.xs) {
-                                DSSectionTitle(title: localizedString("privacy.title", locale: locale.identifier))
-
                                 VStack(spacing: 0) {
                                     toggleRow(localizedString("privacy.faculty"), value: viewModel.settings.facultyOpen) { value in
                                         await viewModel.update { $0.facultyOpen = value }
@@ -112,11 +114,9 @@ struct PrivacySettingsView: View {
                     .padding(.top, DSSpacing.sm)
                     .padding(.bottom, DSSpacing.xxl)
                 }
-                .dsScreenBackground()
             }
         }
-        .navigationTitle(localizedString("privacy.title", locale: locale.identifier))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("privacy.title", locale: locale.identifier), scene: .settings)
         .task {
             await viewModel.load()
         }

@@ -13,10 +13,7 @@ struct TopicView: View {
         ZStack(alignment: .bottomTrailing) {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.md) {
-                    DSPageHeader(
-                        eyebrow: localizedString("topic.eyebrow"),
-                        title: localizedString("topic.title")
-                    )
+                    DSPageHeader()
 
                     searchBar
 
@@ -32,7 +29,6 @@ struct TopicView: View {
                 .padding(.top, DSSpacing.sm)
                 .padding(.bottom, 88)
             }
-            .background(DSColor.background.ignoresSafeArea())
             .scrollDismissesKeyboard(.interactively)
             .refreshable {
                 await viewModel.refresh()
@@ -46,8 +42,7 @@ struct TopicView: View {
                 isPublishPresented = true
             }
         }
-        .navigationTitle(localizedString("topic.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("topic.title"), scene: .topic)
         .navigationDestination(isPresented: $isPublishPresented) {
             PublishTopicView(
                 viewModel: container.makePublishTopicViewModel(),
@@ -68,42 +63,11 @@ struct TopicView: View {
     }
 
     private var searchBar: some View {
-        HStack(spacing: DSSpacing.xs) {
-            Image(systemName: "magnifyingglass")
-                .font(.subheadline)
-                .foregroundStyle(DSColor.subtitle)
-                .accessibilityHidden(true)
-
-            TextField(localizedString("topic.searchPlaceholder"), text: $viewModel.searchQuery)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .submitLabel(.search)
-                .onSubmit {
-                    Task { await viewModel.search() }
-                }
-
-            if !viewModel.searchQuery.isEmpty {
-                Button {
-                    Task { await viewModel.clearSearch() }
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.subheadline)
-                        .foregroundStyle(DSColor.subtitle)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(localizedString("home.allFunctions.clearSearch"))
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity)
-        .background(
-            DSColor.surface,
-            in: RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
-                .strokeBorder(DSColor.border, lineWidth: 1)
+        DSSearchField(
+            placeholder: localizedString("topic.searchPlaceholder"),
+            text: $viewModel.searchQuery,
+            onSubmit: { Task { await viewModel.search() } },
+            onClear: { Task { await viewModel.clearSearch() } }
         )
     }
 
@@ -112,31 +76,27 @@ struct TopicView: View {
         switch viewModel.displayState {
         case .loading:
             DSLoadingView(text: localizedString("topic.loading"))
-                .frame(maxWidth: .infinity, minHeight: 260)
+                .frame(maxWidth: .infinity, minHeight: 200)
         case .error(let message):
             DSErrorStateView(message: message) {
                 Task { await viewModel.refresh() }
             }
-            .frame(maxWidth: .infinity, minHeight: 280)
+            .frame(maxWidth: .infinity, minHeight: 200)
         case .empty(let isFiltered):
             if isFiltered {
                 DSEmptyStateView(
-                    icon: "number",
-                    category: .noResults,
                     title: localizedString("topic.emptyFilteredTitle"),
                     message: localizedString("topic.emptyFilteredMessage"),
                     actionTitle: localizedString("home.allFunctions.clearSearch"),
                     action: { Task { await viewModel.clearSearch() } }
                 )
-                .frame(maxWidth: .infinity, minHeight: 280)
+                .frame(maxWidth: .infinity, minHeight: 200)
             } else {
                 DSEmptyStateView(
-                    icon: "number",
-                    category: .community,
                     title: localizedString("topic.emptyTitle"),
                     message: localizedString("topic.emptyMessage")
                 )
-                .frame(maxWidth: .infinity, minHeight: 280)
+                .frame(maxWidth: .infinity, minHeight: 200)
             }
         case .content:
             LazyVStack(alignment: .leading, spacing: 0) {
@@ -168,7 +128,8 @@ struct TopicPostRow: View {
         DSHairlineRow(verticalPadding: 12) {
             VStack(alignment: .leading, spacing: DSSpacing.xs) {
                 HStack(spacing: DSSpacing.xs) {
-                    authorBadge
+                    SocialAvatarView(authorID: post.authorId, size: 30)
+                        .accessibilityHidden(true)
 
                     if let authorId = post.authorId {
                         NavigationLink {
@@ -240,16 +201,6 @@ struct TopicPostRow: View {
                 .buttonStyle(DSPressableButtonStyle())
             }
         }
-    }
-
-    private var authorBadge: some View {
-        let initial = post.authorName.trimmingCharacters(in: .whitespacesAndNewlines).first.map(String.init) ?? "#"
-        return Text(initial)
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(DSColor.primaryInk)
-            .frame(width: 30, height: 30)
-            .background(DSColor.primarySoft, in: Circle())
-            .accessibilityHidden(true)
     }
 }
 

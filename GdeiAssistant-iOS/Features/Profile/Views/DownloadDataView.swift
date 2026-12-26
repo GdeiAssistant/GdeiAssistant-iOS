@@ -10,6 +10,8 @@ struct DownloadDataView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.lg) {
+                DSPageHeader()
+
                 if let errorMessage = viewModel.errorMessage {
                     DSInlineRetryBanner(message: errorMessage) {
                         Task { await viewModel.load() }
@@ -22,7 +24,7 @@ struct DownloadDataView: View {
                             .font(.title3)
                             .foregroundStyle(DSColor.primary)
                             .frame(width: 32, height: 32)
-                            .background(DSColor.primarySoft, in: RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous))
+                            .background(DSColor.primarySoft, in: DSRadius.controlShape)
                             .accessibilityHidden(true)
 
                         Text(viewModel.status.state.title)
@@ -50,9 +52,7 @@ struct DownloadDataView: View {
             .padding(.top, DSSpacing.sm)
             .padding(.bottom, DSSpacing.xxl)
         }
-        .dsScreenBackground()
-        .navigationTitle(localizedString("downloadData.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("downloadData.title"), scene: .settings)
         .task {
             await viewModel.load()
         }

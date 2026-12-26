@@ -10,10 +10,7 @@ struct EvaluateView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
-                DSPageHeader(
-                    eyebrow: localizedString("evaluate.eyebrow"),
-                    title: localizedString("evaluate.title")
-                )
+                DSPageHeader()
 
                 DSFlatCard(horizontalPadding: 18, verticalPadding: 16, spacing: DSSpacing.sm) {
                     Toggle(isOn: $viewModel.submission.directSubmit) {
@@ -45,7 +42,7 @@ struct EvaluateView: View {
                         : localizedString("evaluate.oneClick"),
                     isLoading: viewModel.submitState.isSubmitting,
                     isDisabled: viewModel.submitState.isSubmitting,
-                    cornerRadius: DSRadius.tile
+                    cornerRadius: DSRadius.card
                 ) {
                     viewModel.requestSubmit()
                 }
@@ -54,9 +51,7 @@ struct EvaluateView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
-        .navigationTitle(localizedString("evaluate.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("evaluate.title"), scene: .library)
         .confirmationDialog(
             localizedString("evaluate.confirmTitle"),
             isPresented: $viewModel.showConfirm,

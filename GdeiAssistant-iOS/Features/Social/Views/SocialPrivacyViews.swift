@@ -10,21 +10,27 @@ struct SocialBlockListView: View {
     var body: some View {
         Group {
             if viewModel.isLoading && viewModel.users.isEmpty {
-                DSLoadingView(text: localizedString("common.loading"))
+                DSScrollPage {
+                    DSLoadingView(text: localizedString("common.loading"))
+                }
             } else if let errorMessage = viewModel.errorMessage, viewModel.users.isEmpty {
-                DSErrorStateView(message: errorMessage) {
-                    Task { await viewModel.reload() }
+                DSScrollPage {
+                    DSErrorStateView(message: errorMessage) {
+                        Task { await viewModel.reload() }
+                    }
                 }
             } else if viewModel.users.isEmpty {
-                DSEmptyStateView(
-                    icon: "nosign",
-                    category: .messages,
-                    title: localizedString("social.blockList.empty"),
-                    message: localizedString("social.blockList.emptyHint")
-                )
+                DSScrollPage {
+                    DSEmptyStateView(
+                        title: localizedString("social.blockList.empty"),
+                        message: localizedString("social.blockList.emptyHint")
+                    )
+                }
             } else {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: DSSpacing.sm) {
+                        DSPageHeader()
+
                         if let bannerMessage = viewModel.errorMessage ?? viewModel.loadMoreErrorMessage {
                             DSInlineRetryBanner(message: bannerMessage) {
                                 Task {
@@ -68,14 +74,12 @@ struct SocialBlockListView: View {
                     .padding(.top, DSSpacing.sm)
                     .padding(.bottom, DSSpacing.xxl)
                 }
-                .dsScreenBackground()
                 .refreshable {
                     await viewModel.reload()
                 }
             }
         }
-        .navigationTitle(localizedString("social.blockList.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("social.blockList.title"), scene: .settings)
         .task { await viewModel.reload() }
     }
 }
@@ -90,14 +94,20 @@ struct DirectMessagePrivacyView: View {
     var body: some View {
         Group {
             if viewModel.isLoading && !viewModel.hasLoaded {
-                DSLoadingView(text: localizedString("common.loading"))
+                DSScrollPage {
+                    DSLoadingView(text: localizedString("common.loading"))
+                }
             } else if let errorMessage = viewModel.errorMessage, !viewModel.hasLoaded {
-                DSErrorStateView(message: errorMessage) {
-                    Task { await viewModel.load() }
+                DSScrollPage {
+                    DSErrorStateView(message: errorMessage) {
+                        Task { await viewModel.load() }
+                    }
                 }
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: DSSpacing.md) {
+                        DSPageHeader()
+
                         if let errorMessage = viewModel.errorMessage {
                             DSInlineRetryBanner(message: errorMessage) {
                                 Task { await viewModel.load() }
@@ -137,11 +147,9 @@ struct DirectMessagePrivacyView: View {
                     .padding(.top, DSSpacing.sm)
                     .padding(.bottom, DSSpacing.xxl)
                 }
-                .dsScreenBackground()
             }
         }
-        .navigationTitle(localizedString("social.dmPolicy.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("social.dmPolicy.title"), scene: .settings)
         .task { await viewModel.load() }
         .alert(localizedString("common.notice"), isPresented: Binding(
             get: { viewModel.successMessage != nil },

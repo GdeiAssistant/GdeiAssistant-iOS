@@ -2,7 +2,6 @@
 "tab.info" = "Messages";
 "tab.profile" = "Me";
 
-"feature.community" = "Discover";
 "feature.topic" = "Topics";
 "feature.express" = "Confession";
 "feature.delivery" = "Express Pickup";
@@ -16,21 +15,14 @@
 "feature.spare" = "Spare Rooms";
 "feature.graduateExam" = "Postgrad Exam";
 "feature.news" = "News";
-"feature.dataCenter" = "Data Center";
 "feature.marketplace" = "Marketplace";
 "feature.lostFound" = "Lost & Found";
 "feature.secret" = "Secret Wall";
 "feature.dating" = "Roommate";
 
-"home.campusServices" = "Campus Services";
-"home.campusLife" = "Campus Life";
-"home.campusServicesSubtitle" = "Grades, schedule, CET, library, campus card and more";
-"home.campusLifeSubtitle" = "Marketplace, delivery, lost & found, secret, roommate, confession, topics and photography";
-
 "common.loading" = "Loading……";
 "common.retry" = "Retry";
 "common.error" = "Failed to load";
-"common.noData" = "No data";
 "common.confirm" = "Confirm";
 "common.cancel" = "Cancel";
 "common.save" = "Save";
@@ -40,22 +32,12 @@
 "common.image" = "Image";
 "common.more" = "More";
 
-"profile.privacy" = "Privacy";
-"profile.loginRecords" = "Login Records";
 "profile.bindPhone" = "Bind Phone";
 "profile.bindEmail" = "Bind Email";
 "profile.deleteAccount" = "Delete Account";
 "profile.downloadData" = "Download Data";
-"profile.feedback" = "Help & Feedback";
-"profile.theme" = "Theme";
-"profile.language" = "Language";
 "profile.settings" = "Settings";
 "profile.logout" = "Logout";
-
-"info.news" = "News";
-"info.announcement" = "Announcements";
-"info.interaction" = "Messages";
-"info.markAllRead" = "Mark all read";
 
 "appearance.title" = "Interface & Appearance";
 "appearance.theme.label" = "Theme";
@@ -83,12 +65,10 @@
 "settings.debugDataSource" = "Data Source Settings";
 "settings.useMockData" = "Use Local Sample Data";
 "settings.mockDataEnabled" = "When enabled, the app uses local sample data for offline preview and flow checks.";
-"settings.mockDataDisabled" = "The current build does not allow data source switching.";
 "settings.reloadHint" = "Switch applied. Some pages may need to be reloaded.";
 "settings.apiEnvironment" = "Service Environment";
 "settings.apiEnvironmentLabel" = "Service Environment";
 "settings.apiDebugHint" = "This build lets you switch between available service environments to check connectivity and UI behavior.";
-"settings.apiReleaseHint" = "The current build does not allow service environment switching.";
 "settings.debugInfo" = "Current Service Info";
 "settings.appInfo" = "App Info";
 "settings.iOSClient" = "iOS Client";
@@ -109,7 +89,6 @@
 "spare.results" = "Results";
 "spare.sectionSeating" = "Section: %@  Seats: %@";
 
-"home.loading" = "Loading home……";
 "home.title" = "Home";
 
 "card.title" = "Campus Card";
@@ -122,7 +101,6 @@
 "card.transactions" = "Transactions";
 "card.queryDate" = "Query Date";
 "card.queryButton" = "Query Transactions";
-"card.currentDate" = "Viewing: %@";
 "card.security" = "Security";
 "card.securityNote" = "You need to enter your campus card query password for verification before reporting loss. The password is only used for this submission and will not be stored locally.";
 "card.alreadyLost" = "Already Reported";
@@ -140,7 +118,6 @@
 
 // MARK: - Charge
 "charge.title" = "Top Up Card";
-"charge.subtitle" = "Campus Card Top-Up";
 "charge.currentBalance" = "Current Balance";
 "charge.cardStatus" = "Card Status";
 "charge.cardNumber" = "Card Number";
@@ -151,16 +128,12 @@
 "charge.passwordLabel" = "Identity Verification";
 "charge.passwordHint" = "Account password";
 "charge.passwordEmpty" = "Enter your password to confirm the top-up";
-"charge.amountEmpty" = "Amount is required";
 "charge.amountRange" = "Amount must be between ¥1 and ¥500";
 "charge.submit" = "Submit Top-Up";
 "charge.submitFailed" = "Failed to submit the charge request. Please try again later.";
 "charge.processing" = "Submitting……";
-"charge.paymentTitle" = "Alipay Payment";
 "charge.backToForm" = "Back to Form";
 "charge.loading" = "Loading……";
-"charge.errorNoPayment" = "No payment information received";
-"charge.fallbackUser" = "Card Holder";
 "charge.order.statusTitle" = "Charge Order Status";
 "charge.order.recentTitle" = "Recent Charge Orders";
 "charge.order.recentHint" = "Check recently submitted charge request status";
@@ -192,8 +165,6 @@
 "schedule.weekLabel" = "Week %d";
 "schedule.todayCourses" = "Today's Courses";
 "schedule.noCourses" = "No courses today";
-"schedule.weeklyGrid" = "Weekly Schedule";
-"schedule.fullList" = "Full Course List";
 "schedule.selectBackground" = "Select Background";
 "schedule.changeBackground" = "Change Background";
 "schedule.clearBackground" = "Clear Background";
@@ -210,7 +181,6 @@
 "schedule.weekUnknown" = "Week unknown";
 "schedule.weekRange" = "Weeks %@";
 "schedule.stackedTitle" = "Other classes at the same time";
-"schedule.sectionLocation" = "Section %d-%d · %@";
 "schedule.weekday.mon" = "Monday";
 "schedule.weekday.tue" = "Tuesday";
 "schedule.weekday.wed" = "Wednesday";
@@ -241,7 +211,6 @@
 "cet.title" = "CET Score";
 "cet.alertTitle" = "Notice";
 "cet.alertDismiss" = "OK";
-"cet.queryInfo" = "Query Information";
 "cet.ticketNumber" = "Admission Ticket No.";
 "cet.ticketPlaceholder" = "Enter 15-digit admission ticket number";
 "cet.candidateName" = "Name";
@@ -255,7 +224,6 @@
 "cet.name" = "Name";
 "cet.school" = "School";
 "cet.level" = "Level";
-"cet.totalScore" = "Total";
 "cet.listening" = "Listening";
 "cet.reading" = "Reading";
 "cet.writing" = "Writing";
@@ -298,7 +266,6 @@
 "lostFound.confirmMarkFoundBtn" = "Confirm Found";
 "lostFound.itemCompleted" = "This item has been recovered and is no longer shown in the main list.";
 "lostFound.publishTitle" = "Post Item";
-"lostFound.searchType" = "Search Type";
 "lostFound.itemCategory" = "Item Category";
 "lostFound.itemName" = "Item Name";
 "lostFound.itemDescription" = "Description (max 100 chars)";
@@ -364,7 +331,8 @@
 "homeEntry.spare.subtitle" = "Find currently available classrooms";
 "homeEntry.library.subtitle" = "Search holdings, view loans, and renew books";
 "homeEntry.card.subtitle" = "Check balance, transactions, and report loss";
-"homeEntry.dataCenter.subtitle" = "Check utilities and find campus contacts";
+"homeEntry.electricity.subtitle" = "Check dormitory electricity charges";
+"homeEntry.yellowPage.subtitle" = "Find campus phone numbers";
 "homeEntry.evaluate.subtitle" = "Complete teaching evaluations here";
 "homeEntry.marketplace.subtitle" = "Buy and sell pre-owned items on campus";
 "homeEntry.delivery.subtitle" = "Post or accept delivery requests";
@@ -557,7 +525,6 @@
 "express.detail.like" = "Like";
 "express.detail.guessPlaceholder" = "Enter your guess";
 "express.detail.guessButton" = "Guess";
-"express.detail.bodySection" = "Content";
 "express.detail.commentPlaceholder" = "Leave a message";
 "express.detail.submitting" = "Submitting……";
 "express.detail.sendComment" = "Send Comment";
@@ -590,13 +557,11 @@
 "express.publish.contentSection" = "Content";
 "express.publish.submitting" = "Submitting……";
 "express.publish.submit" = "Submit";
-"express.detailLoading" = "Loading details……";
 
 // MARK: - Library
 "library.title" = "Library";
 "library.myBorrow" = "My Loans";
 "library.searchPlaceholder" = "Search title / author";
-"library.search" = "Search";
 "library.loading" = "Searching books……";
 "library.emptyTitle" = "No Matching Books";
 "library.emptyMessage" = "Try a different keyword";
@@ -657,44 +622,6 @@
 "library.vm.renewSuccess" = "Renewal request submitted";
 "library.vm.renewFailed" = "Renewal failed";
 
-// MARK: - Community
-"community.sort" = "Sort";
-"community.sort.hot" = "Hot";
-"community.sort.latest" = "Latest";
-"community.anonymousStudent" = "Anonymous";
-"community.anonymousUser" = "Anonymous User";
-"community.feed.loading" = "Loading discover feed……";
-"community.feed.emptyTitle" = "No Posts";
-"community.feed.emptyMessage" = "Try switching the sort or refresh later";
-"community.vm.feedLoadFailed" = "Failed to load discover feed";
-"community.topicFeed.defaultTitle" = "Topic";
-"community.topicFeed.loading" = "Loading topic posts……";
-"community.topicFeed.emptyTitle" = "No Related Posts";
-"community.topicFeed.emptyMessage" = "Try a different sort order";
-"community.vm.topicLoadFailed" = "Failed to load topic";
-"community.postDetail.title" = "Post Details";
-"community.postDetail.loading" = "Loading post details……";
-"community.postDetail.emptyTitle" = "No Post Details";
-"community.postDetail.emptyMessage" = "Please try again later";
-"community.postDetail.commentsSection" = "Comments";
-"community.postDetail.noComments" = "No comments yet. Be the first to comment.";
-"community.postDetail.commentPlaceholder" = "Write a comment……";
-"community.postDetail.send" = "Send";
-"community.vm.postDetailLoadFailed" = "Failed to load post details";
-"community.vm.enterComment" = "Please enter comment content";
-"community.vm.commentFailed" = "Failed to send comment";
-"community.vm.likeFailed" = "Failed to like";
-"community.mapper.topicSummary" = "View campus discussions by keyword";
-"community.mapper.campusStudent" = "Campus Student";
-"community.mapper.justNow" = "Just now";
-"community.mapper.topicKeywordSummary" = "Campus topics and discussions by keyword";
-"community.mapper.campusTopic" = "Campus Topic";
-"community.mapper.noContent" = "No content";
-"community.mapper.campusHot" = "Trending";
-"community.mapper.campusUpdate" = "Campus Update";
-"community.mapper.genderMale" = "Male";
-"community.mapper.genderFemale" = "Female";
-"community.mapper.genderSecret" = "Secret";
 
 // MARK: - Mock Express Seed Data
 "mock.express.post1.nickname" = "Orange Soda";
@@ -738,93 +665,17 @@
 "mock.library.borrow.renewedOnce" = "Renewed once";
 "mock.library.borrow.borrowing" = "On loan";
 
-// MARK: - Mock Community Seed Data
-"mock.community.postNotFound" = "Post not found or has been deleted";
-"mock.community.emptyComment" = "Comment content cannot be empty";
-"mock.community.justNow" = "Just now";
-"mock.community.hot1.authorName" = "CS Club";
-"mock.community.hot1.createdAt" = "10 min ago";
-"mock.community.hot1.title" = "iOS intro session next Wednesday evening — all welcome";
-"mock.community.hot1.summary" = "This session covers SwiftUI basics, project structure, and resume polishing. Q&A after the event.";
-"mock.community.hot2.authorName" = "Anonymous Student";
-"mock.community.hot2.createdAt" = "35 min ago";
-"mock.community.hot2.title" = "Looking for database course review path recommendations";
-"mock.community.hot2.summary" = "Basics are so-so, only one week left. Want to hit key topics and common exam types first. Anyone willing to share notes?";
-"mock.community.hot3.authorName" = "Student Union";
-"mock.community.hot3.createdAt" = "1 hr ago";
-"mock.community.hot3.title" = "Campus marathon volunteer sign-up opens";
-"mock.community.hot3.summary" = "Volunteer hours count toward second-classroom credits. Roles include route guidance, supply distribution, and first aid support.";
-"mock.community.latest1.authorName" = "English Corner Host";
-"mock.community.latest1.createdAt" = "Just now";
-"mock.community.latest1.title" = "Tonight's English Corner topic: exchange program application experience";
-"mock.community.latest1.summary" = "Students planning to apply are welcome to discuss school selection strategy, essays, and timelines.";
-"mock.community.latest2.authorName" = "Anonymous Student";
-"mock.community.latest2.createdAt" = "5 min ago";
-"mock.community.latest2.title" = "North canteen 2F new item review — anyone tried it?";
-"mock.community.latest2.summary" = "Heard they added a healthy-eats window. Wondering about value and queues — planning to check it out tomorrow.";
-"mock.community.latest3.authorName" = "Library Volunteer";
-"mock.community.latest3.createdAt" = "12 min ago";
-"mock.community.latest3.title" = "Library 3F study area outlet repair done";
-"mock.community.latest3.summary" = "The outlet contact issues reported earlier are fixed. Available tonight — please keep reporting any new problems.";
-"mock.community.tag.techExchange" = "Tech Exchange";
-"mock.community.tag.clubActivity" = "Club Activity";
-"mock.community.tag.studyHelp" = "Study Help";
-"mock.community.tag.courseDiscussion" = "Course Discussion";
-"mock.community.tag.campusEvent" = "Campus Event";
-"mock.community.tag.volunteer" = "Volunteering";
-"mock.community.tag.studyAbroad" = "Study Abroad";
-"mock.community.tag.lecture" = "Lecture";
-"mock.community.tag.campusLife" = "Campus Life";
-"mock.community.tag.canteen" = "Canteen";
-"mock.community.tag.announcement" = "Announcement";
-"mock.community.tag.library" = "Library";
-"mock.community.commentHot1.authorName" = "Zhang";
-"mock.community.commentHot1.createdAt" = "3 min ago";
-"mock.community.commentHot1.content" = "Attended this series before — very practical, great for students just starting projects.";
-"mock.community.commentHot2.authorName" = "Anonymous User";
-"mock.community.commentHot2.createdAt" = "9 min ago";
-"mock.community.commentHot2.content" = "Will the session cover API integration and resume framing?";
-"mock.community.commentHot3.authorName" = "Wang Yuchen";
-"mock.community.commentHot3.createdAt" = "11 min ago";
-"mock.community.commentHot3.content" = "Focus on normal forms, transactions, indexing, and SQL optimization first — midterm almost always covers those.";
-"mock.community.commentLatest1.authorName" = "Chen Jiayi";
-"mock.community.commentLatest1.createdAt" = "Just now";
-"mock.community.commentLatest1.content" = "Is this an in-person event? Do I need to sign up in advance?";
-"mock.community.topicSummary.techExchange" = "Share dev experience, project practice, and tech events.";
-"mock.community.topicSummary.clubActivity" = "Club recruitment, event previews, and experience sharing.";
-"mock.community.topicSummary.studyHelp" = "Course Q&A, review material sharing, and group study.";
-"mock.community.topicSummary.courseDiscussion" = "Discuss course content, homework, and exam schedules.";
-"mock.community.topicSummary.campusEvent" = "Campus competitions, lectures, and offline events hub.";
-"mock.community.topicSummary.volunteer" = "Volunteer recruitment, service reflections, and second-classroom info.";
-"mock.community.topicSummary.studyAbroad" = "Exchange applications, language exams, and overseas study experience.";
-"mock.community.topicSummary.lecture" = "Academic lectures, career talks, and themed events roundup.";
-"mock.community.topicSummary.campusLife" = "Canteen, dorm, transport, and daily campus info sharing.";
-"mock.community.topicSummary.canteen" = "Canteen window reviews, menu picks, and schedule changes.";
-"mock.community.topicSummary.announcement" = "Facility maintenance, schedule changes, and official notices.";
-"mock.community.topicSummary.library" = "Collection search, borrowing tips, and study space updates.";
-"mock.community.topicSummary.default" = "Campus community topic discussion.";
-"mock.community.content.hot1" = "This session will cover SwiftUI page organization, project directory structure, and API layer encapsulation. We'll also draw from real campus product iteration experience to discuss how to achieve completeness in student projects. The second half will include live Q&A — feel free to bring your code and questions.";
-"mock.community.content.hot2" = "Database review is getting more confusing the more I look at it, especially transaction isolation levels and relational algebra. I can't seem to grasp the key points. If you only had one week, would you focus on the textbook, slides, or past exams? Would also appreciate any compiled notes or problem-set paths.";
-"mock.community.content.hot3" = "This year's campus marathon plans to expand the route. Volunteers are needed for start/finish order, course supply stations, and finish-line guidance. Training will be provided after sign-up; service hours count toward volunteer credits.";
-"mock.community.content.latest1" = "Tonight's English Corner will feature two seniors who just completed exchange applications, focusing on language score prep, essay timelines, and school selection logic. Students preparing for IELTS/TOEFL after CET-4/6 are welcome.";
-"mock.community.content.latest2" = "The new healthy-eats window at the north canteen has been popular lately. Looking for honest reviews. Especially curious about the chicken-breast meal portion size and queue speed — is it doable between classes?";
-"mock.community.content.latest3" = "Many students reported 3F outlet contact issues recently. Library maintenance is now complete. If new issues arise, please comment here so we can relay feedback to library staff.";
-"mock.community.content.default" = "This is a campus community post detail, demonstrating comments, tags, and interaction capabilities.";
 
 "delivery.title" = "Express Pickup";
 "delivery.loading" = "Loading delivery orders……";
 "delivery.noOrders" = "No Orders";
 "delivery.noOrdersMessage" = "No delivery tasks available";
-"delivery.hall" = "Delivery Hall";
 "delivery.mine" = "Mine";
 "delivery.publish" = "Post";
 "delivery.pickupDelivery" = "Package Pickup";
-"delivery.pickup" = "From";
-"delivery.deliver" = "To";
 "delivery.pickupSuffix" = "Pickup";
 "delivery.detailLoading" = "Loading task details……";
 "delivery.detailLoadFailed" = "Failed to load details";
-"delivery.statusHeader" = "Status";
 "delivery.orderInfo" = "Order Info";
 "delivery.publisherLabel" = "Publisher";
 "delivery.pickupLocation" = "Pickup Location";
@@ -874,10 +725,8 @@
 "delivery.published" = "Task published";
 "delivery.publishFailed" = "Publish failed";
 "delivery.myDelivery" = "My Deliveries";
-"delivery.myOrders" = "My Orders";
 "delivery.publishedTab" = "Published";
 "delivery.acceptedTab" = "Accepted";
-"delivery.statusFilter" = "Status Filter";
 "delivery.noPublishedOrders" = "No published orders";
 "delivery.noAcceptedOrders" = "No accepted orders";
 "delivery.emptyPublished" = "Post a new delivery task";
@@ -966,17 +815,12 @@
 "dating.grade4" = "Senior";
 
 "messages.title" = "Messages";
-"messages.loading" = "Loading messages……";
 "messages.newsSection" = "News";
 "messages.noNews" = "No news";
 "messages.systemNoticeSection" = "Announcements";
 "messages.noSystemNotice" = "No announcements";
-"messages.interactionSection" = "Interactions";
-"messages.noInteraction" = "No interactions";
-"messages.unreadCount" = "%d unread";
 "messages.markAllRead" = "Mark all read";
 "messages.more" = "More";
-"messages.tapRetry" = "Tap to retry";
 "messages.systemNoticeLoading" = "Loading announcements……";
 "messages.noSystemNoticeEmpty" = "No announcements";
 "messages.noSystemNoticeMessage" = "Check back later for new announcements";
@@ -984,8 +828,6 @@
 "messages.noInteractionEmpty" = "No interactions";
 "messages.noInteractionMessage" = "New interactions will appear here";
 "messages.interactionTitle" = "Interactions";
-"messages.markAllReadButton" = "Mark all read";
-"messages.loadFailed" = "Failed to load messages";
 "messages.newsLoadFailed" = "Failed to load news";
 "messages.systemNoticeLoadFailed" = "Failed to load announcements";
 "messages.interactionLoadFailed" = "Failed to load interactions";
@@ -1094,7 +936,6 @@
 "secret.myEmpty" = "No secrets posted";
 "secret.myEmptyMsg" = "Write your first anonymous post";
 "secret.publishTitle" = "New Secret";
-"secret.modeLabel" = "Mode";
 "secret.modeText" = "Text";
 "secret.modeVoice" = "Voice";
 "secret.textPlaceholder" = "What's on your mind?";
@@ -1128,9 +969,6 @@
 "photograph.publish" = "Publish";
 "photograph.loading" = "Loading photos……";
 "photograph.all" = "All";
-"photograph.filterCategory" = "Filter by category";
-"photograph.emptyTitle" = "No photos in this category";
-"photograph.emptyMessage" = "No content yet — publish the first campus photo";
 "photograph.loadFailed" = "Load failed";
 "photograph.like" = "Like";
 "photograph.liked" = "Liked";
@@ -1140,10 +978,7 @@
 "photograph.detailTitle" = "Photo Details";
 "photograph.detailLoading" = "Loading photo details……";
 "photograph.detailLoadFailed" = "Failed to load details";
-"photograph.infoSection" = "Photo Info";
 "photograph.category" = "Category";
-"photograph.content" = "Content";
-"photograph.interactionStatus" = "Engagement";
 "photograph.noComments" = "No comments";
 "photograph.beFirstComment" = "Be the first to comment";
 "photograph.commentPlaceholder" = "Write a comment";
@@ -1167,7 +1002,6 @@
 "photograph.photoSection" = "Photo";
 "photograph.titleField" = "Title";
 "photograph.descriptionField" = "Caption (optional)";
-"photograph.submit" = "Submit";
 "photograph.submitting" = "Submitting……";
 
 // MARK: - Datacenter
@@ -1190,14 +1024,12 @@
 "dataCenter.avgFee" = "Avg. Fee";
 "dataCenter.queryResult" = "Results";
 "dataCenter.ypLoading" = "Loading yellow pages……";
-"dataCenter.department" = "Department";
 "dataCenter.campus" = "Campus";
 "dataCenter.address" = "Address";
 "dataCenter.phone" = "Phone";
 "dataCenter.mainPhone" = "Main Phone";
 "dataCenter.backupPhone" = "Backup Phone";
 "dataCenter.otherContact" = "Other Contact";
-"dataCenter.ypDetail" = "Detail";
 "dataCenter.done" = "Done";
 "dataCenter.call" = "Call";
 "dataCenter.sms" = "Message";
@@ -1210,7 +1042,6 @@
 "graduateExam.examNumber" = "Exam Number";
 "graduateExam.idNumber" = "ID Number";
 "graduateExam.query" = "Query Score";
-"graduateExam.queryInfo" = "Query Info";
 "graduateExam.querying" = "Querying exam scores……";
 "graduateExam.result" = "Results";
 "graduateExam.regNumber" = "Registration No.";
@@ -1222,41 +1053,6 @@
 "graduateExam.openAltEntry" = "Open CHSI alternative entry";
 "graduateExam.title" = "Graduate Exam";
 
-// MARK: - Collection
-"collection.searchPlaceholder" = "Search title, author";
-"collection.query" = "Search";
-"collection.catalogSearch" = "Catalog Search";
-"collection.myBorrow" = "My Borrows";
-"collection.borrowService" = "Borrow Service";
-"collection.searching" = "Searching catalog……";
-"collection.noResult" = "No results";
-"collection.searchHint" = "Enter title or author to search";
-"collection.searchResult" = "Search Results";
-"collection.library" = "Library";
-"collection.detailLoading" = "Loading details……";
-"collection.libPassword" = "Library Password";
-"collection.enterPassword" = "Enter library password";
-"collection.refreshBorrow" = "Refresh borrows";
-"collection.queryBorrow" = "Query borrows";
-"collection.borrowHint" = "Enter library password to view borrows. Password is re-verified on renewal.";
-"collection.borrowLoading" = "Loading borrow records……";
-"collection.notQueried" = "Not queried yet";
-"collection.borrowEmptyHint" = "Enter password to view borrow records";
-"collection.noBorrow" = "No borrow records";
-"collection.noBorrowMsg" = "No borrow records to display";
-"collection.renew" = "Renew";
-"collection.borrowList" = "Borrow List";
-"collection.notice" = "Notice";
-"collection.understood" = "Got it";
-"collection.subjectTheme" = "Subject: ";
-"collection.classification" = "Class No.: ";
-"collection.bookInfo" = "Book Info";
-"collection.callNumber" = "Call No.: ";
-"collection.distribution" = "Holdings";
-"collection.detailTitle" = "Catalog Detail";
-"collection.borrowLabel" = "Borrowed: ";
-"collection.returnLabel" = "Due: ";
-"collection.renewCount" = "Renewals: ";
 // MARK: - Grade
 "grade.currentYearUnavailable" = "Grades are not available for the current academic year";
 "grade.loading" = "Loading grades……";
@@ -1266,7 +1062,6 @@
 "grade.academicYear" = "Year";
 "grade.semester" = "Semester";
 "grade.gpa" = "GPA";
-"grade.courseCount" = "Courses";
 "grade.noGrade" = "No grades this semester";
 "grade.credit" = " credits";
 
@@ -1292,10 +1087,8 @@
 "profile.tapToSet" = "Tap to set";
 "profile.usernameLabel" = "Username: ";
 "profile.ipAreaLabel" = "IP Region: ";
-"profile.accountFunctions" = "Account";
 "profile.privacySettings" = "Privacy";
 "profile.loginRecord" = "Login Records";
-"profile.moreServices" = "More";
 "profile.helpFeedback" = "Help & Feedback";
 "profile.nickname" = "Nickname";
 "profile.birthday" = "Birthday";
@@ -1315,7 +1108,6 @@
 "profile.selectCountry" = "Select Country / Region";
 "profile.selectHometown" = "Select Hometown";
 "profile.noLocationData" = "No location data";
-"profile.locationRetry" = "Try again later";
 "profile.regionPicker" = "Country / Region";
 "profile.statePicker" = "State / Province";
 "profile.cityPicker" = "City";
@@ -1330,7 +1122,6 @@
 "news.emptyTitle" = "No news";
 "news.emptyMsg" = "No news to display";
 "news.title" = "News";
-"news.retry" = "Tap to retry";
 "news.openOriginal" = "Open original";
 "news.loadFailed" = "Failed to load news";
 
@@ -1356,7 +1147,6 @@
 "bindPhone.code" = "Code";
 "bindPhone.codePlaceholder" = "Enter SMS code";
 "bindPhone.getCode" = "Get Code";
-"bindPhone.retryIn" = "s retry";
 "bindPhone.bind" = "Bind Phone";
 "bindPhone.unbind" = "Unbind Phone";
 "bindPhone.confirmUnbind" = "Unbind phone?";
@@ -1433,13 +1223,6 @@
 "dataCenter.invalidStudentID" = "Please enter a valid student ID (11 digits)";
 "dataCenter.electricFailed" = "Failed to query electricity fees";
 "dataCenter.yellowPageFailed" = "Failed to load yellow pages";
-"collection.keywordEmpty" = "Please enter a search keyword";
-"collection.searchFailed" = "Collection search failed";
-"collection.detailFailed" = "Failed to load collection detail";
-"collection.passwordEmpty" = "Please enter your library password";
-"collection.borrowFailed" = "Failed to load borrowed books";
-"collection.renewSuccess" = "Renewal request submitted";
-"collection.renewFailed" = "Renewal failed";
 "grade.loadFailed" = "Failed to load grades";
 "grade.year.freshman" = "Freshman";
 "grade.year.sophomore" = "Sophomore";
@@ -1553,8 +1336,6 @@
 "news.notFound" = "News item not found";
 "secret.voiceEmpty" = "Please record audio first";
 "secret.notFound" = "Content not found";
-"collection.invalidPassword" = "Incorrect library password";
-"collection.renewNotFound" = "No renewable record found";
 "messages.announcementNotFound" = "Announcement not found";
 "downloadData.state.idle" = "Not started";
 "downloadData.state.exporting" = "Exporting";
@@ -1678,21 +1459,6 @@
 "secret.state.published" = "Published";
 "secret.voicePostTitle" = "Voice Secret";
 "secret.voiceSummary" = "Open details to play this voice post";
-"collection.fallback.untitled" = "Untitled Collection";
-"collection.fallback.author" = "Author unavailable";
-"collection.fallback.publisher" = "Publisher unavailable";
-"collection.fallback.detailTitle" = "Collection Detail";
-"collection.fallback.principal" = "No responsibility statement";
-"collection.fallback.price" = "Price unavailable";
-"collection.fallback.description" = "No collection description";
-"collection.fallback.subject" = "No subject terms";
-"collection.fallback.classification" = "No classification number";
-"collection.fallback.location" = "Location unavailable";
-"collection.fallback.callNumber" = "Call number unavailable";
-"collection.fallback.state" = "Unknown status";
-"collection.fallback.unknownBook" = "Unknown Book";
-"collection.fallback.borrowDate" = "Borrow date unavailable";
-"collection.fallback.returnDate" = "Return date unavailable";
 "dataCenter.fallback.building" = "Dorm Building";
 "dataCenter.fallback.department" = "Department unavailable";
 "dataCenter.fallback.yellowPageCategory" = "Yellow Pages";
@@ -1790,7 +1556,6 @@
 "social.profile.title" = "Profile";
 "social.profile.loading" = "Loading profile……";
 "social.profile.loadFailed" = "Failed to load profile";
-"social.stats.title" = "Following & friends";
 "social.relationship.following" = "Following";
 "social.relationship.followers" = "Followers";
 "social.relationship.friends" = "Friends";
@@ -1823,7 +1588,6 @@
 "social.dmPolicy.updateFailed" = "Failed to update messaging settings";
 "social.dmPolicy.updateSuccess" = "Messaging settings updated";
 "social.conversations.title" = "Messages";
-"social.conversations.entryHint" = "Open conversations, send messages, and manage unread state.";
 "social.conversations.empty" = "No conversations yet";
 "social.conversations.noMessage" = "No messages yet";
 "social.conversations.loadFailed" = "Failed to load conversations";
@@ -1857,37 +1621,20 @@
 "social.error.invalidRequest" = "Invalid request";
 "social.error.clientMessageConflict" = "Message conflict. Refresh and try again";
 "social.error.rateLimited" = "Too many requests. Please try later";
-"home.commonServices" = "Common Services";
 "home.allFunctions" = "All Functions";
 "home.scheduleAction" = "View schedule";
 "home.weekUnknown.title" = "Today's classes can't be shown";
 "home.weekUnknown.message" = "The current teaching week isn't known for your school. The timetable lists classes for all weeks.";
-"home.greeting.named" = "Hello, %@";
-"home.greeting.default" = "Campus Journal";
-"home.editorial.subtitle" = "Guangdong University of Education";
-"home.footer.colophon" = "Lingnan Academy · Campus Edition";
 /* Home and timetable redesign */
 "home.schedule.headline.none" = "No classes today";
 "home.schedule.headline.one" = "1 class today, the first in %@";
 "home.schedule.headline.oneNoRoom" = "1 class today";
 "home.schedule.headline.many" = "%d classes today, the first in %@";
 "home.schedule.headline.manyNoRoom" = "%d classes today";
-"schedule.section.unit" = "sec.";
 "schedule.room.fallback" = "Room";
 "schedule.firstOfDay" = "First today";
-"schedule.weekRuler.accessibility" = "Week %d of 20";
-"schedule.teachingWeek" = "Teaching week";
 
-/* Mobile design v4 — Home & Login */
-"home.greeting.morning" = "Good morning";
-"home.greeting.afternoon" = "Good afternoon";
-"home.greeting.evening" = "Good evening";
-"home.greeting.courses.none" = "No classes today";
-"home.greeting.courses.one" = "1 class today";
-"home.greeting.courses.count" = "%d classes today";
-"home.greeting.namedWithCourses" = "%@, %@. %@.";
-"home.greeting.unnamedWithCourses" = "%@. %@.";
-"home.greeting.namedOnly" = "%@, %@.";
+/* Home & Login */
 "home.firstClassTitle" = "First class today";
 "home.firstClass.section" = "Period %@";
 "home.remainingCourses" = "Other classes";
@@ -1898,17 +1645,14 @@
 "home.todoCount" = "%d items";
 "home.todoDelivery" = "Parcel pickup";
 "home.todoDeliveryMeta" = "%d open";
-"home.todoTagDelivery" = "Errand";
 "home.todoInteraction" = "Interactions";
 "home.todoUnread" = "%d unread";
-"home.todoTagMessage" = "Message";
 "home.todoService" = "Service notices";
 "home.todoAnnouncements" = "Announcements";
-"home.todoTagNotice" = "Notice";
 "home.todoLoading" = "Loading to-dos";
 "login.brandName" = "GdeiAssistant";
 "login.brandSubtitle" = "Campus Services · Schedule · Grades · Life";
-/* Mobile design v4 — Study, PE guide & Next Class */
+/* Study, PE guide & Next Class */
 "feature.pe" = "PE Scores";
 "homeEntry.pe.subtitle" = "Open the school PE system in WeChat to view results";
 "home.nextClassTitle" = "Next class";
@@ -1926,14 +1670,11 @@
 "grade.summaryMeta" = "%@ credits · %d courses";
 "cet.eyebrow" = "College English Test (CET-4 / CET-6)";
 "graduateExam.eyebrow" = "National Postgraduate Entrance Examination";
-"evaluate.eyebrow" = "Academic Teaching Evaluation";
 "spare.eyebrow" = "Filter by campus, room type, and time";
 "spare.resultCount" = "%d rooms";
 "spare.statusFree" = "Available";
-"library.eyebrow" = "Catalog Search · My Loans";
 "library.searchResults" = "Results";
 "library.resultCount" = "%d items";
-"pe.eyebrow" = "School PE System";
 "pe.title" = "PE Scores";
 "pe.headline" = "PE results are provided by the school's PE system and must be opened in WeChat.";
 "pe.instructions" = "Scan the QR code below with WeChat, or copy the link and open it in WeChat.";
@@ -1943,8 +1684,7 @@
 "pe.copiedToast" = "Link copied";
 "pe.footnote" = "This page is provided by a third-party system and requires WeChat authorization to sign in.";
 
-/* Mobile design v4 — All Features & Life Services */
-"home.allFunctions.eyebrow" = "Study · Life Services · Campus Social";
+/* All features & Life Services */
 "home.allFunctions.searchPlaceholder" = "Search features";
 "home.allFunctions.emptyTitle" = "No results for \"%@\"";
 "home.allFunctions.emptyMessage" = "Try another keyword or clear the search to see all features.";
@@ -1952,9 +1692,6 @@
 "home.section.study" = "Study";
 "home.section.lifeServices" = "Life Services";
 "home.section.campusSocial" = "Campus Social";
-"card.eyebrow" = "Balance · Records · Loss Report";
-"dataCenter.eyebrow" = "Electricity Fees · Yellow Pages";
-"dataCenter.electric.eyebrow" = "Dormitory Electricity";
 "dataCenter.yellowPage.eyebrow" = "Campus Department Directory";
 "dataCenter.yellowPage.searchPlaceholder" = "Search department, campus or phone";
 "dataCenter.yellowPage.allCategories" = "All";
@@ -1962,10 +1699,8 @@
 "dataCenter.yellowPage.emptyMessage" = "Try another keyword or switch categories.";
 "dataCenter.copy" = "Copy";
 "dataCenter.copiedToast" = "Copied to clipboard";
-"delivery.eyebrow" = "Pickup · Accept · Post";
 
-/* Mobile design v4 — Marketplace & Lost and Found */
-"marketplace.eyebrow" = "Books · Digital · Campus Mobility · Lifestyle";
+/* Marketplace & Lost and Found */
 "marketplace.emptyFilteredTitle" = "No matching items";
 "marketplace.emptyFilteredMessage" = "Try another keyword or category, or clear filters to browse all items.";
 "marketplace.copyContact" = "Contact Seller";
@@ -1976,7 +1711,6 @@
 "marketplace.imagePreview" = "Image Preview";
 "marketplace.pricePlaceholder" = "e.g. 35";
 "marketplace.formHint" = "Enter accurate condition, pickup location, and contact details for smooth campus meetup.";
-"lostFound.eyebrow" = "Lost Notices · Found Items";
 "lostFound.filter.all" = "All";
 "lostFound.filter.allItems" = "All Items";
 "lostFound.searchPlaceholder" = "Search item name, location, or description";
@@ -1993,24 +1727,15 @@
 "common.loadingMore" = "Loading more...";
 "common.noMore" = "No more items";
 "common.imagePreview" = "Image Preview";
-"topic.eyebrow" = "Campus Topics · Search · Discussion";
 "topic.emptyFilteredTitle" = "No matching topics";
 "topic.emptyFilteredMessage" = "Try another keyword, or clear search to browse all topics.";
-"express.eyebrow" = "Confessions · Comments · Guess the Sender";
-"secret.eyebrow" = "Anonymous · Whisper to the Tree Hole";
-"dating.eyebrow" = "Women · Men · Roommate Picks";
-"photograph.eyebrow" = "Best of Campus · Best of Life";
-"messages.eyebrow" = "Notices · Activity · Messages";
-"messages.tab.all" = "All";
 "messages.tab.notices" = "Notices";
 "messages.tab.interaction" = "Activity";
 "messages.tab.directMessages" = "Chats";
 "messages.announcementLoadFailed" = "Failed to load announcement details";
-"settings.eyebrow" = "Preferences · Account · Data";
 "settings.section.preferences" = "Preferences";
 "settings.section.accountSecurity" = "Account & Security";
 "settings.section.data" = "Data";
-"appearance.eyebrow" = "Theme · Text Size · Language";
 "social.blockList.emptyHint" = "Users you block will appear here";
 "localMode.entry.title" = "Other school? Import your timetable without signing in";
 "localMode.entry.subtitle" = "The timetable is saved only on this device. No account is created.";
@@ -2033,7 +1758,6 @@
 "scheduleImport.title" = "Import timetable";
 "scheduleImport.searchSubtitle" = "Find your school";
 "scheduleImport.searchHint" = "School name or initial";
-"scheduleImport.searchClear" = "Clear search";
 "scheduleImport.loading" = "Loading the school list";
 "scheduleImport.schoolCount" = "Schools: %d";
 "scheduleImport.emptyTitle" = "No matching school";

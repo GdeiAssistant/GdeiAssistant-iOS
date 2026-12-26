@@ -34,17 +34,20 @@ struct TopicDetailView: View {
     var body: some View {
         Group {
             if isLoading {
-                DSLoadingView(text: localizedString("topic.detailLoading"))
+                DSScrollPage {
+                    DSLoadingView(text: localizedString("topic.detailLoading"))
+                }
             } else if let errorMessage {
-                DSErrorStateView(message: errorMessage) {
-                    Task { await loadDetail() }
+                DSScrollPage {
+                    DSErrorStateView(message: errorMessage) {
+                        Task { await loadDetail() }
+                    }
                 }
             } else if let detail {
                 detailContent(detail)
             }
         }
-        .navigationTitle(localizedString("topic.detailTitle"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("topic.detailTitle"), scene: .topic)
         .sheet(item: $previewImageItem) { imageItem in
             DSRemoteImagePreviewSheet(urlString: imageItem.urlString)
         }
@@ -56,6 +59,9 @@ struct TopicDetailView: View {
     private func detailContent(_ detail: TopicPostDetail) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                DSPageHeader()
+                    .padding(.horizontal, DSSpacing.lg)
+
                 if !detail.imageURLs.isEmpty {
                     imageGallery(detail.imageURLs)
                 }
@@ -67,7 +73,7 @@ struct TopicDetailView: View {
 
                     VStack(alignment: .leading, spacing: 6) {
                         Text("#\(detail.post.topic)")
-                            .font(DSTypography.serif(titleSize, weight: .semibold))
+                            .font(DSTypography.serif(titleSize))
                             .foregroundStyle(DSColor.primary)
                             .fixedSize(horizontal: false, vertical: true)
 
@@ -93,7 +99,7 @@ struct TopicDetailView: View {
                     }
 
                     if let actionErrorMessage {
-                        DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.field) {
+                        DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.control) {
                             Text(actionErrorMessage)
                                 .font(.footnote)
                                 .foregroundStyle(DSColor.danger)
@@ -107,7 +113,7 @@ struct TopicDetailView: View {
                         icon: detail.post.isLiked ? "hand.thumbsup.fill" : "hand.thumbsup",
                         isLoading: isLiking,
                         isDisabled: isLiking || detail.post.isLiked,
-                        cornerRadius: DSRadius.tile
+                        cornerRadius: DSRadius.card
                     ) {
                         Task { await like() }
                     }
@@ -116,7 +122,6 @@ struct TopicDetailView: View {
                 .padding(.vertical, DSSpacing.md)
             }
         }
-        .background(DSColor.background.ignoresSafeArea())
     }
 
     private func imageGallery(_ imageURLs: [String]) -> some View {
@@ -148,13 +153,8 @@ struct TopicDetailView: View {
     }
 
     private func authorRow(_ post: TopicPost) -> some View {
-        let initial = post.authorName.trimmingCharacters(in: .whitespacesAndNewlines).first.map(String.init) ?? "#"
-        return HStack(spacing: DSSpacing.sm) {
-            Text(initial)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(DSColor.primaryInk)
-                .frame(width: 38, height: 38)
-                .background(DSColor.primarySoft, in: Circle())
+        HStack(spacing: DSSpacing.sm) {
+            SocialAvatarView(authorID: post.authorId, size: 38)
                 .accessibilityHidden(true)
 
             if let authorId = post.authorId {

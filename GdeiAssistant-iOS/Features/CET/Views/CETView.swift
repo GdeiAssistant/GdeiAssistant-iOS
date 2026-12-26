@@ -12,17 +12,18 @@ struct CETView: View {
     var body: some View {
         Group {
             if let errorMessage = viewModel.errorMessage, viewModel.dashboard == nil {
-                DSErrorStateView(message: errorMessage) {
-                    Task {
-                        await viewModel.refreshCaptcha()
+                DSScrollPage {
+                    DSErrorStateView(message: errorMessage) {
+                        Task {
+                            await viewModel.refreshCaptcha()
+                        }
                     }
                 }
             } else {
                 content(viewModel.dashboard ?? CETRemoteMapper.emptyDashboard())
             }
         }
-        .navigationTitle(localizedString("cet.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("cet.title"), scene: .exams)
         .task {
             await viewModel.loadIfNeeded()
         }
@@ -45,10 +46,7 @@ struct CETView: View {
     private func content(_ dashboard: CETDashboard) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
-                DSPageHeader(
-                    eyebrow: localizedString("cet.eyebrow"),
-                    title: localizedString("cet.title")
-                )
+                DSPageHeader(subtitle: localizedString("cet.eyebrow"))
 
                 queryForm
                 resultsSection(dashboard)
@@ -56,7 +54,6 @@ struct CETView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
         .scrollDismissesKeyboard(.interactively)
         .refreshable {
             await viewModel.refreshCaptcha()
@@ -96,10 +93,10 @@ struct CETView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(
                             DSColor.surface,
-                            in: RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+                            in: DSRadius.controlShape
                         )
                         .overlay(
-                            RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+                            DSRadius.controlShape
                                 .strokeBorder(DSColor.border, lineWidth: 1)
                         )
 
@@ -120,7 +117,7 @@ struct CETView: View {
             DSButton(
                 title: localizedString("cet.queryScore"),
                 isLoading: viewModel.queryState.isSubmitting,
-                cornerRadius: DSRadius.tile
+                cornerRadius: DSRadius.card
             ) {
                 Task { await viewModel.queryScore() }
             }
@@ -161,7 +158,7 @@ struct CETView: View {
                 .foregroundStyle(DSColor.subtitle)
 
             Text("\(record.totalScore)")
-                .font(DSTypography.keyNumberSerif(scoreSize, weight: .semibold))
+                .font(DSTypography.keyNumberSerif(scoreSize))
                 .foregroundStyle(record.passed ? DSColor.title : DSColor.danger)
 
             Text(

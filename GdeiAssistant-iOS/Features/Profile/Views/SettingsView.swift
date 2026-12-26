@@ -18,10 +18,7 @@ struct SettingsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.lg) {
-                DSPageHeader(
-                    eyebrow: localizedString("settings.eyebrow", locale: locale.identifier),
-                    title: localizedString("settings.title", locale: locale.identifier)
-                )
+                DSPageHeader()
 
                 settingsSection(title: localizedString("settings.section.preferences", locale: locale.identifier)) {
                     ForEach(Array(SettingsMenuEntry.preferenceEntries.enumerated()), id: \.element.id) { index, entry in
@@ -72,19 +69,18 @@ struct SettingsView: View {
                         .frame(maxWidth: .infinity, minHeight: 48)
                         .contentShape(Rectangle())
                         .overlay(
-                            RoundedRectangle(cornerRadius: DSRadius.tile, style: .continuous)
-                                .strokeBorder(DSColor.kapok, lineWidth: 1.5)
+                            DSRadius.cardShape
+                                .strokeBorder(DSColor.kapok, lineWidth: 1)
                         )
                 }
                 .buttonStyle(DSPressableButtonStyle())
+                .accessibilityIdentifier("settings.logout")
             }
             .padding(.horizontal, DSSpacing.lg)
             .padding(.top, DSSpacing.xs)
             .padding(.bottom, DSSpacing.xxl)
         }
-        .dsScreenBackground()
-        .navigationTitle(localizedString("settings.title", locale: locale.identifier))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("settings.title", locale: locale.identifier), scene: .settings)
     }
 
     private var debugDataSourceSection: some View {
@@ -172,39 +168,40 @@ struct SettingsView: View {
     private func settingsRow(for entry: SettingsMenuEntry) -> some View {
         switch entry {
         case .appearance:
-            settingsLink(title: localizedString("appearance.title", locale: locale.identifier), systemImage: "paintbrush") {
+            settingsLink(entry, title: localizedString("appearance.title", locale: locale.identifier), systemImage: "paintbrush") {
                 entry.screen.makeView(container: container)
             }
         case .privacy:
-            settingsLink(title: localizedString("profile.privacySettings", locale: locale.identifier), systemImage: "lock.shield") {
+            settingsLink(entry, title: localizedString("profile.privacySettings", locale: locale.identifier), systemImage: "lock.shield") {
                 entry.screen.makeView(container: container)
             }
         case .campusCredential:
-            settingsLink(title: localizedString("profile.campusCredential", locale: locale.identifier), systemImage: "key") {
+            settingsLink(entry, title: localizedString("profile.campusCredential", locale: locale.identifier), systemImage: "key") {
                 entry.screen.makeView(container: container)
             }
         case .bindPhone:
-            settingsLink(title: localizedString("profile.bindPhone", locale: locale.identifier), systemImage: "phone") {
+            settingsLink(entry, title: localizedString("profile.bindPhone", locale: locale.identifier), systemImage: "phone") {
                 entry.screen.makeView(container: container)
             }
         case .bindEmail:
-            settingsLink(title: localizedString("profile.bindEmail", locale: locale.identifier), systemImage: "envelope") {
+            settingsLink(entry, title: localizedString("profile.bindEmail", locale: locale.identifier), systemImage: "envelope") {
                 entry.screen.makeView(container: container)
             }
         case .loginRecord:
-            settingsLink(title: localizedString("profile.loginRecord", locale: locale.identifier), systemImage: "clock.arrow.circlepath") {
+            settingsLink(entry, title: localizedString("profile.loginRecord", locale: locale.identifier), systemImage: "clock.arrow.circlepath") {
                 entry.screen.makeView(container: container)
             }
         case .downloadData:
-            settingsLink(title: localizedString("profile.downloadData", locale: locale.identifier), systemImage: "arrow.down.doc") {
+            settingsLink(entry, title: localizedString("profile.downloadData", locale: locale.identifier), systemImage: "arrow.down.doc") {
                 entry.screen.makeView(container: container)
             }
         case .feedback:
-            settingsLink(title: localizedString("profile.helpFeedback", locale: locale.identifier), systemImage: "questionmark.bubble") {
+            settingsLink(entry, title: localizedString("profile.helpFeedback", locale: locale.identifier), systemImage: "questionmark.bubble") {
                 entry.screen.makeView(container: container)
             }
         case .deleteAccount:
             settingsLink(
+                entry,
                 title: localizedString("profile.deleteAccount", locale: locale.identifier),
                 systemImage: "person.crop.circle.badge.xmark",
                 isDestructive: true
@@ -224,6 +221,7 @@ struct SettingsView: View {
     }
 
     private func settingsLink<Destination: View>(
+        _ entry: SettingsMenuEntry,
         title: String,
         systemImage: String,
         isDestructive: Bool = false,
@@ -254,6 +252,7 @@ struct SettingsView: View {
             }
         }
         .buttonStyle(DSPressableButtonStyle())
+        .accessibilityIdentifier("settings.entry.\(entry.rawValue)")
     }
 
     private var mockBinding: Binding<Bool> {

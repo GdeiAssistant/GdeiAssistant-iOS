@@ -14,7 +14,7 @@ struct ImportSchoolView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
-                DSPageHeader(eyebrow: localizedString("scheduleImport.title"), title: school.name)
+                DSPageHeader()
 
                 if let problem {
                     ImportBanner(
@@ -57,7 +57,7 @@ struct ImportSchoolView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.bottom, DSSpacing.xxl)
         }
-        .dsScreenBackground()
+        .dsPage(title: school.name, scene: .timetable)
     }
 
     private func adapterRow(_ adapter: ScheduleAdapter) -> some View {
@@ -90,8 +90,7 @@ struct ImportSchoolView: View {
                     if adapter.isUnencrypted {
                         DSTag(
                             text: localizedString("scheduleImport.httpTag"),
-                            tint: DSColor.warning,
-                            background: DSColor.warningSoft
+                            tint: DSColor.warning
                         )
                     }
 

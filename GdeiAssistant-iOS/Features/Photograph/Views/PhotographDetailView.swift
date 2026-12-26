@@ -39,17 +39,20 @@ struct PhotographDetailView: View {
     var body: some View {
         Group {
             if isLoading {
-                DSLoadingView(text: localizedString("photograph.detailLoading"))
+                DSScrollPage {
+                    DSLoadingView(text: localizedString("photograph.detailLoading"))
+                }
             } else if let errorMessage {
-                DSErrorStateView(message: errorMessage) {
-                    Task { await loadData() }
+                DSScrollPage {
+                    DSErrorStateView(message: errorMessage) {
+                        Task { await loadData() }
+                    }
                 }
             } else if let detail {
                 detailContent(detail)
             }
         }
-        .navigationTitle(localizedString("photograph.detailTitle"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("photograph.detailTitle"), scene: .photograph)
         .sheet(item: $previewImageItem) { imageItem in
             DSRemoteImagePreviewSheet(urlString: imageItem.urlString)
         }
@@ -61,6 +64,9 @@ struct PhotographDetailView: View {
     private func detailContent(_ detail: PhotographPostDetail) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                DSPageHeader()
+                    .padding(.horizontal, DSSpacing.lg)
+
                 if !detail.imageURLs.isEmpty {
                     imageGallery(detail.imageURLs)
                 }
@@ -72,7 +78,7 @@ struct PhotographDetailView: View {
 
                     VStack(alignment: .leading, spacing: 6) {
                         Text(detail.post.title)
-                            .font(DSTypography.serif(titleSize, weight: .semibold))
+                            .font(DSTypography.serif(titleSize))
                             .foregroundStyle(DSColor.title)
                             .fixedSize(horizontal: false, vertical: true)
 
@@ -104,13 +110,13 @@ struct PhotographDetailView: View {
                         icon: detail.post.isLiked ? "heart.fill" : "heart",
                         variant: detail.post.isLiked ? .secondary : .primary,
                         isDisabled: detail.post.isLiked || isSubmitting,
-                        cornerRadius: DSRadius.tile
+                        cornerRadius: DSRadius.card
                     ) {
                         Task { await like() }
                     }
 
                     if let resultMessage {
-                        DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.field) {
+                        DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.control) {
                             Text(resultMessage)
                                 .font(.footnote.weight(.medium))
                                 .foregroundStyle(DSColor.primary)
@@ -125,7 +131,6 @@ struct PhotographDetailView: View {
                 .padding(.vertical, DSSpacing.md)
             }
         }
-        .background(DSColor.background.ignoresSafeArea())
         .scrollDismissesKeyboard(.interactively)
     }
 
@@ -148,13 +153,8 @@ struct PhotographDetailView: View {
     }
 
     private func authorRow(_ post: PhotographPost) -> some View {
-        let initial = post.authorName.trimmingCharacters(in: .whitespacesAndNewlines).first.map(String.init) ?? "#"
-        return HStack(spacing: DSSpacing.sm) {
-            Text(initial)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(DSColor.primaryInk)
-                .frame(width: 38, height: 38)
-                .background(DSColor.primarySoft, in: Circle())
+        HStack(spacing: DSSpacing.sm) {
+            SocialAvatarView(authorID: post.authorId, size: 38)
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
@@ -203,7 +203,7 @@ struct PhotographDetailView: View {
                     : localizedString("photograph.sendComment"),
                 isLoading: isSubmitting,
                 isDisabled: isSubmitting || !FormValidationSupport.hasText(commentInput),
-                cornerRadius: DSRadius.tile
+                cornerRadius: DSRadius.card
             ) {
                 Task { await submitComment() }
             }
@@ -220,8 +220,6 @@ struct PhotographDetailView: View {
 
             if comments.isEmpty {
                 DSEmptyStateView(
-                    icon: "bubble.left",
-                    category: .community,
                     title: localizedString("photograph.noComments"),
                     message: localizedString("photograph.beFirstComment")
                 )

@@ -20,10 +20,7 @@ struct EditLostFoundView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                DSPageHeader(
-                    eyebrow: localizedString("lostFound.title"),
-                    title: localizedString("lostFound.editTitle")
-                )
+                DSPageHeader()
 
                 LostFoundModeSegment(selectedType: $viewModel.selectedType)
 
@@ -42,7 +39,7 @@ struct EditLostFoundView: View {
                         : localizedString("common.save"),
                     isLoading: viewModel.submitState.isSubmitting,
                     isDisabled: viewModel.submitState.isSubmitting || !viewModel.isFormValid,
-                    cornerRadius: DSRadius.tile
+                    cornerRadius: DSRadius.card
                 ) {
                     Task { await submit() }
                 }
@@ -51,10 +48,8 @@ struct EditLostFoundView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(localizedString("lostFound.editTitle"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("lostFound.editTitle"), scene: .lostFound)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Button(localizedString("common.cancel")) {

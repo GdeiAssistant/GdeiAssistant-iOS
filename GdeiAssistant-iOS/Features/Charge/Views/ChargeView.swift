@@ -14,23 +14,21 @@ struct ChargeView: View {
                     onDismiss: { viewModel.clearPaymentSession() }
                 )
             } else if viewModel.isLoading && viewModel.cardInfo == nil {
-                DSLoadingView(text: localizedString("charge.loading"))
+                DSScrollPage {
+                    DSLoadingView(text: localizedString("charge.loading"))
+                }
             } else {
                 chargeForm
             }
         }
-        .navigationTitle(localizedString("charge.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("charge.title"), scene: .services)
         .onAppear { viewModel.loadIfNeeded() }
     }
 
     private var chargeForm: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
-                DSPageHeader(
-                    eyebrow: viewModel.cardInfo?.ownerName ?? localizedString("charge.fallbackUser"),
-                    title: localizedString("charge.subtitle")
-                )
+                DSPageHeader()
 
                 overviewCard
 
@@ -46,7 +44,6 @@ struct ChargeView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
         .scrollDismissesKeyboard(.interactively)
         .refreshable {
             await viewModel.refreshContent()
@@ -60,7 +57,7 @@ struct ChargeView: View {
                 .foregroundStyle(DSColor.subtitle)
 
             Text(viewModel.balanceText)
-                .font(DSTypography.keyNumberSerif(balanceSize, weight: .semibold))
+                .font(DSTypography.keyNumberSerif(balanceSize))
                 .foregroundStyle(DSColor.title)
 
             HStack(spacing: DSSpacing.xs) {
@@ -101,7 +98,7 @@ struct ChargeView: View {
                             .frame(maxWidth: .infinity, minHeight: 42)
                             .background(
                                 isSelected ? DSColor.primary : DSColor.surface,
-                                in: RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+                                in: DSRadius.controlShape
                             )
                     }
                     .buttonStyle(DSPressableButtonStyle())
@@ -139,7 +136,7 @@ struct ChargeView: View {
             icon: "creditcard",
             isLoading: viewModel.isSubmitting,
             isDisabled: !viewModel.canSubmit,
-            cornerRadius: DSRadius.tile
+            cornerRadius: DSRadius.card
         ) {
             viewModel.submitCharge()
         }
@@ -259,10 +256,7 @@ struct ChargeView: View {
     private func statusBadge(_ order: ChargeOrder) -> some View {
         Text(order.localizedStatusLabel)
             .font(.caption.weight(.medium))
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
             .foregroundStyle(order.statusTint)
-            .background(order.statusBackground, in: Capsule())
     }
 
     private func orderTitle(_ order: ChargeOrder) -> String {

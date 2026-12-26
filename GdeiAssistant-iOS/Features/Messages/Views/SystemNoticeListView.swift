@@ -8,7 +8,7 @@ struct SystemNoticeListView: View {
     }
 
     var body: some View {
-        Group {
+        DSScrollPage {
             if (viewModel.isLoading || viewModel.isLoadingMore) && viewModel.items.isEmpty {
                 DSLoadingView(text: localizedString("messages.systemNoticeLoading"))
             } else if let errorMessage = viewModel.errorMessage, viewModel.items.isEmpty {
@@ -17,84 +17,60 @@ struct SystemNoticeListView: View {
                 }
             } else if viewModel.items.isEmpty {
                 DSEmptyStateView(
-                    icon: "megaphone",
-                    category: .messages,
                     title: localizedString("messages.noSystemNoticeEmpty"),
                     message: localizedString("messages.noSystemNoticeMessage"),
                     actionTitle: viewModel.canLoadMore ? localizedString("common.retry") : nil,
                     action: viewModel.canLoadMore ? { Task { await viewModel.loadNextPage() } } : nil
                 )
             } else {
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: DSSpacing.sm) {
-                        if let bannerMessage = viewModel.errorMessage ?? viewModel.loadMoreErrorMessage {
-                            DSInlineRetryBanner(message: bannerMessage) {
-                                Task {
-                                    if viewModel.loadMoreErrorMessage != nil {
-                                        await viewModel.loadNextPage()
-                                    } else {
-                                        await viewModel.refresh()
-                                    }
-                                }
+                if let bannerMessage = viewModel.errorMessage ?? viewModel.loadMoreErrorMessage {
+                    DSInlineRetryBanner(message: bannerMessage) {
+                        Task {
+                            if viewModel.loadMoreErrorMessage != nil {
+                                await viewModel.loadNextPage()
+                            } else {
+                                await viewModel.refresh()
                             }
                         }
+                    }
+                }
 
-                        DSHairlineList(viewModel.items) { item in
-                            NavigationLink {
-                                AnnouncementDetailView(
-                                    navigationTitleText: localizedString("messages.systemNoticeSection"),
-                                    announcementID: item.targetID ?? item.id,
-                                    fallbackTitle: item.title,
-                                    fallbackContent: item.message,
-                                    fallbackCreatedAt: item.createdAt
-                                )
-                            } label: {
-                                DSHairlineRow {
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        HStack(alignment: .firstTextBaseline, spacing: DSSpacing.xs) {
-                                            Text(item.title)
-                                                .font(.body.weight(.medium))
-                                                .foregroundStyle(DSColor.title)
-                                                .frame(maxWidth: .infinity, alignment: .leading)
-                                            Text(item.createdAt)
-                                                .font(.caption.monospacedDigit())
-                                                .foregroundStyle(DSColor.subtitle)
-                                                .fixedSize()
-                                        }
-                                        Text(item.message)
-                                            .font(.subheadline)
-                                            .foregroundStyle(DSColor.subtitle)
-                                            .lineLimit(3)
-                                    }
-                                }
-                            }
-                            .buttonStyle(.plain)
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    ForEach(viewModel.items) { item in
+                        SystemNoticeLink(item: item)
                             .task {
                                 await viewModel.loadMoreIfNeeded(currentItem: item)
                             }
-                        }
-
-                        DSPaginationFooter(
-                            isLoadingMore: viewModel.isLoadingMore,
-                            hasMore: viewModel.canLoadMore
-                        ) {
-                            Task { await viewModel.loadNextPage() }
-                        }
+                        DSHairlineDivider()
                     }
-                    .padding(.horizontal, DSSpacing.lg)
-                    .padding(.top, DSSpacing.sm)
-                    .padding(.bottom, DSSpacing.xxl)
-                }
-                .dsScreenBackground()
-                .refreshable {
-                    await viewModel.refresh()
+
+                    DSPaginationFooter(
+                        isLoadingMore: viewModel.isLoadingMore,
+                        hasMore: viewModel.canLoadMore
+                    ) {
+                        Task { await viewModel.loadNextPage() }
+                    }
                 }
             }
         }
-        .navigationTitle(localizedString("messages.systemNoticeSection"))
-        .navigationBarTitleDisplayMode(.inline)
+        .refreshable {
+            await viewModel.refresh()
+        }
+        .dsPage(title: localizedString("messages.systemNoticeSection"), scene: .messages)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                if viewModel.unreadCount > 0 {
+                    Button(localizedString("messages.markAllRead")) {
+                        Task { await viewModel.markAllRead() }
+                    }
+                }
+            }
+        }
         .task {
             await viewModel.loadIfNeeded()
+        }
+        .onAppear {
+            Task { await viewModel.refreshUnreadCount() }
         }
     }
 }

@@ -48,10 +48,7 @@ struct MyBorrowView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
-                DSPageHeader(
-                    eyebrow: localizedString("library.title"),
-                    title: localizedString("library.myBorrow")
-                )
+                DSPageHeader()
 
                 VStack(alignment: .leading, spacing: DSSpacing.sm) {
                     DSFieldBlock(label: localizedString("library.borrow.passwordPlaceholder")) {
@@ -68,7 +65,7 @@ struct MyBorrowView: View {
                             ? localizedString("library.borrow.refresh")
                             : localizedString("library.borrow.query"),
                         isLoading: viewModel.isBorrowLoading,
-                        cornerRadius: DSRadius.tile
+                        cornerRadius: DSRadius.card
                     ) {
                         Task { await viewModel.fetchBorrowRecords() }
                     }
@@ -84,16 +81,12 @@ struct MyBorrowView: View {
                         .frame(maxWidth: .infinity, minHeight: 140)
                 } else if !viewModel.hasLoadedBorrowRecords {
                     DSEmptyStateView(
-                        icon: "book.closed",
-                        category: .study,
                         title: localizedString("library.borrow.notQueried"),
                         message: localizedString("library.borrow.notQueriedMessage")
                     )
                     .frame(maxWidth: .infinity, minHeight: 220)
                 } else if viewModel.borrowRecords.isEmpty {
                     DSEmptyStateView(
-                        icon: "book.closed",
-                        category: .study,
                         title: localizedString("library.borrow.emptyTitle"),
                         message: localizedString("library.borrow.emptyMessage")
                     )
@@ -120,10 +113,8 @@ struct MyBorrowView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(LocalizedStringKey("library.myBorrow"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("library.myBorrow"), scene: .library)
     }
 }
 
@@ -137,6 +128,8 @@ struct BorrowRecordDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
+                DSPageHeader()
+
                 DSFlatCard(horizontalPadding: 18, verticalPadding: 16, spacing: DSSpacing.xs) {
                     Text(record.bookTitle)
                         .font(DSTypography.title2Serif)
@@ -173,7 +166,7 @@ struct BorrowRecordDetailView: View {
                     title: localizedString("library.renew.button"),
                     isLoading: viewModel.submitState.isSubmitting,
                     isDisabled: !record.renewable,
-                    cornerRadius: DSRadius.tile
+                    cornerRadius: DSRadius.card
                 ) {
                     viewModel.clearSubmitState()
                     password = viewModel.borrowPassword
@@ -183,9 +176,7 @@ struct BorrowRecordDetailView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
-        .navigationTitle(LocalizedStringKey("library.renew.detailTitle"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("library.renew.detailTitle"), scene: .library)
         .sheet(isPresented: $showPasswordSheet, onDismiss: {
             password = ""
             viewModel.clearSubmitState()

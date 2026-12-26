@@ -55,25 +55,6 @@ enum DeliveryOrderFilter: String, CaseIterable, Identifiable {
     }
 }
 
-enum DeliveryHallTab: String, CaseIterable, Identifiable {
-    case hall
-    case published
-    case accepted
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .hall:
-            return localizedString("delivery.hall")
-        case .published:
-            return localizedString("delivery.publishedTab")
-        case .accepted:
-            return localizedString("delivery.acceptedTab")
-        }
-    }
-}
-
 enum DeliveryMineTab: String, CaseIterable, Identifiable {
     case published
     case accepted

@@ -20,10 +20,7 @@ struct PublishDatingView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                DSPageHeader(
-                    eyebrow: localizedString("dating.title"),
-                    title: localizedString("dating.publishTitle")
-                )
+                DSPageHeader()
 
                 areaSelector
 
@@ -87,7 +84,7 @@ struct PublishDatingView: View {
                     title: localizedString("common.submit"),
                     isLoading: viewModel.submitState.isSubmitting,
                     isDisabled: viewModel.submitState.isSubmitting || !viewModel.isFormValid,
-                    cornerRadius: DSRadius.tile
+                    cornerRadius: DSRadius.card
                 ) {
                     Task { await publish() }
                 }
@@ -96,10 +93,8 @@ struct PublishDatingView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(localizedString("dating.publishTitle"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("dating.publishTitle"), scene: .dating)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -153,19 +148,7 @@ struct PublishDatingView: View {
                     Button {
                         viewModel.selectedArea = area
                     } label: {
-                        Text(area.title)
-                            .font(.subheadline.weight(isSelected ? .medium : .regular))
-                            .foregroundStyle(isSelected ? DSColor.onPrimary : DSColor.subtitle)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 7)
-                            .background(
-                                isSelected ? DSColor.primary : DSColor.background,
-                                in: Capsule()
-                            )
-                            .overlay(
-                                Capsule()
-                                    .strokeBorder(isSelected ? DSColor.primary : DSColor.border, lineWidth: 1)
-                            )
+                        DSChoiceChip(title: area.title, isSelected: isSelected)
                     }
                     .buttonStyle(DSPressableButtonStyle())
                     .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -211,7 +194,7 @@ struct PublishDatingView: View {
                     .foregroundStyle(DSColor.subtitle)
                     .frame(width: 96, height: 96)
                     .overlay(
-                        RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+                        DSRadius.controlShape
                             .stroke(DSColor.border, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                     )
                 }
@@ -262,7 +245,7 @@ struct PublishDatingView: View {
         }
         .frame(width: 96, height: 96)
         .background(DSColor.surface)
-        .clipShape(RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous))
+        .clipShape(DSRadius.controlShape)
     }
 
     private func gradeText(_ grade: Int) -> String {

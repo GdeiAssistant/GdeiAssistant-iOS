@@ -22,24 +22,27 @@ struct ScheduleView: View {
     var body: some View {
         Group {
             if viewModel.isLoading && viewModel.schedule == nil {
-                DSLoadingView(text: localizedString("schedule.loading"))
+                DSScrollPage {
+                    DSLoadingView(text: localizedString("schedule.loading"))
+                }
             } else if let errorMessage = viewModel.errorMessage, viewModel.schedule == nil {
-                DSErrorStateView(message: errorMessage) {
-                    Task { await viewModel.loadSchedule() }
+                DSScrollPage {
+                    DSErrorStateView(message: errorMessage) {
+                        Task { await viewModel.loadSchedule() }
+                    }
                 }
             } else if let schedule = viewModel.schedule {
                 content(schedule)
             } else {
-                DSEmptyStateView(
-                    icon: "calendar",
-                    category: .study,
-                    title: localizedString("schedule.emptyTitle"),
-                    message: localizedString("schedule.emptyMessage")
-                )
+                DSScrollPage {
+                    DSEmptyStateView(
+                        title: localizedString("schedule.emptyTitle"),
+                        message: localizedString("schedule.emptyMessage")
+                    )
+                }
             }
         }
-        .navigationTitle(localizedString("schedule.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("schedule.title"), scene: .timetable)
         .toolbar {
             if isCompact {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -104,7 +107,6 @@ struct ScheduleView: View {
             .padding(.vertical, DSSpacing.sm)
             .frame(maxWidth: horizontalSizeClass == .regular ? 900 : .infinity, alignment: .leading)
         }
-        .background(DSColor.background.ignoresSafeArea())
         .refreshable {
             await viewModel.loadSchedule()
         }
@@ -131,57 +133,21 @@ struct ScheduleView: View {
     }
 
     private func weekHeader(_ schedule: WeeklySchedule) -> some View {
-        HStack(alignment: .bottom, spacing: DSSpacing.sm) {
-            DSPageHeader(title: localizedString("schedule.title")) {
-                HStack(spacing: 4) {
+        DSPageHeader(subtitle: schedule.termName) {
+            ScheduleWeekStepper(
+                canGoBack: viewModel.canGoToPreviousWeek,
+                canGoForward: true,
+                onPrevious: { Task { await viewModel.previousWeek() } },
+                onNext: { Task { await viewModel.nextWeek() } },
+                caption: {
                     if viewModel.weekUnknown {
                         weekMenu(schedule)
                             .accessibilityIdentifier("schedule.weekMenu")
                     } else {
                         Text(String(format: localizedString("schedule.weekLabel"), schedule.weekIndex))
-                            .monospacedDigit()
                     }
-                    Text("·")
-                    Text(schedule.termName)
-                        .lineLimit(1)
                 }
-            }
-
-            HStack(spacing: DSSpacing.xs) {
-                Button {
-                    Task { await viewModel.previousWeek() }
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(viewModel.canGoToPreviousWeek ? DSColor.primary : DSColor.tertiaryText)
-                        .frame(width: 40, height: 40)
-                        .background(
-                            DSColor.surface,
-                            in: RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous)
-                        )
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(DSPressableButtonStyle())
-                .disabled(!viewModel.canGoToPreviousWeek)
-                .accessibilityLabel(localizedString("schedule.previousWeek"))
-
-                Button {
-                    Task { await viewModel.nextWeek() }
-                } label: {
-                    Image(systemName: "chevron.right")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(DSColor.primary)
-                        .frame(width: 40, height: 40)
-                        .background(
-                            DSColor.surface,
-                            in: RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous)
-                        )
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(DSPressableButtonStyle())
-                .accessibilityLabel(localizedString("schedule.nextWeek"))
-            }
-            .padding(.bottom, 8)
+            )
         }
     }
 
@@ -209,7 +175,6 @@ struct ScheduleView: View {
                     .font(.caption2.weight(.semibold))
                     .accessibilityHidden(true)
             }
-            .foregroundStyle(DSColor.subtitle)
         }
     }
 
@@ -266,7 +231,7 @@ struct ScheduleView: View {
             } else {
                 VStack(spacing: 0) {
                     ForEach(courses) { course in
-                        ScheduleV4CourseRow(
+                        ScheduleCourseRow(
                             course: course,
                             startTimeText: viewModel.startTimeText(for: course),
                             isFirstOfToday: course.id == firstOfTodayID,

@@ -45,7 +45,6 @@ struct DSRemoteImageView: View {
 struct DSAvatarView: View {
     let urlString: String?
     var size: CGFloat = 44
-    var fallbackSystemImage: String = "person.crop.circle.fill"
 
     var body: some View {
         Group {
@@ -73,12 +72,7 @@ struct DSAvatarView: View {
     }
 
     private var placeholder: some View {
-        ZStack {
-            Circle()
-                .fill(DSColor.primarySoft)
-            Image(systemName: fallbackSystemImage)
-                .font(.system(size: size * 0.56))
-                .foregroundStyle(DSColor.primary)
-        }
+        Image("avatar-default")
+            .resizable()
     }
 }

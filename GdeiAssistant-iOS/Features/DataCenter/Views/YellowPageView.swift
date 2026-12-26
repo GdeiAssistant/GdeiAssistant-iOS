@@ -12,17 +12,20 @@ struct YellowPageView: View {
     var body: some View {
         Group {
             if viewModel.isLoading && viewModel.categories.isEmpty {
-                DSLoadingView(text: localizedString("dataCenter.ypLoading"))
+                DSScrollPage {
+                    DSLoadingView(text: localizedString("dataCenter.ypLoading"))
+                }
             } else if let errorMessage = viewModel.errorMessage, viewModel.categories.isEmpty {
-                DSErrorStateView(message: errorMessage) {
-                    Task { await viewModel.refresh() }
+                DSScrollPage {
+                    DSErrorStateView(message: errorMessage) {
+                        Task { await viewModel.refresh() }
+                    }
                 }
             } else {
                 content
             }
         }
-        .navigationTitle(localizedString("dataCenter.yellowPage"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("dataCenter.yellowPage"), scene: .messages)
         .task {
             await viewModel.loadIfNeeded()
         }
@@ -36,10 +39,7 @@ struct YellowPageView: View {
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
-                DSPageHeader(
-                    eyebrow: localizedString("dataCenter.yellowPage.eyebrow"),
-                    title: localizedString("dataCenter.yellowPage")
-                )
+                DSPageHeader(subtitle: localizedString("dataCenter.yellowPage.eyebrow"))
 
                 searchBar
 
@@ -52,7 +52,6 @@ struct YellowPageView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
         .scrollDismissesKeyboard(.interactively)
         .refreshable {
             await viewModel.refresh()
@@ -60,42 +59,9 @@ struct YellowPageView: View {
     }
 
     private var searchBar: some View {
-        HStack(spacing: DSSpacing.xs) {
-            Image(systemName: "magnifyingglass")
-                .font(.subheadline)
-                .foregroundStyle(DSColor.subtitle)
-                .accessibilityHidden(true)
-
-            TextField(
-                localizedString("dataCenter.yellowPage.searchPlaceholder"),
-                text: $viewModel.searchText
-            )
-            .textInputAutocapitalization(.never)
-            .autocorrectionDisabled()
-            .submitLabel(.search)
-
-            if !viewModel.searchText.isEmpty {
-                Button {
-                    viewModel.searchText = ""
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.subheadline)
-                        .foregroundStyle(DSColor.subtitle)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(localizedString("home.allFunctions.clearSearch"))
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity)
-        .background(
-            DSColor.surface,
-            in: RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
-                .strokeBorder(DSColor.border, lineWidth: 1)
+        DSSearchField(
+            placeholder: localizedString("dataCenter.yellowPage.searchPlaceholder"),
+            text: $viewModel.searchText
         )
     }
 
@@ -123,15 +89,7 @@ struct YellowPageView: View {
 
     private func categoryChip(title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title)
-                .font(.footnote.weight(isSelected ? .medium : .regular))
-                .foregroundStyle(isSelected ? DSColor.onPrimary : DSColor.subtitle)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(
-                    isSelected ? DSColor.primary : DSColor.surface,
-                    in: Capsule()
-                )
+            DSChoiceChip(title: title, isSelected: isSelected)
         }
         .buttonStyle(DSPressableButtonStyle())
         .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -142,14 +100,12 @@ struct YellowPageView: View {
         let categories = viewModel.filteredCategories
         if categories.isEmpty {
             DSEmptyStateView(
-                icon: "phone",
-                category: viewModel.isFiltering ? .noResults : .life,
                 title: localizedString("dataCenter.yellowPage.emptyTitle"),
                 message: localizedString("dataCenter.yellowPage.emptyMessage"),
                 actionTitle: viewModel.isFiltering ? localizedString("home.allFunctions.clearSearch") : nil,
                 action: viewModel.isFiltering ? { viewModel.clearFilters() } : nil
             )
-            .frame(maxWidth: .infinity, minHeight: 260)
+            .frame(maxWidth: .infinity, minHeight: 200)
         } else {
             ForEach(categories) { category in
                 VStack(alignment: .leading, spacing: 6) {
@@ -214,13 +170,10 @@ private struct YellowPageEntryDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
-                DSPageHeader(
-                    eyebrow: entry.campus.isEmpty ? localizedString("dataCenter.yellowPage") : entry.campus,
-                    title: entry.section
-                )
+                DSPageHeader()
 
                 if let copiedMessage {
-                    DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.field) {
+                    DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.control) {
                         Text(copiedMessage)
                             .font(.footnote.weight(.medium))
                             .foregroundStyle(DSColor.primary)
@@ -228,7 +181,6 @@ private struct YellowPageEntryDetailView: View {
                 }
 
                 VStack(spacing: 0) {
-                    infoRow(localizedString("dataCenter.department"), entry.section)
                     if !entry.campus.isEmpty {
                         infoRow(localizedString("dataCenter.campus"), entry.campus)
                     }
@@ -277,9 +229,7 @@ private struct YellowPageEntryDetailView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
-        .navigationTitle(localizedString("dataCenter.ypDetail"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: entry.section, scene: .messages)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(localizedString("dataCenter.done")) { dismiss() }

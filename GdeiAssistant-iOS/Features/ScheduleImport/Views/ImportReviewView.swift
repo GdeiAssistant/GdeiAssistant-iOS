@@ -16,7 +16,7 @@ struct ImportReviewView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
-                DSPageHeader(eyebrow: source, title: localizedString("scheduleImport.reviewTitle"))
+                DSPageHeader(subtitle: source)
 
                 if let problem {
                     ImportBanner(
@@ -64,7 +64,7 @@ struct ImportReviewView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.bottom, DSSpacing.xxl)
         }
-        .dsScreenBackground()
+        .dsPage(title: localizedString("scheduleImport.reviewTitle"), scene: .timetable)
     }
 
     private var figures: some View {

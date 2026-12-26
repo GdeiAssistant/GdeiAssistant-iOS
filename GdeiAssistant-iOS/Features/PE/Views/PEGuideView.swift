@@ -36,10 +36,7 @@ struct PEGuideView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
-                DSPageHeader(
-                    eyebrow: localizedString("pe.eyebrow"),
-                    title: localizedString("pe.title")
-                )
+                DSPageHeader()
 
                 DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: DSSpacing.md, spacing: 10) {
                     Text(localizedString("pe.headline"))
@@ -64,7 +61,7 @@ struct PEGuideView: View {
 
                     DSButton(
                         title: localizedString("pe.copyLink"),
-                        cornerRadius: DSRadius.tile,
+                        cornerRadius: DSRadius.card,
                         accessibilityIdentifier: "pe.copyLink"
                     ) {
                         copyLink()
@@ -80,9 +77,7 @@ struct PEGuideView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
-        .navigationTitle(localizedString("pe.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("pe.title"), scene: .results)
         .overlay(alignment: .bottom) {
             if showsCopiedToast {
                 copiedToast
@@ -113,7 +108,7 @@ struct PEGuideView: View {
                 .padding(12)
                 .background(
                     Color.white,
-                    in: RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous)
+                    in: DSRadius.controlShape
                 )
                 .accessibilityLabel(localizedString("pe.qrAccessibility"))
                 .accessibilityIdentifier("pe.qrCode")

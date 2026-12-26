@@ -22,10 +22,14 @@ struct DatingDetailView: View {
         Group {
             switch loader.screen {
             case .loading:
-                DSLoadingView(text: localizedString("dating.detailLoading"))
+                DSScrollPage {
+                    DSLoadingView(text: localizedString("dating.detailLoading"))
+                }
             case .error(let message):
-                DSErrorStateView(message: message) {
-                    Task { await loadDetail() }
+                DSScrollPage {
+                    DSErrorStateView(message: message) {
+                        Task { await loadDetail() }
+                    }
                 }
             case .content(let banner):
                 if let detail = loader.detail {
@@ -33,8 +37,7 @@ struct DatingDetailView: View {
                 }
             }
         }
-        .navigationTitle(localizedString("dating.detailTitle"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("dating.detailTitle"), scene: .dating)
         .sheet(item: $previewImageItem) { imageItem in
             DSRemoteImagePreviewSheet(urlString: imageItem.urlString)
         }
@@ -46,6 +49,9 @@ struct DatingDetailView: View {
     private func detailContent(_ detail: DatingProfileDetail, banner: String?) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                DSPageHeader()
+                    .padding(.horizontal, DSSpacing.lg)
+
                 if let banner {
                     DSInlineRetryBanner(message: banner) {
                         Task { await loadDetail() }
@@ -109,7 +115,7 @@ struct DatingDetailView: View {
                     pickSection(detail)
 
                     if let actionMessage {
-                        DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.field) {
+                        DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.control) {
                             Text(actionMessage)
                                 .font(.footnote.weight(.medium))
                                 .foregroundStyle(DSColor.primary)
@@ -120,7 +126,6 @@ struct DatingDetailView: View {
                 .padding(.vertical, DSSpacing.md)
             }
         }
-        .background(DSColor.background.ignoresSafeArea())
         .scrollDismissesKeyboard(.interactively)
         .refreshable {
             await loadDetail()
@@ -142,7 +147,7 @@ struct DatingDetailView: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .center, spacing: DSSpacing.xs) {
                     Text(detail.profile.nickname)
-                        .font(DSTypography.serif(titleSize, weight: .semibold))
+                        .font(DSTypography.serif(titleSize))
                         .foregroundStyle(DSColor.title)
 
                     Spacer(minLength: 4)
@@ -150,9 +155,6 @@ struct DatingDetailView: View {
                     Text(detail.profile.area.title)
                         .font(.caption.weight(.medium))
                         .foregroundStyle(DSColor.primaryInk)
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 3)
-                        .background(DSColor.primarySoft, in: Capsule())
                 }
 
                 Text(detail.profile.headline)
@@ -171,7 +173,7 @@ struct DatingDetailView: View {
         VStack(alignment: .leading, spacing: DSSpacing.xs) {
             DSSectionTitle(title: localizedString("dating.contactSection"))
 
-            DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 12, cornerRadius: DSRadius.field, spacing: 6) {
+            DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 12, cornerRadius: DSRadius.control, spacing: 6) {
                 if detail.profile.isContactVisible {
                     if let qq = detail.profile.qq, !qq.isEmpty {
                         Text(String(format: localizedString("dating.qqLabel"), qq))
@@ -203,13 +205,13 @@ struct DatingDetailView: View {
                 .padding(.top, 4)
 
             if detail.isPickNotAvailable && !detail.profile.isContactVisible {
-                DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 12, cornerRadius: DSRadius.field) {
+                DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 12, cornerRadius: DSRadius.control) {
                     Text(localizedString("dating.alreadyPicked"))
                         .font(.footnote)
                         .foregroundStyle(DSColor.subtitle)
                 }
             } else if detail.profile.isContactVisible {
-                DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 12, cornerRadius: DSRadius.field) {
+                DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 12, cornerRadius: DSRadius.control) {
                     Text(localizedString("dating.mutualConfirmed"))
                         .font(.footnote)
                         .foregroundStyle(DSColor.primary)
@@ -224,7 +226,7 @@ struct DatingDetailView: View {
                     title: localizedString("dating.sendRequest"),
                     isLoading: isSubmittingPick,
                     isDisabled: isSubmittingPick || pickContent.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                    cornerRadius: DSRadius.tile
+                    cornerRadius: DSRadius.card
                 ) {
                     Task { await submitPick() }
                 }

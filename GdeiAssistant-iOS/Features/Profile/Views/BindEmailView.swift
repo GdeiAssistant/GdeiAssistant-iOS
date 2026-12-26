@@ -11,6 +11,8 @@ struct BindEmailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.lg) {
+                DSPageHeader()
+
                 DSFlatCard(horizontalPadding: 16, verticalPadding: 6, spacing: 0) {
                     DSValueRow(
                         title: localizedString("bindEmail.status"),
@@ -22,8 +24,6 @@ struct BindEmailView: View {
                 }
 
                 VStack(alignment: .leading, spacing: DSSpacing.md) {
-                    DSSectionTitle(title: localizedString("bindEmail.email"))
-
                     DSFieldBlock(label: localizedString("bindEmail.email")) {
                         TextField(localizedString("bindEmail.emailPlaceholder"), text: $viewModel.email)
                             .keyboardType(.emailAddress)
@@ -77,7 +77,7 @@ struct BindEmailView: View {
                             .foregroundStyle(DSColor.kapok)
                             .frame(maxWidth: .infinity, minHeight: 48)
                             .overlay(
-                                RoundedRectangle(cornerRadius: DSRadius.tile, style: .continuous)
+                                DSRadius.cardShape
                                     .strokeBorder(DSColor.kapok, lineWidth: 1.5)
                             )
                     }
@@ -88,10 +88,8 @@ struct BindEmailView: View {
             .padding(.top, DSSpacing.sm)
             .padding(.bottom, DSSpacing.xxl)
         }
-        .dsScreenBackground()
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(localizedString("bindEmail.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("bindEmail.title"), scene: .settings)
         .task {
             await viewModel.load()
         }

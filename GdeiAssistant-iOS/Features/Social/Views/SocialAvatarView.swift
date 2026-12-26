@@ -4,11 +4,20 @@ import UIKit
 /// Avatar loader for social surfaces: null stays placeholder; relative/same-host API paths use Bearer.
 struct SocialAvatarView: View {
     let urlString: String?
-    var size: CGFloat = 44
-    var fallbackSystemImage: String = "person.crop.circle.fill"
+    let size: CGFloat
 
     @EnvironmentObject private var container: AppContainer
     @State private var image: UIImage?
+
+    init(urlString: String?, size: CGFloat = 44) {
+        self.urlString = urlString
+        self.size = size
+    }
+
+    /// Public avatar of a post's author; anonymous posts and accounts without one show the default.
+    init(authorID: String?, size: CGFloat) {
+        self.init(urlString: authorID.map { "/api/social/users/\($0)/avatar" }, size: size)
+    }
 
     var body: some View {
         Group {
@@ -28,18 +37,15 @@ struct SocialAvatarView: View {
     }
 
     private var placeholder: some View {
-        ZStack {
-            Circle()
-                .fill(DSColor.surface)
-            Image(systemName: fallbackSystemImage)
-                .font(.system(size: size * 0.56))
-                .foregroundStyle(DSColor.primary)
-        }
+        Image("avatar-default")
+            .resizable()
     }
 
     private func reload() async {
         image = nil
-        guard RemoteMapperSupport.sanitizedText(urlString) != nil else {
+        // Demo data has no pictures, and its token must never reach the server.
+        guard RemoteMapperSupport.sanitizedText(urlString) != nil,
+              container.environment.dataSourceMode == .remote else {
             return
         }
         let loaded = await container.authenticatedImageLoader.image(for: urlString)

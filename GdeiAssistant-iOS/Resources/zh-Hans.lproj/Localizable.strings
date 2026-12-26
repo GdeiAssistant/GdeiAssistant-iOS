@@ -2,7 +2,6 @@
 "tab.info" = "消息";
 "tab.profile" = "我的";
 
-"feature.community" = "发现";
 "feature.topic" = "话题";
 "feature.express" = "表白墙";
 "feature.delivery" = "快递代取";
@@ -16,21 +15,14 @@
 "feature.spare" = "教室查询";
 "feature.graduateExam" = "考研查询";
 "feature.news" = "新闻";
-"feature.dataCenter" = "数据查询";
 "feature.marketplace" = "二手交易";
 "feature.lostFound" = "失物招领";
 "feature.secret" = "树洞";
 "feature.dating" = "卖室友";
 
-"home.campusServices" = "校园服务";
-"home.campusLife" = "校园生活";
-"home.campusServicesSubtitle" = "查成绩、课表、四六级、图书馆、校园卡和常用查询工具";
-"home.campusLifeSubtitle" = "二手交易、快递代取、失物招领、树洞、卖室友、表白墙、话题和校园摄影";
-
 "common.loading" = "加载中……";
 "common.retry" = "重试";
 "common.error" = "加载失败";
-"common.noData" = "暂无数据";
 "common.confirm" = "确认";
 "common.cancel" = "取消";
 "common.save" = "保存";
@@ -40,22 +32,12 @@
 "common.image" = "图片";
 "common.more" = "更多";
 
-"profile.privacy" = "隐私设置";
-"profile.loginRecords" = "登录记录";
 "profile.bindPhone" = "绑定手机";
 "profile.bindEmail" = "绑定邮箱";
 "profile.deleteAccount" = "注销账号";
 "profile.downloadData" = "下载个人数据";
-"profile.feedback" = "帮助与反馈";
-"profile.theme" = "主题色";
-"profile.language" = "语言";
 "profile.settings" = "设置";
 "profile.logout" = "退出登录";
-
-"info.news" = "新闻";
-"info.announcement" = "系统公告";
-"info.interaction" = "互动消息";
-"info.markAllRead" = "全部已读";
 
 "appearance.title" = "界面和外观";
 "appearance.theme.label" = "主题";
@@ -83,12 +65,10 @@
 "settings.debugDataSource" = "数据源设置";
 "settings.useMockData" = "使用本地示例数据";
 "settings.mockDataEnabled" = "开启后将使用本地示例数据，便于离线预览界面和流程。";
-"settings.mockDataDisabled" = "当前环境不允许切换数据源。";
 "settings.reloadHint" = "切换已生效，部分页面可能需要重新加载。";
 "settings.apiEnvironment" = "服务环境";
 "settings.apiEnvironmentLabel" = "服务环境";
 "settings.apiDebugHint" = "当前构建支持切换可用服务环境，用于验证连接状态和界面表现。";
-"settings.apiReleaseHint" = "当前环境不允许切换服务环境。";
 "settings.debugInfo" = "当前服务信息";
 "settings.appInfo" = "应用信息";
 "settings.iOSClient" = "iOS 客户端";
@@ -109,7 +89,6 @@
 "spare.results" = "查询结果";
 "spare.sectionSeating" = "节次：%@  座位：%@";
 
-"home.loading" = "正在加载首页……";
 "home.title" = "首页";
 
 "card.title" = "校园卡";
@@ -122,7 +101,6 @@
 "card.transactions" = "消费记录";
 "card.queryDate" = "查询日期";
 "card.queryButton" = "查询当天消费记录";
-"card.currentDate" = "当前查看：%@";
 "card.security" = "安全操作";
 "card.securityNote" = "挂失前需要输入校园卡查询密码进行验证。该密码仅用于本次提交，不会写入本地存储。";
 "card.alreadyLost" = "已挂失";
@@ -140,7 +118,6 @@
 
 // MARK: - Charge
 "charge.title" = "校园卡充值";
-"charge.subtitle" = "校园卡充值";
 "charge.currentBalance" = "当前余额";
 "charge.cardStatus" = "卡状态";
 "charge.cardNumber" = "卡号";
@@ -151,16 +128,12 @@
 "charge.passwordLabel" = "身份验证";
 "charge.passwordHint" = "账号密码";
 "charge.passwordEmpty" = "请输入账号密码以确认充值";
-"charge.amountEmpty" = "充值金额不能为空";
 "charge.amountRange" = "充值金额需在 1 到 500 元之间";
 "charge.submit" = "提交充值";
 "charge.submitFailed" = "充值请求提交失败，请稍后重试";
 "charge.processing" = "正在提交充值请求……";
-"charge.paymentTitle" = "支付宝付款";
 "charge.backToForm" = "返回填写页";
 "charge.loading" = "加载中……";
-"charge.errorNoPayment" = "服务端未返回支付信息";
-"charge.fallbackUser" = "校园卡用户";
 "charge.order.statusTitle" = "充值订单状态";
 "charge.order.recentTitle" = "近期充值订单";
 "charge.order.recentHint" = "查看最近提交的充值请求状态";
@@ -192,8 +165,6 @@
 "schedule.weekLabel" = "第 %d 周";
 "schedule.todayCourses" = "今日课程";
 "schedule.noCourses" = "今天没有课程安排";
-"schedule.weeklyGrid" = "周课表";
-"schedule.fullList" = "完整课程列表";
 "schedule.selectBackground" = "选择背景图";
 "schedule.changeBackground" = "更换背景图";
 "schedule.clearBackground" = "清除背景图";
@@ -210,7 +181,6 @@
 "schedule.weekUnknown" = "当前周未知";
 "schedule.weekRange" = "第 %@ 周";
 "schedule.stackedTitle" = "同一时段的其他课程";
-"schedule.sectionLocation" = "第 %d-%d 节 · %@";
 "schedule.weekday.mon" = "星期一";
 "schedule.weekday.tue" = "星期二";
 "schedule.weekday.wed" = "星期三";
@@ -241,7 +211,6 @@
 "cet.title" = "四六级查询";
 "cet.alertTitle" = "提示";
 "cet.alertDismiss" = "知道了";
-"cet.queryInfo" = "查询信息";
 "cet.ticketNumber" = "准考证号";
 "cet.ticketPlaceholder" = "请输入15位准考证号";
 "cet.candidateName" = "姓名";
@@ -255,7 +224,6 @@
 "cet.name" = "姓名";
 "cet.school" = "学校";
 "cet.level" = "级别";
-"cet.totalScore" = "总分";
 "cet.listening" = "听力";
 "cet.reading" = "阅读";
 "cet.writing" = "写作";
@@ -298,7 +266,6 @@
 "lostFound.confirmMarkFoundBtn" = "确认已找回";
 "lostFound.itemCompleted" = "该信息已完成找回，不再展示在大厅列表。";
 "lostFound.publishTitle" = "发布信息";
-"lostFound.searchType" = "寻找类型";
 "lostFound.itemCategory" = "物品分类";
 "lostFound.itemName" = "物品名称";
 "lostFound.itemDescription" = "物品描述（100字内）";
@@ -364,7 +331,8 @@
 "homeEntry.spare.subtitle" = "看看现在还有哪些空课室";
 "homeEntry.library.subtitle" = "搜馆藏、看借阅、办续借都在这里";
 "homeEntry.card.subtitle" = "查余额、查消费、办挂失";
-"homeEntry.dataCenter.subtitle" = "查电费，也能找校内常用电话";
+"homeEntry.electricity.subtitle" = "查宿舍电费";
+"homeEntry.yellowPage.subtitle" = "查校内常用电话";
 "homeEntry.evaluate.subtitle" = "需要评教时直接来这里完成";
 "homeEntry.marketplace.subtitle" = "闲置物品转让，便宜淘点实用好物";
 "homeEntry.delivery.subtitle" = "发跑腿需求，也能顺手接单赚点零花";
@@ -557,7 +525,6 @@
 "express.detail.like" = "点赞";
 "express.detail.guessPlaceholder" = "输入你猜的名字";
 "express.detail.guessButton" = "猜一猜";
-"express.detail.bodySection" = "正文";
 "express.detail.commentPlaceholder" = "写下你的留言";
 "express.detail.submitting" = "提交中……";
 "express.detail.sendComment" = "发送评论";
@@ -590,13 +557,11 @@
 "express.publish.contentSection" = "内容";
 "express.publish.submitting" = "提交中……";
 "express.publish.submit" = "提交";
-"express.detailLoading" = "正在加载详情……";
 
 // MARK: - Library
 "library.title" = "图书馆";
 "library.myBorrow" = "我的借阅";
 "library.searchPlaceholder" = "搜索书名 / 作者";
-"library.search" = "搜索";
 "library.loading" = "正在检索图书……";
 "library.emptyTitle" = "暂无匹配图书";
 "library.emptyMessage" = "换个关键词试试";
@@ -657,44 +622,6 @@
 "library.vm.renewSuccess" = "续借申请已提交";
 "library.vm.renewFailed" = "续借失败";
 
-// MARK: - Community
-"community.sort" = "排序";
-"community.sort.hot" = "热门";
-"community.sort.latest" = "最新";
-"community.anonymousStudent" = "匿名同学";
-"community.anonymousUser" = "匿名用户";
-"community.feed.loading" = "正在加载发现页内容……";
-"community.feed.emptyTitle" = "暂无帖子";
-"community.feed.emptyMessage" = "试试切换排序或稍后刷新";
-"community.vm.feedLoadFailed" = "加载发现页内容失败";
-"community.topicFeed.defaultTitle" = "话题";
-"community.topicFeed.loading" = "正在加载话题内容……";
-"community.topicFeed.emptyTitle" = "暂无相关帖子";
-"community.topicFeed.emptyMessage" = "换个排序试试";
-"community.vm.topicLoadFailed" = "话题加载失败";
-"community.postDetail.title" = "帖子详情";
-"community.postDetail.loading" = "正在加载帖子详情……";
-"community.postDetail.emptyTitle" = "暂无帖子详情";
-"community.postDetail.emptyMessage" = "请稍后重试";
-"community.postDetail.commentsSection" = "评论区";
-"community.postDetail.noComments" = "还没有评论，欢迎抢先发言。";
-"community.postDetail.commentPlaceholder" = "写下你的评论……";
-"community.postDetail.send" = "发送";
-"community.vm.postDetailLoadFailed" = "帖子详情加载失败";
-"community.vm.enterComment" = "请输入评论内容";
-"community.vm.commentFailed" = "评论发送失败";
-"community.vm.likeFailed" = "点赞操作失败";
-"community.mapper.topicSummary" = "按关键词查看校园讨论";
-"community.mapper.campusStudent" = "校园同学";
-"community.mapper.justNow" = "刚刚";
-"community.mapper.topicKeywordSummary" = "按关键词汇聚校园话题与相关讨论";
-"community.mapper.campusTopic" = "校园话题";
-"community.mapper.noContent" = "暂无内容";
-"community.mapper.campusHot" = "校园热议";
-"community.mapper.campusUpdate" = "校园动态";
-"community.mapper.genderMale" = "男生";
-"community.mapper.genderFemale" = "女生";
-"community.mapper.genderSecret" = "保密";
 
 // MARK: - Mock Express Seed Data
 "mock.express.post1.nickname" = "橘子汽水";
@@ -738,93 +665,17 @@
 "mock.library.borrow.renewedOnce" = "已续借一次";
 "mock.library.borrow.borrowing" = "借阅中";
 
-// MARK: - Mock Community Seed Data
-"mock.community.postNotFound" = "帖子不存在或已被删除";
-"mock.community.emptyComment" = "评论内容不能为空";
-"mock.community.justNow" = "刚刚";
-"mock.community.hot1.authorName" = "计算机协会";
-"mock.community.hot1.createdAt" = "10分钟前";
-"mock.community.hot1.title" = "下周三晚开设 iOS 入门分享会，欢迎旁听";
-"mock.community.hot1.summary" = "本次分享覆盖 SwiftUI 基础、项目结构设计和简历项目打磨，活动结束后开放答疑。";
-"mock.community.hot2.authorName" = "匿名同学";
-"mock.community.hot2.createdAt" = "35分钟前";
-"mock.community.hot2.title" = "求推荐数据库课程复习路径";
-"mock.community.hot2.summary" = "基础一般，时间只有一周，想先抓重点知识点和常考题型，有同学愿意分享笔记吗？";
-"mock.community.hot3.authorName" = "校学生会";
-"mock.community.hot3.createdAt" = "1小时前";
-"mock.community.hot3.title" = "校园马拉松志愿者报名开始";
-"mock.community.hot3.summary" = "志愿时长可认定第二课堂学分，岗位包含赛道引导、物资发放、医疗协助。";
-"mock.community.latest1.authorName" = "英语角负责人";
-"mock.community.latest1.createdAt" = "刚刚";
-"mock.community.latest1.title" = "今晚英语角主题：海外交换申请经验";
-"mock.community.latest1.summary" = "欢迎有申请计划的同学来交流选校策略、文书准备和时间线安排。";
-"mock.community.latest2.authorName" = "匿名同学";
-"mock.community.latest2.createdAt" = "5分钟前";
-"mock.community.latest2.title" = "北区食堂二楼新品测评，有人去试了吗？";
-"mock.community.latest2.summary" = "听说新增了轻食窗口，想知道性价比和排队情况，准备明天去看看。";
-"mock.community.latest3.authorName" = "图书馆志愿者";
-"mock.community.latest3.createdAt" = "12分钟前";
-"mock.community.latest3.title" = "图书馆 3 楼自习区插座维护完成";
-"mock.community.latest3.summary" = "之前反馈的插座接触问题已处理，今晚起可正常使用，欢迎继续反馈。";
-"mock.community.tag.techExchange" = "技术交流";
-"mock.community.tag.clubActivity" = "社团活动";
-"mock.community.tag.studyHelp" = "学习互助";
-"mock.community.tag.courseDiscussion" = "课程讨论";
-"mock.community.tag.campusEvent" = "校园活动";
-"mock.community.tag.volunteer" = "志愿服务";
-"mock.community.tag.studyAbroad" = "留学交流";
-"mock.community.tag.lecture" = "讲座";
-"mock.community.tag.campusLife" = "校园生活";
-"mock.community.tag.canteen" = "食堂";
-"mock.community.tag.announcement" = "公告";
-"mock.community.tag.library" = "图书馆";
-"mock.community.commentHot1.authorName" = "张同学";
-"mock.community.commentHot1.createdAt" = "3分钟前";
-"mock.community.commentHot1.content" = "上次参加过这个系列分享，内容很实在，适合刚开始做项目的同学。";
-"mock.community.commentHot2.authorName" = "匿名用户";
-"mock.community.commentHot2.createdAt" = "9分钟前";
-"mock.community.commentHot2.content" = "想问下现场会不会讲到接口联调和简历包装？";
-"mock.community.commentHot3.authorName" = "王雨晨";
-"mock.community.commentHot3.createdAt" = "11分钟前";
-"mock.community.commentHot3.content" = "先抓范式、事务、索引和 SQL 查询优化，期中基本绕不开这些。";
-"mock.community.commentLatest1.authorName" = "陈佳怡";
-"mock.community.commentLatest1.createdAt" = "刚刚";
-"mock.community.commentLatest1.content" = "请问是线下活动吗？需要提前报名吗？";
-"mock.community.topicSummary.techExchange" = "分享开发经验、项目实践与技术活动。";
-"mock.community.topicSummary.clubActivity" = "聚合校内社团招新、活动预告与经验交流。";
-"mock.community.topicSummary.studyHelp" = "课程答疑、复习资料共享与组队学习。";
-"mock.community.topicSummary.courseDiscussion" = "围绕课程内容、作业与考试安排交流。";
-"mock.community.topicSummary.campusEvent" = "校园赛事、讲座和线下活动的集中入口。";
-"mock.community.topicSummary.volunteer" = "志愿者招募、服务心得和第二课堂资讯。";
-"mock.community.topicSummary.studyAbroad" = "交换申请、语言考试与海外学习经验。";
-"mock.community.topicSummary.lecture" = "学术讲座、职业分享和专题活动汇总。";
-"mock.community.topicSummary.campusLife" = "食堂、宿舍、交通与日常生活信息分享。";
-"mock.community.topicSummary.canteen" = "食堂窗口测评、菜单推荐和营业调整。";
-"mock.community.topicSummary.announcement" = "校内设施维护、时间变更与官方提醒。";
-"mock.community.topicSummary.library" = "馆藏检索、借阅经验和自习空间动态。";
-"mock.community.topicSummary.default" = "校园社区话题讨论。";
-"mock.community.content.hot1" = "这次分享会会从 SwiftUI 页面组织、项目目录结构、接口层封装三个方面展开，也会结合真实校园产品的迭代经验，聊一聊学生项目如何做出完成度。活动后半段会留出时间做现场答疑，欢迎带着自己的代码和问题来。";
-"mock.community.content.hot2" = "最近数据库复习越看越乱，特别是事务隔离级别和关系代数部分，总觉得抓不住重点。想问问大家如果只有一周时间，应该先看教材、PPT 还是历年题？如果有整理好的笔记或者刷题路径，也想借鉴一下。";
-"mock.community.content.hot3" = "今年校园马拉松计划扩大路线范围，志愿者需要协助起终点秩序维护、赛道补给和完赛引导。报名后会统一培训，服务时长可计入志愿学分。";
-"mock.community.content.latest1" = "今晚英语角会邀请两位刚完成交换申请的学长学姐，重点分享语言成绩准备、文书时间线和院校选择逻辑。欢迎准备四六级后继续冲刺雅思托福的同学来听。";
-"mock.community.content.latest2" = "最近北区食堂新开的轻食窗口很火，想看看大家吃过之后的真实评价。尤其想知道鸡胸肉套餐的分量和排队速度，适不适合赶课间隙去买。";
-"mock.community.content.latest3" = "前几天很多同学反馈 3 楼插座接触不良，现在馆内维护已经完成。如果后续还有新问题，可以继续在本帖留言，方便集中反馈给图书馆老师。";
-"mock.community.content.default" = "这是一条来自校园社区的帖子详情内容，用于展示评论、标签和互动能力。";
 
 "delivery.title" = "快递代取";
 "delivery.loading" = "正在加载跑腿订单……";
 "delivery.noOrders" = "暂无订单";
 "delivery.noOrdersMessage" = "暂时没有可接的跑腿任务";
-"delivery.hall" = "跑腿大厅";
 "delivery.mine" = "我的";
 "delivery.publish" = "发布";
 "delivery.pickupDelivery" = "代取快递";
-"delivery.pickup" = "取";
-"delivery.deliver" = "送";
 "delivery.pickupSuffix" = "取件";
 "delivery.detailLoading" = "正在加载任务详情……";
 "delivery.detailLoadFailed" = "详情加载失败";
-"delivery.statusHeader" = "状态";
 "delivery.orderInfo" = "订单信息";
 "delivery.publisherLabel" = "发布者";
 "delivery.pickupLocation" = "取件地点";
@@ -874,10 +725,8 @@
 "delivery.published" = "跑腿任务已发布";
 "delivery.publishFailed" = "发布失败";
 "delivery.myDelivery" = "我的跑腿";
-"delivery.myOrders" = "我的订单";
 "delivery.publishedTab" = "发布";
 "delivery.acceptedTab" = "接单";
-"delivery.statusFilter" = "状态筛选";
 "delivery.noPublishedOrders" = "暂无我发布的订单";
 "delivery.noAcceptedOrders" = "暂无我接的订单";
 "delivery.emptyPublished" = "去发布一个新的跑腿任务";
@@ -965,18 +814,13 @@
 "dating.grade3" = "大三";
 "dating.grade4" = "大四";
 
-"messages.title" = "资讯信息";
-"messages.loading" = "正在加载资讯信息……";
+"messages.title" = "消息";
 "messages.newsSection" = "新闻";
 "messages.noNews" = "暂无新闻";
 "messages.systemNoticeSection" = "系统公告";
 "messages.noSystemNotice" = "暂无系统公告";
-"messages.interactionSection" = "互动消息";
-"messages.noInteraction" = "暂无互动消息";
-"messages.unreadCount" = "%d 未读";
 "messages.markAllRead" = "全部已读";
 "messages.more" = "更多";
-"messages.tapRetry" = "点击重试";
 "messages.systemNoticeLoading" = "正在加载系统公告……";
 "messages.noSystemNoticeEmpty" = "暂无系统公告";
 "messages.noSystemNoticeMessage" = "稍后再来查看最新公告";
@@ -984,8 +828,6 @@
 "messages.noInteractionEmpty" = "暂无互动消息";
 "messages.noInteractionMessage" = "新的互动消息会显示在这里";
 "messages.interactionTitle" = "互动消息";
-"messages.markAllReadButton" = "统一已读";
-"messages.loadFailed" = "加载资讯信息失败";
 "messages.newsLoadFailed" = "新闻加载失败";
 "messages.systemNoticeLoadFailed" = "系统公告加载失败";
 "messages.interactionLoadFailed" = "互动消息加载失败";
@@ -1094,7 +936,6 @@
 "secret.myEmpty" = "暂无发布的树洞";
 "secret.myEmptyMsg" = "去写下第一条匿名心情";
 "secret.publishTitle" = "发布树洞";
-"secret.modeLabel" = "模式";
 "secret.modeText" = "文字";
 "secret.modeVoice" = "语音";
 "secret.textPlaceholder" = "写下你想说的话";
@@ -1128,9 +969,6 @@
 "photograph.publish" = "发布";
 "photograph.loading" = "正在加载摄影作品……";
 "photograph.all" = "全部";
-"photograph.filterCategory" = "分类筛选";
-"photograph.emptyTitle" = "当前分类下还没有发布作品";
-"photograph.emptyMessage" = "当前分类下还没有内容，去发布第一张校园照片";
 "photograph.loadFailed" = "加载失败";
 "photograph.like" = "点赞";
 "photograph.liked" = "已点赞";
@@ -1140,10 +978,7 @@
 "photograph.detailTitle" = "作品详情";
 "photograph.detailLoading" = "正在加载作品详情……";
 "photograph.detailLoadFailed" = "详情加载失败";
-"photograph.infoSection" = "作品信息";
 "photograph.category" = "分类";
-"photograph.content" = "内容";
-"photograph.interactionStatus" = "互动状态";
 "photograph.noComments" = "暂无评论";
 "photograph.beFirstComment" = "来做第一位评论的同学";
 "photograph.commentPlaceholder" = "写下你的评论";
@@ -1167,7 +1002,6 @@
 "photograph.photoSection" = "照片";
 "photograph.titleField" = "标题";
 "photograph.descriptionField" = "想说的话（选填）";
-"photograph.submit" = "提交";
 "photograph.submitting" = "提交中……";
 
 // MARK: - Datacenter
@@ -1190,14 +1024,12 @@
 "dataCenter.avgFee" = "平均电费";
 "dataCenter.queryResult" = "查询结果";
 "dataCenter.ypLoading" = "正在加载校园黄页……";
-"dataCenter.department" = "部门单位";
 "dataCenter.campus" = "校区";
 "dataCenter.address" = "地址";
 "dataCenter.phone" = "电话";
 "dataCenter.mainPhone" = "主要电话";
 "dataCenter.backupPhone" = "备用电话";
 "dataCenter.otherContact" = "其他联系方式";
-"dataCenter.ypDetail" = "黄页详情";
 "dataCenter.done" = "完成";
 "dataCenter.call" = "打电话";
 "dataCenter.sms" = "发短信";
@@ -1210,7 +1042,6 @@
 "graduateExam.examNumber" = "准考证号";
 "graduateExam.idNumber" = "证件号码";
 "graduateExam.query" = "查询成绩";
-"graduateExam.queryInfo" = "查询信息";
 "graduateExam.querying" = "正在查询考研成绩……";
 "graduateExam.result" = "查询结果";
 "graduateExam.regNumber" = "报名号";
@@ -1222,41 +1053,6 @@
 "graduateExam.openAltEntry" = "打开研招网备用入口";
 "graduateExam.title" = "考研查询";
 
-// MARK: - Collection
-"collection.searchPlaceholder" = "搜索馆藏书名、作者";
-"collection.query" = "查询";
-"collection.catalogSearch" = "馆藏检索";
-"collection.myBorrow" = "我的借阅";
-"collection.borrowService" = "借阅服务";
-"collection.searching" = "正在查询馆藏……";
-"collection.noResult" = "暂无检索结果";
-"collection.searchHint" = "输入书名、作者后开始查询";
-"collection.searchResult" = "检索结果";
-"collection.library" = "图书馆";
-"collection.detailLoading" = "正在加载详情……";
-"collection.libPassword" = "图书馆密码";
-"collection.enterPassword" = "请输入图书馆密码";
-"collection.refreshBorrow" = "刷新借阅记录";
-"collection.queryBorrow" = "查询借阅记录";
-"collection.borrowHint" = "我的借阅需要先输入图书馆密码查询，续借时会再次校验密码。";
-"collection.borrowLoading" = "正在加载借阅记录……";
-"collection.notQueried" = "还没有开始查询";
-"collection.borrowEmptyHint" = "输入图书馆密码后即可查看当前借阅记录";
-"collection.noBorrow" = "暂无借阅记录";
-"collection.noBorrowMsg" = "当前没有可展示的借阅记录";
-"collection.renew" = "续借";
-"collection.borrowList" = "借阅列表";
-"collection.notice" = "提示";
-"collection.understood" = "知道了";
-"collection.subjectTheme" = "主题词：";
-"collection.classification" = "分类号：";
-"collection.bookInfo" = "书目信息";
-"collection.callNumber" = "索书号：";
-"collection.distribution" = "馆藏分布";
-"collection.detailTitle" = "馆藏详情";
-"collection.borrowLabel" = "借阅：";
-"collection.returnLabel" = "应还：";
-"collection.renewCount" = "续借：";
 // MARK: - Grade
 "grade.currentYearUnavailable" = "当前学年暂不可查询";
 "grade.loading" = "正在加载成绩……";
@@ -1266,7 +1062,6 @@
 "grade.academicYear" = "学年";
 "grade.semester" = "学期";
 "grade.gpa" = "绩点";
-"grade.courseCount" = "课程数";
 "grade.noGrade" = "当前学期暂无成绩";
 "grade.credit" = " 学分";
 
@@ -1292,10 +1087,8 @@
 "profile.tapToSet" = "点击设置";
 "profile.usernameLabel" = "用户名：";
 "profile.ipAreaLabel" = "IP 属地：";
-"profile.accountFunctions" = "账号功能";
 "profile.privacySettings" = "隐私设置";
 "profile.loginRecord" = "登录记录";
-"profile.moreServices" = "更多服务";
 "profile.helpFeedback" = "帮助与反馈";
 "profile.nickname" = "昵称";
 "profile.birthday" = "生日";
@@ -1315,7 +1108,6 @@
 "profile.selectCountry" = "选择国家 / 地区";
 "profile.selectHometown" = "选择家乡";
 "profile.noLocationData" = "暂无地区数据";
-"profile.locationRetry" = "请稍后重试";
 "profile.regionPicker" = "国家 / 地区";
 "profile.statePicker" = "省 / 州";
 "profile.cityPicker" = "城市";
@@ -1330,7 +1122,6 @@
 "news.emptyTitle" = "暂无新闻";
 "news.emptyMsg" = "当前没有可展示的资讯内容";
 "news.title" = "新闻";
-"news.retry" = "点击重试";
 "news.openOriginal" = "打开原文链接";
 "news.loadFailed" = "新闻加载失败";
 
@@ -1356,7 +1147,6 @@
 "bindPhone.code" = "验证码";
 "bindPhone.codePlaceholder" = "请输入短信验证码";
 "bindPhone.getCode" = "获取验证码";
-"bindPhone.retryIn" = "s 后重试";
 "bindPhone.bind" = "绑定手机号";
 "bindPhone.unbind" = "解绑手机号";
 "bindPhone.confirmUnbind" = "确认解绑手机号？";
@@ -1433,13 +1223,6 @@
 "dataCenter.invalidStudentID" = "请输入正确的学号（11位数字）";
 "dataCenter.electricFailed" = "电费查询失败";
 "dataCenter.yellowPageFailed" = "黄页加载失败";
-"collection.keywordEmpty" = "请输入检索关键词";
-"collection.searchFailed" = "馆藏检索失败";
-"collection.detailFailed" = "馆藏详情加载失败";
-"collection.passwordEmpty" = "请输入图书馆密码";
-"collection.borrowFailed" = "借阅信息加载失败";
-"collection.renewSuccess" = "已提交续借请求";
-"collection.renewFailed" = "续借失败";
 "grade.loadFailed" = "成绩加载失败";
 "grade.year.freshman" = "大一";
 "grade.year.sophomore" = "大二";
@@ -1553,8 +1336,6 @@
 "news.notFound" = "新闻不存在";
 "secret.voiceEmpty" = "语音内容不能为空";
 "secret.notFound" = "内容不存在";
-"collection.invalidPassword" = "图书馆密码不正确";
-"collection.renewNotFound" = "未找到可续借记录";
 "messages.announcementNotFound" = "公告不存在";
 "downloadData.state.idle" = "未开始";
 "downloadData.state.exporting" = "正在导出";
@@ -1678,21 +1459,6 @@
 "secret.state.published" = "已发布";
 "secret.voicePostTitle" = "语音树洞";
 "secret.voiceSummary" = "点击进入详情播放语音内容";
-"collection.fallback.untitled" = "未命名馆藏";
-"collection.fallback.author" = "作者暂缺";
-"collection.fallback.publisher" = "出版社暂缺";
-"collection.fallback.detailTitle" = "馆藏详情";
-"collection.fallback.principal" = "无责任者信息";
-"collection.fallback.price" = "价格暂缺";
-"collection.fallback.description" = "暂无馆藏描述";
-"collection.fallback.subject" = "暂无主题词";
-"collection.fallback.classification" = "暂无分类号";
-"collection.fallback.location" = "馆藏位置待补充";
-"collection.fallback.callNumber" = "索书号暂缺";
-"collection.fallback.state" = "状态未知";
-"collection.fallback.unknownBook" = "未知图书";
-"collection.fallback.borrowDate" = "借阅时间未知";
-"collection.fallback.returnDate" = "归还时间未知";
 "dataCenter.fallback.building" = "宿舍楼";
 "dataCenter.fallback.department" = "学院暂缺";
 "dataCenter.fallback.yellowPageCategory" = "黄页分类";
@@ -1790,7 +1556,6 @@
 "social.profile.title" = "用户主页";
 "social.profile.loading" = "正在加载主页……";
 "social.profile.loadFailed" = "加载用户主页失败";
-"social.stats.title" = "关注与好友";
 "social.relationship.following" = "关注";
 "social.relationship.followers" = "粉丝";
 "social.relationship.friends" = "好友";
@@ -1823,7 +1588,6 @@
 "social.dmPolicy.updateFailed" = "更新私信设置失败";
 "social.dmPolicy.updateSuccess" = "私信设置已更新";
 "social.conversations.title" = "私信";
-"social.conversations.entryHint" = "查看会话、发送私信，并管理未读状态。";
 "social.conversations.empty" = "暂无私信会话";
 "social.conversations.noMessage" = "暂无消息";
 "social.conversations.loadFailed" = "加载私信会话失败";
@@ -1857,37 +1621,20 @@
 "social.error.invalidRequest" = "请求无效";
 "social.error.clientMessageConflict" = "消息冲突，请刷新后重试";
 "social.error.rateLimited" = "操作过于频繁，请稍后再试";
-"home.commonServices" = "常用服务";
 "home.allFunctions" = "全部功能";
 "home.scheduleAction" = "查看课表";
 "home.weekUnknown.title" = "无法显示今天的课程";
 "home.weekUnknown.message" = "你的学校当前教学周未知。课程表中列出了全部周次的课程。";
-"home.greeting.named" = "你好，%@";
-"home.greeting.default" = "岭南书声，今日开启";
-"home.editorial.subtitle" = "广东第二师范学院 · 校园手账";
-"home.footer.colophon" = "立德树人 · 格物致知";
 /* Home and timetable redesign */
 "home.schedule.headline.none" = "今天没有课";
 "home.schedule.headline.one" = "今天 1 节课，第一节在%@";
 "home.schedule.headline.oneNoRoom" = "今天 1 节课";
 "home.schedule.headline.many" = "今天 %d 节课，第一节在%@";
 "home.schedule.headline.manyNoRoom" = "今天 %d 节课";
-"schedule.section.unit" = "节";
 "schedule.room.fallback" = "教室";
 "schedule.firstOfDay" = "今天第一节";
-"schedule.weekRuler.accessibility" = "第 %d 周，共 20 周";
-"schedule.teachingWeek" = "教学周";
 
-/* Mobile design v4 — Home & Login */
-"home.greeting.morning" = "早上好";
-"home.greeting.afternoon" = "下午好";
-"home.greeting.evening" = "晚上好";
-"home.greeting.courses.none" = "今日无课";
-"home.greeting.courses.one" = "今日有 1 节课";
-"home.greeting.courses.count" = "今日有 %d 节课";
-"home.greeting.namedWithCourses" = "%@，%@。%@。";
-"home.greeting.unnamedWithCourses" = "%@。%@。";
-"home.greeting.namedOnly" = "%@，%@。";
+/* Home & Login */
 "home.firstClassTitle" = "今日第一节";
 "home.firstClass.section" = "第 %@ 节";
 "home.remainingCourses" = "其余课程";
@@ -1898,17 +1645,14 @@
 "home.todoCount" = "%d 项";
 "home.todoDelivery" = "快递代取";
 "home.todoDeliveryMeta" = "%d 单待完成";
-"home.todoTagDelivery" = "代取";
 "home.todoInteraction" = "互动消息";
 "home.todoUnread" = "%d 条未读";
-"home.todoTagMessage" = "消息";
 "home.todoService" = "服务通知";
 "home.todoAnnouncements" = "通知公告";
-"home.todoTagNotice" = "公告";
 "home.todoLoading" = "正在加载待办事项";
 "login.brandName" = "广东二师助手";
 "login.brandSubtitle" = "校园服务 · 课表 · 成绩 · 生活";
-/* Mobile design v4 — Study, PE guide & Next Class */
+/* Study, PE guide & Next Class */
 "feature.pe" = "体测成绩";
 "homeEntry.pe.subtitle" = "在微信中打开学校体测系统查看成绩";
 "home.nextClassTitle" = "下一节课";
@@ -1926,14 +1670,11 @@
 "grade.summaryMeta" = "%@ 学分 · %d 门课程";
 "cet.eyebrow" = "全国大学英语四、六级考试";
 "graduateExam.eyebrow" = "全国硕士研究生招生考试";
-"evaluate.eyebrow" = "教务系统评教";
 "spare.eyebrow" = "按校区、教室类型与时间筛选";
 "spare.resultCount" = "共 %d 间";
 "spare.statusFree" = "空闲";
-"library.eyebrow" = "馆藏检索 · 我的借阅";
 "library.searchResults" = "检索结果";
 "library.resultCount" = "%d 条";
-"pe.eyebrow" = "学校体测系统";
 "pe.title" = "体测成绩";
 "pe.headline" = "体测成绩由学校体测系统提供，需要在微信中打开。";
 "pe.instructions" = "使用微信扫描下方二维码，或复制链接后在微信中打开。";
@@ -1943,8 +1684,7 @@
 "pe.copiedToast" = "链接已复制";
 "pe.footnote" = "该页面由第三方系统提供，登录时需要微信授权。";
 
-/* Mobile design v4 — All Features & Life Services */
-"home.allFunctions.eyebrow" = "学业 · 生活服务 · 校园社交";
+/* All features & Life Services */
 "home.allFunctions.searchPlaceholder" = "搜索功能";
 "home.allFunctions.emptyTitle" = "没有找到“%@”";
 "home.allFunctions.emptyMessage" = "换个关键词试试，或清空搜索条件查看全部功能。";
@@ -1952,9 +1692,6 @@
 "home.section.study" = "学业";
 "home.section.lifeServices" = "生活服务";
 "home.section.campusSocial" = "校园社交";
-"card.eyebrow" = "余额 · 消费 · 挂失";
-"dataCenter.eyebrow" = "宿舍电费 · 校园黄页";
-"dataCenter.electric.eyebrow" = "宿舍用电";
 "dataCenter.yellowPage.eyebrow" = "校园常用部门电话";
 "dataCenter.yellowPage.searchPlaceholder" = "搜索部门、校区或电话";
 "dataCenter.yellowPage.allCategories" = "全部";
@@ -1962,10 +1699,8 @@
 "dataCenter.yellowPage.emptyMessage" = "换个关键词或切换分类试试。";
 "dataCenter.copy" = "复制";
 "dataCenter.copiedToast" = "已复制到剪贴板";
-"delivery.eyebrow" = "代取 · 接单 · 发布";
 
-/* Mobile design v4 — Marketplace & Lost and Found */
-"marketplace.eyebrow" = "图书教材 · 数码 · 校园代步 · 生活娱乐";
+/* Marketplace & Lost and Found */
 "marketplace.emptyFilteredTitle" = "没有找到相关商品";
 "marketplace.emptyFilteredMessage" = "换个关键词或切换分类试试，也可以清除筛选查看全部商品。";
 "marketplace.copyContact" = "联系卖家";
@@ -1976,7 +1711,6 @@
 "marketplace.imagePreview" = "图片预览";
 "marketplace.pricePlaceholder" = "例如：35";
 "marketplace.formHint" = "请如实填写商品成色、交易地点与联系方式，方便同学当面交易。";
-"lostFound.eyebrow" = "寻物启事 · 失物招领";
 "lostFound.filter.all" = "全部";
 "lostFound.filter.allItems" = "全部物品";
 "lostFound.searchPlaceholder" = "搜索物品名称、地点或描述";
@@ -1993,24 +1727,15 @@
 "common.loadingMore" = "正在加载更多……";
 "common.noMore" = "没有更多了";
 "common.imagePreview" = "图片预览";
-"topic.eyebrow" = "校园话题 · 搜索 · 讨论";
 "topic.emptyFilteredTitle" = "没有找到相关话题";
 "topic.emptyFilteredMessage" = "换个关键词试试，也可以清除搜索查看全部话题。";
-"express.eyebrow" = "校园表白 · 互动留言 · 猜名字";
-"secret.eyebrow" = "匿名发布 · 只说给树听";
-"dating.eyebrow" = "女生区 · 男生区 · 室友推荐";
-"photograph.eyebrow" = "最美校园 · 最美生活";
-"messages.eyebrow" = "通知 · 互动 · 私信";
-"messages.tab.all" = "全部";
 "messages.tab.notices" = "通知";
 "messages.tab.interaction" = "互动";
 "messages.tab.directMessages" = "私信";
 "messages.announcementLoadFailed" = "加载公告详情失败";
-"settings.eyebrow" = "偏好 · 账号 · 数据";
 "settings.section.preferences" = "偏好";
 "settings.section.accountSecurity" = "账号与安全";
 "settings.section.data" = "数据";
-"appearance.eyebrow" = "主题 · 字号 · 语言";
 "social.blockList.emptyHint" = "你拉黑的用户会显示在这里";
 "localMode.entry.title" = "其他学校的同学？无需登录即可导入课表";
 "localMode.entry.subtitle" = "课表只保存在本机，不会创建账号。";
@@ -2033,7 +1758,6 @@
 "scheduleImport.title" = "导入课表";
 "scheduleImport.searchSubtitle" = "选择你的学校";
 "scheduleImport.searchHint" = "学校名称或首字母";
-"scheduleImport.searchClear" = "清除搜索";
 "scheduleImport.loading" = "正在加载学校列表";
 "scheduleImport.schoolCount" = "共 %d 所学校";
 "scheduleImport.emptyTitle" = "没有找到匹配的学校";

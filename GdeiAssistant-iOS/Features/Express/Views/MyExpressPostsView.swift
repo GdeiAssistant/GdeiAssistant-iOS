@@ -6,10 +6,7 @@ struct MyExpressPostsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
-                DSPageHeader(
-                    eyebrow: localizedString("express.title"),
-                    title: localizedString("express.mine")
-                )
+                DSPageHeader()
 
                 if let errorMessage = viewModel.myPostsErrorMessage, viewModel.myPostsDisplayState == .content {
                     DSInlineRetryBanner(message: errorMessage) {
@@ -22,12 +19,10 @@ struct MyExpressPostsView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
         .refreshable {
             await viewModel.loadMyPosts()
         }
-        .navigationTitle(LocalizedStringKey("express.mine"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("express.mine"), scene: .express)
         .task {
             await viewModel.loadMyPostsIfNeeded()
         }
@@ -38,20 +33,18 @@ struct MyExpressPostsView: View {
         switch viewModel.myPostsDisplayState {
         case .loading:
             DSLoadingView(text: localizedString("express.myPosts.loading"))
-                .frame(maxWidth: .infinity, minHeight: 260)
+                .frame(maxWidth: .infinity, minHeight: 200)
         case .error(let message):
             DSErrorStateView(message: message) {
                 Task { await viewModel.loadMyPosts() }
             }
-            .frame(maxWidth: .infinity, minHeight: 280)
+            .frame(maxWidth: .infinity, minHeight: 200)
         case .empty:
             DSEmptyStateView(
-                icon: "heart.slash",
-                category: .community,
                 title: localizedString("express.myPosts.emptyTitle"),
                 message: localizedString("express.myPosts.emptyMessage")
             )
-            .frame(maxWidth: .infinity, minHeight: 280)
+            .frame(maxWidth: .infinity, minHeight: 200)
         case .content:
             LazyVStack(alignment: .leading, spacing: DSSpacing.sm) {
                 ForEach(viewModel.myPosts) { post in

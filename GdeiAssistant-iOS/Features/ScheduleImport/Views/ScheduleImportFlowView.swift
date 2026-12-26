@@ -107,7 +107,6 @@ struct ScheduleImportFlowView: View {
         } else {
             NavigationStack {
                 stepContent
-                    .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .topBarLeading) {
                             leadingButton

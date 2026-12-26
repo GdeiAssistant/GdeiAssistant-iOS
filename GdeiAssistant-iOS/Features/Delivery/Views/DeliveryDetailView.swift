@@ -37,17 +37,20 @@ struct DeliveryDetailView: View {
     var body: some View {
         Group {
             if isLoading {
-                DSLoadingView(text: localizedString("delivery.detailLoading"))
+                DSScrollPage {
+                    DSLoadingView(text: localizedString("delivery.detailLoading"))
+                }
             } else if let errorMessage {
-                DSErrorStateView(message: errorMessage) {
-                    Task { await loadDetail() }
+                DSScrollPage {
+                    DSErrorStateView(message: errorMessage) {
+                        Task { await loadDetail() }
+                    }
                 }
             } else if let detail {
                 detailContent(detail)
             }
         }
-        .navigationTitle(localizedString("delivery.detailTitle"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("delivery.detailTitle"), scene: .delivery)
         .task {
             await loadDetail()
         }
@@ -56,10 +59,7 @@ struct DeliveryDetailView: View {
     private func detailContent(_ detail: DeliveryOrderDetail) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
-                DSPageHeader(
-                    eyebrow: detail.userRoleTitle,
-                    title: localizedString("delivery.pickupDelivery")
-                )
+                DSPageHeader()
 
                 statusHeroCard(detail)
                 orderInfoSection(detail)
@@ -73,7 +73,6 @@ struct DeliveryDetailView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
     }
 
     private func statusHeroCard(_ detail: DeliveryOrderDetail) -> some View {
@@ -86,7 +85,7 @@ struct DeliveryDetailView: View {
 
             HStack(alignment: .firstTextBaseline, spacing: DSSpacing.sm) {
                 Text(String(format: "\u{00A5}%.2f", detail.order.price))
-                    .font(DSTypography.keyNumberSerif(rewardSize, weight: .semibold))
+                    .font(DSTypography.keyNumberSerif(rewardSize))
                     .foregroundStyle(DSColor.kapok)
 
                 Spacer(minLength: DSSpacing.xs)
@@ -157,7 +156,7 @@ struct DeliveryDetailView: View {
                         : localizedString("delivery.acceptNow"),
                     isLoading: isSubmitting,
                     isDisabled: isSubmitting,
-                    cornerRadius: DSRadius.tile
+                    cornerRadius: DSRadius.card
                 ) {
                     Task { await accept(detail.order.orderID) }
                 }
@@ -170,7 +169,7 @@ struct DeliveryDetailView: View {
                         : localizedString("delivery.confirmComplete"),
                     isLoading: isSubmitting,
                     isDisabled: isSubmitting,
-                    cornerRadius: DSRadius.tile
+                    cornerRadius: DSRadius.card
                 ) {
                     confirmFinish = true
                 }

@@ -10,6 +10,8 @@ struct SocialUserSearchView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
+                DSPageHeader()
+
                 searchBar
 
                 if let bannerMessage = viewModel.errorMessage ?? viewModel.loadMoreErrorMessage, !viewModel.users.isEmpty {
@@ -26,22 +28,20 @@ struct SocialUserSearchView: View {
 
                 if viewModel.isLoading && viewModel.users.isEmpty {
                     DSLoadingView(text: localizedString("common.loading"))
-                        .frame(maxWidth: .infinity, minHeight: 240)
+                        .frame(maxWidth: .infinity, minHeight: 200)
                 } else if let errorMessage = viewModel.errorMessage, viewModel.users.isEmpty {
                     DSErrorStateView(message: errorMessage) {
                         Task { await viewModel.reload() }
                     }
-                    .frame(maxWidth: .infinity, minHeight: 260)
+                    .frame(maxWidth: .infinity, minHeight: 200)
                 } else if viewModel.users.isEmpty {
                     DSEmptyStateView(
-                        icon: "magnifyingglass",
-                        category: .noResults,
                         title: localizedString("social.search.empty"),
                         message: localizedString("social.search.emptyHint"),
                         actionTitle: viewModel.query.isEmpty ? nil : localizedString("home.allFunctions.clearSearch"),
                         action: viewModel.query.isEmpty ? nil : { Task { await viewModel.clearSearch() } }
                     )
-                    .frame(maxWidth: .infinity, minHeight: 260)
+                    .frame(maxWidth: .infinity, minHeight: 200)
                 } else {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         DSHairlineList(viewModel.users) { user in
@@ -78,51 +78,22 @@ struct SocialUserSearchView: View {
             .padding(.top, DSSpacing.sm)
             .padding(.bottom, DSSpacing.xxl)
         }
-        .dsScreenBackground()
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(localizedString("social.search.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("social.search.title"), scene: .people)
         .task {
             await viewModel.reload()
         }
     }
 
     private var searchBar: some View {
-        HStack(spacing: DSSpacing.xs) {
-            Image(systemName: "magnifyingglass")
-                .font(.subheadline)
-                .foregroundStyle(DSColor.subtitle)
-                .accessibilityHidden(true)
-
-            TextField(localizedString("social.search.placeholder"), text: $viewModel.query)
-                .textInputAutocapitalization(.never)
-                .disableAutocorrection(true)
-                .onChange(of: viewModel.query) { _, _ in
-                    viewModel.search()
-                }
-
-            if !viewModel.query.isEmpty {
-                Button {
-                    Task { await viewModel.clearSearch() }
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.subheadline)
-                        .foregroundStyle(DSColor.subtitle)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(localizedString("home.allFunctions.clearSearch"))
-            }
+        DSSearchField(
+            placeholder: localizedString("social.search.placeholder"),
+            text: $viewModel.query,
+            onClear: { Task { await viewModel.clearSearch() } }
+        )
+        .onChange(of: viewModel.query) { _, _ in
+            viewModel.search()
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .background(
-            DSColor.surface,
-            in: RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
-                .strokeBorder(DSColor.border, lineWidth: 1)
-        )
     }
 }
 
@@ -138,14 +109,20 @@ struct SocialPublicProfileView: View {
     var body: some View {
         Group {
             if viewModel.isLoading && viewModel.user == nil {
-                DSLoadingView(text: localizedString("social.profile.loading"))
+                DSScrollPage {
+                    DSLoadingView(text: localizedString("social.profile.loading"))
+                }
             } else if let errorMessage = viewModel.errorMessage, viewModel.user == nil {
-                DSErrorStateView(message: errorMessage) {
-                    Task { await viewModel.load() }
+                DSScrollPage {
+                    DSErrorStateView(message: errorMessage) {
+                        Task { await viewModel.load() }
+                    }
                 }
             } else if let user = viewModel.user {
                 ScrollView {
                     VStack(alignment: .leading, spacing: DSSpacing.md) {
+                        DSPageHeader()
+
                         DSFlatCard(horizontalPadding: 16, verticalPadding: 16, spacing: DSSpacing.sm) {
                             HStack(alignment: .center, spacing: 14) {
                                 SocialAvatarView(urlString: user.avatarURL, size: 64)
@@ -229,7 +206,7 @@ struct SocialPublicProfileView: View {
                                     .foregroundStyle(DSColor.kapok)
                                     .frame(maxWidth: .infinity, minHeight: 44)
                                     .overlay(
-                                        RoundedRectangle(cornerRadius: DSRadius.tile, style: .continuous)
+                                        DSRadius.cardShape
                                             .strokeBorder(DSColor.kapok, lineWidth: 1.5)
                                     )
                             }
@@ -241,11 +218,9 @@ struct SocialPublicProfileView: View {
                     .padding(.top, DSSpacing.sm)
                     .padding(.bottom, DSSpacing.xxl)
                 }
-                .dsScreenBackground()
             }
         }
-        .navigationTitle(localizedString("social.profile.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("social.profile.title"), scene: .people)
         .navigationDestination(item: $conversationRoute) { conversationID in
             ChatThreadView(
                 viewModel: container.makeChatThreadViewModel(conversationID: conversationID)
@@ -277,7 +252,7 @@ struct SocialPublicProfileView: View {
         } label: {
             VStack(spacing: 2) {
                 Text("\(value)")
-                    .font(DSTypography.keyNumberSerif(18, weight: .semibold))
+                    .font(DSTypography.keyNumberSerif(18))
                     .foregroundStyle(DSColor.title)
                 Text(title)
                     .font(.caption)
@@ -309,21 +284,27 @@ struct SocialRelationshipListView: View {
     var body: some View {
         Group {
             if viewModel.isLoading && viewModel.users.isEmpty {
-                DSLoadingView(text: localizedString("common.loading"))
+                DSScrollPage {
+                    DSLoadingView(text: localizedString("common.loading"))
+                }
             } else if let errorMessage = viewModel.errorMessage, viewModel.users.isEmpty {
-                DSErrorStateView(message: errorMessage) {
-                    Task { await viewModel.reload() }
+                DSScrollPage {
+                    DSErrorStateView(message: errorMessage) {
+                        Task { await viewModel.reload() }
+                    }
                 }
             } else if viewModel.users.isEmpty {
-                DSEmptyStateView(
-                    icon: "person.2",
-                    category: .community,
-                    title: localizedString("social.list.empty"),
-                    message: localizedString("social.list.emptyHint")
-                )
+                DSScrollPage {
+                    DSEmptyStateView(
+                        title: localizedString("social.list.empty"),
+                        message: localizedString("social.list.emptyHint")
+                    )
+                }
             } else {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: DSSpacing.sm) {
+                        DSPageHeader()
+
                         if let bannerMessage = viewModel.errorMessage ?? viewModel.loadMoreErrorMessage {
                             DSInlineRetryBanner(message: bannerMessage) {
                                 Task {
@@ -370,14 +351,12 @@ struct SocialRelationshipListView: View {
                     .padding(.top, DSSpacing.sm)
                     .padding(.bottom, DSSpacing.xxl)
                 }
-                .dsScreenBackground()
                 .refreshable {
                     await viewModel.reload()
                 }
             }
         }
-        .navigationTitle(viewModel.kind.title)
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: viewModel.kind.title, scene: .people)
         .task { await viewModel.reload() }
     }
 }

@@ -4,13 +4,11 @@ import XCTest
 @MainActor
 final class MessagesViewModelTests: XCTestCase {
     func testMessagesTabsShowTheirOwnSections() {
-        XCTAssertEqual(MessagesFilterTab.allCases, [.all, .notices, .interaction, .directMessages])
+        XCTAssertEqual(MessagesFilterTab.allCases, [.directMessages, .interaction, .notices])
         for tab in MessagesFilterTab.allCases {
             XCTAssertFalse(tab.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
-        // The view renders `tab.sections`, so dropping or swapping a section fails here.
-        XCTAssertEqual(MessagesFilterTab.all.sections, [.directMessages, .festival, .news, .systemNotices, .interaction])
-        XCTAssertEqual(MessagesFilterTab.notices.sections, [.festival, .news, .systemNotices])
+        XCTAssertEqual(MessagesFilterTab.notices.sections, [.festival, .systemNotices, .news])
         XCTAssertEqual(MessagesFilterTab.interaction.sections, [.interaction])
         XCTAssertEqual(MessagesFilterTab.directMessages.sections, [.directMessages])
     }
@@ -601,7 +599,9 @@ private final class MessagesPhase4StubRepository: MessagesRepository {
     func fetchAnnouncementDetail(id: String) async throws -> AnnouncementDetailItem {
         AnnouncementDetailItem(id: id, title: id, content: id, createdAt: "now")
     }
-
+    func fetchAnnouncementUnreadCount() async throws -> Int { 0 }
+    func markAnnouncementRead(id: String) async throws {}
+    func markAllAnnouncementsRead() async throws {}
     func fetchFestival() async throws -> Festival? { nil }
     func markNotificationRead(notificationID: String) async throws {
         if interactions.contains(where: { $0.id == notificationID && !$0.isRead }) {

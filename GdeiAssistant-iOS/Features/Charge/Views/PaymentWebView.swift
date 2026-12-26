@@ -46,10 +46,7 @@ struct PaymentWebView: View {
                 Spacer()
                 Text(order.localizedStatusLabel)
                     .font(.caption.weight(.medium))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
                     .foregroundStyle(order.statusTint)
-                    .background(order.statusBackground, in: Capsule())
             }
             Text(order.localizedStatusMessage)
                 .font(.caption)

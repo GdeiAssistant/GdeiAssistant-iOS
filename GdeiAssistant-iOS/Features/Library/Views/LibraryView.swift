@@ -10,10 +10,7 @@ struct LibraryView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
-                DSPageHeader(
-                    eyebrow: localizedString("library.eyebrow"),
-                    title: localizedString("library.title")
-                )
+                DSPageHeader()
 
                 searchBar
                 content
@@ -25,10 +22,8 @@ struct LibraryView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(LocalizedStringKey("library.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("library.title"), scene: .library)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink(LocalizedStringKey("library.myBorrow")) {
@@ -46,41 +41,11 @@ struct LibraryView: View {
     }
 
     private var searchBar: some View {
-        HStack(spacing: DSSpacing.xs) {
-            HStack(spacing: DSSpacing.xs) {
-                Image(systemName: "magnifyingglass")
-                    .font(.subheadline)
-                    .foregroundStyle(DSColor.subtitle)
-                    .accessibilityHidden(true)
-
-                TextField(LocalizedStringKey("library.searchPlaceholder"), text: $viewModel.keyword)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .submitLabel(.search)
-                    .onSubmit {
-                        Task { await viewModel.searchBooks() }
-                    }
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-            .frame(maxWidth: .infinity)
-            .background(
-                DSColor.surface,
-                in: RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
-                    .strokeBorder(DSColor.border, lineWidth: 1)
-            )
-
-            Button(LocalizedStringKey("library.search")) {
-                Task { await viewModel.searchBooks() }
-            }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.roundedRectangle(radius: DSRadius.field))
-            .tint(DSColor.primary)
-            .foregroundStyle(DSColor.onPrimary)
-        }
+        DSSearchField(
+            placeholder: localizedString("library.searchPlaceholder"),
+            text: $viewModel.keyword,
+            onSubmit: { Task { await viewModel.searchBooks() } }
+        )
     }
 
     @ViewBuilder
@@ -95,8 +60,6 @@ struct LibraryView: View {
             .frame(maxWidth: .infinity, minHeight: 200)
         } else if viewModel.books.isEmpty {
             DSEmptyStateView(
-                icon: "books.vertical",
-                category: .study,
                 title: localizedString("library.emptyTitle"),
                 message: localizedString("library.emptyMessage")
             )
@@ -210,14 +173,20 @@ struct LibraryBookDetailView: View {
     var body: some View {
         Group {
             if isLoading {
-                DSLoadingView(text: localizedString("library.detailLoading"))
+                DSScrollPage {
+                    DSLoadingView(text: localizedString("library.detailLoading"))
+                }
             } else if let errorMessage {
-                DSErrorStateView(message: errorMessage) {
-                    Task { await loadDetail() }
+                DSScrollPage {
+                    DSErrorStateView(message: errorMessage) {
+                        Task { await loadDetail() }
+                    }
                 }
             } else if let detail {
                 ScrollView {
                     VStack(alignment: .leading, spacing: DSSpacing.md) {
+                        DSPageHeader()
+
                         DSFlatCard(horizontalPadding: 18, verticalPadding: 16, spacing: DSSpacing.xs) {
                             Text(detail.title)
                                 .font(DSTypography.title2Serif)
@@ -249,11 +218,9 @@ struct LibraryBookDetailView: View {
                     .padding(.horizontal, DSSpacing.lg)
                     .padding(.vertical, DSSpacing.sm)
                 }
-                .background(DSColor.background.ignoresSafeArea())
             }
         }
-        .navigationTitle(LocalizedStringKey("library.detail.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("library.detail.title"), scene: .library)
         .task {
             await loadDetail()
         }

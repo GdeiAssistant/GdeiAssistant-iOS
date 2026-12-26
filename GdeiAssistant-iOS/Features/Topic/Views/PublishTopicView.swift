@@ -17,10 +17,7 @@ struct PublishTopicView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                DSPageHeader(
-                    eyebrow: localizedString("topic.title"),
-                    title: localizedString("topic.publishTitle")
-                )
+                DSPageHeader()
 
                 DSFieldBlock(label: localizedString("topic.topicTag")) {
                     TextField(localizedString("topic.topicTag"), text: $viewModel.topic)
@@ -45,7 +42,7 @@ struct PublishTopicView: View {
                         : localizedString("topic.submitBtn"),
                     isLoading: viewModel.submitState.isSubmitting,
                     isDisabled: viewModel.submitState.isSubmitting || !viewModel.isFormValid,
-                    cornerRadius: DSRadius.tile
+                    cornerRadius: DSRadius.card
                 ) {
                     Task { await submit() }
                 }
@@ -54,10 +51,8 @@ struct PublishTopicView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(localizedString("topic.publishTitle"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("topic.publishTitle"), scene: .topic)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(
@@ -123,7 +118,7 @@ struct PublishTopicView: View {
                             .foregroundStyle(DSColor.subtitle)
                             .frame(width: 80, height: 80)
                             .overlay(
-                                RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+                                DSRadius.controlShape
                                     .stroke(DSColor.border, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                             )
                         }
@@ -174,6 +169,6 @@ struct PublishTopicView: View {
         }
         .frame(width: 80, height: 80)
         .background(DSColor.surface)
-        .clipShape(RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous))
+        .clipShape(DSRadius.controlShape)
     }
 }
