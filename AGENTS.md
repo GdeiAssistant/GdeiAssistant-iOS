@@ -13,7 +13,7 @@ Swift / SwiftUI，Xcode 工程 `GdeiAssistant-iOS.xcodeproj`。
 - `GdeiAssistant-iOS/` — 应用源码，按 Feature 分目录。
 - `GdeiAssistant-iOSTests/` — 单元测试。
 - `GdeiAssistant-iOSUITests/` — UI 测试。
-- `Tools/` — `check_style.sh` 风格检查，`check_localization.py` 本地化检查，`build_simulator.sh` 模拟器构建，`make_chat_picker_photo.py` 与 `seed_chat_picker_photo.sh` 生成并导入 UI 测试用照片夹具。
+- `Tools/` — `check_style.sh` 风格检查，`check_localization.py` 本地化检查，`build_simulator.sh` 模拟器构建，`import_scenery.py` 导入风景素材，`make_chat_picker_photo.py` 与 `seed_chat_picker_photo.sh` 生成并导入 UI 测试用照片夹具。
 - `Configs/` — `Debug` / `Staging` / `Release` 的 `.xcconfig` 和合并进 Info.plist 的 `app-info.plist`（含 ATS 例外与课表导入镜像地址）。
 - `docs/` — 架构、设计和课表导入说明；`scripts/` 目前只有空的 Python 包标记，没有脚本。
 
