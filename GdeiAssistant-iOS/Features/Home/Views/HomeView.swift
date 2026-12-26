@@ -2,6 +2,8 @@ import SwiftUI
 import Combine
 
 struct HomeView: View {
+    private static let directoryID = "home.directory"
+
     @StateObject private var viewModel: HomeViewModel
     /// The overview that drives the tab badge; interaction lists opened here report read changes to it.
     private let messagesViewModel: MessagesViewModel
@@ -76,55 +78,64 @@ struct HomeView: View {
     }
 
     private var contentView: some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                HomeHero(date: viewModel.todayDate, week: viewModel.currentSchedule?.weekIndex, locale: locale)
-                    .onGeometryChange(for: CGFloat.self) { proxy in
-                        proxy.frame(in: .global).maxY
-                    } action: { bottom in
-                        let isGone = bottom <= statusBarBottom
-                        if isGone != isSceneryGone { isSceneryGone = isGone }
-                    }
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: 0) {
+                    HomeHero(date: viewModel.todayDate, week: viewModel.currentSchedule?.weekIndex, locale: locale)
+                        .onGeometryChange(for: CGFloat.self) { proxy in
+                            proxy.frame(in: .global).maxY
+                        } action: { bottom in
+                            let isGone = bottom <= statusBarBottom
+                            if isGone != isSceneryGone { isSceneryGone = isGone }
+                        }
 
-                VStack(alignment: .leading, spacing: DSSpacing.xl) {
-                    todayCard
+                    VStack(alignment: .leading, spacing: DSSpacing.xl) {
+                        todayCard
 
-                    if viewModel.isChecklistLoading || !viewModel.checklistItems.isEmpty {
-                        HomeChecklistSection(
-                            isLoading: viewModel.isChecklistLoading,
-                            items: viewModel.checklistItems,
-                            onSelect: { selectedChecklistRoute = $0 }
+                        if viewModel.isChecklistLoading || !viewModel.checklistItems.isEmpty {
+                            HomeChecklistSection(
+                                isLoading: viewModel.isChecklistLoading,
+                                items: viewModel.checklistItems,
+                                onSelect: { selectedChecklistRoute = $0 }
+                            )
+                        }
+
+                        HomeDirectory(
+                            sections: HomeEntryConfig.filteredSections(matching: searchText, school: viewModel.school),
+                            searchText: $searchText,
+                            onSelect: { selectedDestination = $0 }
                         )
+                        .id(Self.directoryID)
                     }
-
-                    HomeDirectory(
-                        sections: HomeEntryConfig.filteredSections(matching: searchText, school: viewModel.school),
-                        searchText: $searchText,
-                        onSelect: { selectedDestination = $0 }
-                    )
+                    .padding(.horizontal, DSSpacing.lg)
+                    .padding(.top, DSSpacing.xs)
+                    .padding(.bottom, DSSpacing.xxl)
+                    .frame(maxWidth: horizontalSizeClass == .regular ? 680 : .infinity)
                 }
-                .padding(.horizontal, DSSpacing.lg)
-                .padding(.top, DSSpacing.xs)
-                .padding(.bottom, DSSpacing.xxl)
-                .frame(maxWidth: horizontalSizeClass == .regular ? 680 : .infinity)
             }
-        }
-        .onGeometryChange(for: CGFloat.self) { proxy in
-            proxy.frame(in: .global).minY
-        } action: { top in
-            statusBarBottom = top
-        }
-        .overlay(alignment: .top) {
-            // Without a navigation bar, text would run behind the clock.
-            Color.clear
-                .frame(height: 0)
-                .background(DSColor.background, ignoresSafeAreaEdges: .top)
-                .opacity(isSceneryGone ? 1 : 0)
-        }
-        .background(DSColor.background.ignoresSafeArea())
-        .scrollDismissesKeyboard(.interactively)
-        .refreshable {
-            await viewModel.refresh()
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.frame(in: .global).minY
+            } action: { top in
+                statusBarBottom = top
+            }
+            .overlay(alignment: .top) {
+                // Without a navigation bar, text would run behind the clock.
+                Color.clear
+                    .frame(height: 0)
+                    .background(DSColor.background, ignoresSafeAreaEdges: .top)
+                    .opacity(isSceneryGone ? 1 : 0)
+            }
+            .background(DSColor.background.ignoresSafeArea())
+            .scrollDismissesKeyboard(.interactively)
+            .refreshable {
+                await viewModel.refresh()
+            }
+            .onChange(of: searchText) { previous, _ in
+                // The results would otherwise start behind the keyboard.
+                if previous.isEmpty {
+                    withAnimation { proxy.scrollTo(Self.directoryID, anchor: .top) }
+                }
+            }
         }
     }
 

@@ -117,7 +117,10 @@ final class MockUISmokeTests: XCTestCase {
         scrollToVisible(search, in: app)
         search.tap()
         search.typeText("电费")
-        XCTAssertTrue(app.buttons["home.entry.electricity"].waitForExistence(timeout: 5))
+        let result = app.buttons["home.entry.electricity"]
+        XCTAssertTrue(result.waitForExistence(timeout: 5))
+        waitForIdleContent()
+        XCTAssertTrue(result.isHittable, "The keyboard must not cover the results")
         waitForDisappearance(app.buttons["home.entry.grade"])
         attachScreenshot(app, name: "home-search")
     }
