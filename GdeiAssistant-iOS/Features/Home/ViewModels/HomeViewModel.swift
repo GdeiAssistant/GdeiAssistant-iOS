@@ -307,9 +307,7 @@ final class HomeViewModel: ObservableObject {
         }
     }
 
-    /// Only real pending work is listed. The client's message API exposes an
-    /// interaction unread count; service and announcement unread counts are not
-    /// available, so those rows stay hidden instead of guessing a number.
+    /// Only real pending work is listed; a source without a count keeps its row hidden.
     func loadChecklistIfNeeded() async {
         await refreshChecklist()
     }
@@ -355,6 +353,11 @@ final class HomeViewModel: ObservableObject {
             input.interactionUnread = unread
         }
         guard generation == checklistLoadGeneration, !Task.isCancelled else { return }
+        if let messagesRepository,
+           let unread = try? await messagesRepository.fetchAnnouncementUnreadCount() {
+            input.announcementUnread = unread
+        }
+        guard generation == checklistLoadGeneration, !Task.isCancelled else { return }
         checklistItems = HomeChecklist.items(input: input)
         checklistLoaded = true
     }
@@ -378,12 +381,12 @@ extension HomeViewModel {
         ).weekday(.wide).month(.wide).day())
     }
 
-    static func campusMonthDescription(on date: Date, locale: Locale) -> String {
+    static func campusDayDescription(on date: Date, locale: Locale) -> String {
         date.formatted(Date.FormatStyle(
             locale: locale,
             calendar: campusCalendar,
             timeZone: campusCalendar.timeZone
-        ).month(.wide))
+        ).month(.wide).day())
     }
 
     static func campusWeekdayDescription(on date: Date, locale: Locale) -> String {
@@ -392,51 +395,6 @@ extension HomeViewModel {
             calendar: campusCalendar,
             timeZone: campusCalendar.timeZone
         ).weekday(.wide))
-    }
-
-    static func greetingLine(
-        on date: Date,
-        displayName: String?,
-        courseCount: Int?,
-        calendar: Calendar = campusCalendar,
-        localize: (String) -> String = { localizedString($0) }
-    ) -> String {
-        let hour = calendar.component(.hour, from: date)
-        let salutationKey: String
-        switch hour {
-        case 5..<12:
-            salutationKey = "home.greeting.morning"
-        case 12..<18:
-            salutationKey = "home.greeting.afternoon"
-        default:
-            salutationKey = "home.greeting.evening"
-        }
-        let salutation = localize(salutationKey)
-        let trimmedName = displayName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-
-        let courseSummary: String?
-        if let courseCount {
-            if courseCount <= 0 {
-                courseSummary = localize("home.greeting.courses.none")
-            } else if courseCount == 1 {
-                courseSummary = localize("home.greeting.courses.one")
-            } else {
-                courseSummary = String(format: localize("home.greeting.courses.count"), courseCount)
-            }
-        } else {
-            courseSummary = nil
-        }
-
-        switch (trimmedName.isEmpty, courseSummary) {
-        case (false, let summary?):
-            return String(format: localize("home.greeting.namedWithCourses"), salutation, trimmedName, summary)
-        case (true, let summary?):
-            return String(format: localize("home.greeting.unnamedWithCourses"), salutation, summary)
-        case (false, nil):
-            return String(format: localize("home.greeting.namedOnly"), salutation, trimmedName)
-        case (true, nil):
-            return salutation
-        }
     }
 
     nonisolated static var campusCalendar: Calendar {

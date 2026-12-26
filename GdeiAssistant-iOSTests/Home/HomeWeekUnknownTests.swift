@@ -123,14 +123,6 @@ final class HomeWeekUnknownTests: XCTestCase {
         XCTAssertEqual(viewModel.currentSchedule?.weekIndex, 8)
     }
 
-    func testGreetingHasNoCourseCountWithoutASchedule() throws {
-        // HomeView passes a nil count while `currentSchedule` is nil (week unknown or failed).
-        let date = try monday()
-        let line = HomeViewModel.greetingLine(on: date, displayName: "Synthetic", courseCount: nil, localize: { $0 })
-        XCTAssertEqual(line, "home.greeting.namedOnly")
-        XCTAssertFalse(line.contains("home.greeting.courses"))
-    }
-
     func testStrictCurrentWeekRejectsWeekZeroWithTheTypedSignal() async throws {
         let repository = try makeRepository()
         WeekUnknownURLProtocol.body = allWeeksBody

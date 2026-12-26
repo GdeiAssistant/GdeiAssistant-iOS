@@ -34,17 +34,20 @@ struct SecretDetailView: View {
     var body: some View {
         Group {
             if isLoading {
-                DSLoadingView(text: localizedString("secret.detailLoading"))
+                DSScrollPage {
+                    DSLoadingView(text: localizedString("secret.detailLoading"))
+                }
             } else if let errorMessage {
-                DSErrorStateView(message: errorMessage) {
-                    Task { await loadDetail() }
+                DSScrollPage {
+                    DSErrorStateView(message: errorMessage) {
+                        Task { await loadDetail() }
+                    }
                 }
             } else if let detail {
                 detailContent(detail)
             }
         }
-        .navigationTitle(localizedString("secret.anonymousDetail"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("secret.anonymousDetail"), scene: .secret)
         .task {
             await loadDetail()
         }
@@ -53,6 +56,8 @@ struct SecretDetailView: View {
     private func detailContent(_ detail: SecretPostDetail) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
+                DSPageHeader()
+
                 if let notificationContextText {
                     DSTag(text: notificationContextText)
                 }
@@ -60,7 +65,7 @@ struct SecretDetailView: View {
                 themedDetailCard(detail)
 
                 if let actionErrorMessage {
-                    DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.field) {
+                    DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.control) {
                         Text(actionErrorMessage)
                             .font(.footnote)
                             .foregroundStyle(DSColor.danger)
@@ -72,7 +77,6 @@ struct SecretDetailView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.md)
         }
-        .background(DSColor.background.ignoresSafeArea())
         .scrollDismissesKeyboard(.interactively)
     }
 
@@ -95,7 +99,7 @@ struct SecretDetailView: View {
             }
 
             Text(detail.content)
-                .font(DSTypography.pullQuoteSerif)
+                .font(.body)
                 .foregroundStyle(theme.textColor)
                 .lineSpacing(6)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -146,7 +150,7 @@ struct SecretDetailView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             theme.background,
-            in: RoundedRectangle(cornerRadius: DSRadius.surfaceCard, style: .continuous)
+            in: DSRadius.cardShape
         )
     }
 
@@ -165,10 +169,10 @@ struct SecretDetailView: View {
                     .padding(.vertical, 12)
                     .background(
                         DSColor.surface,
-                        in: RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+                        in: DSRadius.controlShape
                     )
                     .overlay(
-                        RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+                        DSRadius.controlShape
                             .strokeBorder(DSColor.border, lineWidth: 1)
                     )
 
@@ -177,7 +181,7 @@ struct SecretDetailView: View {
                     variant: .primary,
                     isLoading: isSubmittingComment,
                     isDisabled: commentText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                    cornerRadius: DSRadius.field
+                    cornerRadius: DSRadius.control
                 ) {
                     Task { await submitComment() }
                 }

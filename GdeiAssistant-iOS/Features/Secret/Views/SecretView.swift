@@ -14,10 +14,7 @@ struct SecretView: View {
         ZStack(alignment: .bottomTrailing) {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.md) {
-                    DSPageHeader(
-                        eyebrow: localizedString("secret.eyebrow"),
-                        title: localizedString("secret.title")
-                    )
+                    DSPageHeader()
 
                     if let errorMessage = viewModel.errorMessage, viewModel.displayState == .content {
                         DSInlineRetryBanner(message: errorMessage) {
@@ -31,7 +28,6 @@ struct SecretView: View {
                 .padding(.top, DSSpacing.sm)
                 .padding(.bottom, 88)
             }
-            .background(DSColor.background.ignoresSafeArea())
             .refreshable {
                 await viewModel.refresh()
             }
@@ -44,8 +40,7 @@ struct SecretView: View {
                 isPublishPresented = true
             }
         }
-        .navigationTitle(localizedString("secret.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("secret.title"), scene: .secret)
         .navigationDestination(isPresented: $isPublishPresented) {
             PublishSecretView(
                 listViewModel: viewModel,
@@ -73,20 +68,18 @@ struct SecretView: View {
         switch viewModel.displayState {
         case .loading:
             DSLoadingView(text: localizedString("secret.loading"))
-                .frame(maxWidth: .infinity, minHeight: 260)
+                .frame(maxWidth: .infinity, minHeight: 200)
         case .error(let message):
             DSErrorStateView(message: message) {
                 Task { await viewModel.refresh() }
             }
-            .frame(maxWidth: .infinity, minHeight: 280)
+            .frame(maxWidth: .infinity, minHeight: 200)
         case .empty:
             DSEmptyStateView(
-                icon: "moon.stars",
-                category: .community,
                 title: localizedString("secret.emptyTitle"),
                 message: localizedString("secret.emptyMessage")
             )
-            .frame(maxWidth: .infinity, minHeight: 280)
+            .frame(maxWidth: .infinity, minHeight: 200)
         case .content:
             LazyVStack(alignment: .leading, spacing: DSSpacing.sm) {
                 ForEach(viewModel.posts) { post in
@@ -138,7 +131,7 @@ struct SecretPostCard: View {
                 .foregroundStyle(theme.textColor)
             } else {
                 Text(post.summary)
-                    .font(DSTypography.pullQuoteSerif)
+                    .font(.body)
                     .foregroundStyle(theme.textColor)
                     .lineSpacing(4)
                     .lineLimit(4)
@@ -162,7 +155,7 @@ struct SecretPostCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             theme.background,
-            in: RoundedRectangle(cornerRadius: DSRadius.tile, style: .continuous)
+            in: DSRadius.cardShape
         )
     }
 

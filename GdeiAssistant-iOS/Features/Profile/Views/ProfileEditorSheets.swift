@@ -253,8 +253,6 @@ struct ProfileLocationPickerSheet: View {
             Group {
                 if localizedRegions.isEmpty {
                     DSEmptyStateView(
-                        icon: "globe.asia.australia",
-                        category: .life,
                         title: localizedString("profile.noLocationData"),
                         message: localizedString("profile.emptyMsg")
                     )

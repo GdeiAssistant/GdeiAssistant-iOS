@@ -19,16 +19,15 @@ struct MarketplaceView: View {
         ZStack(alignment: .bottomTrailing) {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.md) {
-                    DSPageHeader(
-                        eyebrow: localizedString("marketplace.eyebrow"),
-                        title: AppDestination.marketplace.title
-                    )
+                    DSPageHeader()
 
                     searchBar
                     typeSelector
 
                     if let errorMessage = viewModel.errorMessage, viewModel.displayState == .content {
-                        inlineErrorBanner(message: errorMessage)
+                        DSInlineRetryBanner(message: errorMessage) {
+                            Task { await viewModel.refresh() }
+                        }
                     }
 
                     resultsContent
@@ -37,7 +36,6 @@ struct MarketplaceView: View {
                 .padding(.top, DSSpacing.sm)
                 .padding(.bottom, 88)
             }
-            .background(DSColor.background.ignoresSafeArea())
             .scrollDismissesKeyboard(.interactively)
             .refreshable {
                 await viewModel.refresh()
@@ -45,8 +43,7 @@ struct MarketplaceView: View {
 
             publishFloatingButton
         }
-        .navigationTitle(AppDestination.marketplace.title)
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: AppDestination.marketplace.title, scene: .marketplace)
         .navigationDestination(isPresented: $isPublishPresented) {
             PublishMarketplaceView(
                 listViewModel: viewModel,
@@ -67,42 +64,11 @@ struct MarketplaceView: View {
     }
 
     private var searchBar: some View {
-        HStack(spacing: DSSpacing.xs) {
-            Image(systemName: "magnifyingglass")
-                .font(.subheadline)
-                .foregroundStyle(DSColor.subtitle)
-                .accessibilityHidden(true)
-
-            TextField(localizedString("marketplace.search"), text: $viewModel.searchQuery)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .submitLabel(.search)
-                .onSubmit {
-                    Task { await viewModel.search() }
-                }
-
-            if !viewModel.searchQuery.isEmpty {
-                Button {
-                    Task { await viewModel.clearSearch() }
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.subheadline)
-                        .foregroundStyle(DSColor.subtitle)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(localizedString("home.allFunctions.clearSearch"))
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity)
-        .background(
-            DSColor.surface,
-            in: RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
-                .strokeBorder(DSColor.border, lineWidth: 1)
+        DSSearchField(
+            placeholder: localizedString("marketplace.search"),
+            text: $viewModel.searchQuery,
+            onSubmit: { Task { await viewModel.search() } },
+            onClear: { Task { await viewModel.clearSearch() } }
         )
     }
 
@@ -127,35 +93,10 @@ struct MarketplaceView: View {
 
     private func filterChip(title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title)
-                .font(.footnote.weight(isSelected ? .medium : .regular))
-                .foregroundStyle(isSelected ? DSColor.onPrimary : DSColor.subtitle)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(
-                    isSelected ? DSColor.primary : DSColor.surface,
-                    in: Capsule()
-                )
+            DSChoiceChip(title: title, isSelected: isSelected)
         }
         .buttonStyle(DSPressableButtonStyle())
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-
-    private func inlineErrorBanner(message: String) -> some View {
-        DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.field) {
-            HStack(spacing: DSSpacing.sm) {
-                Text(message)
-                    .font(.footnote)
-                    .foregroundStyle(DSColor.danger)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                Button(localizedString("common.retry")) {
-                    Task { await viewModel.refresh() }
-                }
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(DSColor.primary)
-            }
-        }
     }
 
     @ViewBuilder
@@ -163,31 +104,27 @@ struct MarketplaceView: View {
         switch viewModel.displayState {
         case .loading:
             DSLoadingView(text: localizedString("marketplace.loading"))
-                .frame(maxWidth: .infinity, minHeight: 260)
+                .frame(maxWidth: .infinity, minHeight: 200)
         case .error(let message):
             DSErrorStateView(message: message) {
                 Task { await viewModel.refresh() }
             }
-            .frame(maxWidth: .infinity, minHeight: 280)
+            .frame(maxWidth: .infinity, minHeight: 200)
         case .empty(let isFiltered):
             if isFiltered {
                 DSEmptyStateView(
-                    icon: "bag",
-                    category: .noResults,
                     title: localizedString("marketplace.emptyFilteredTitle"),
                     message: localizedString("marketplace.emptyFilteredMessage"),
                     actionTitle: localizedString("home.allFunctions.clearSearch"),
                     action: { Task { await viewModel.clearFilters() } }
                 )
-                .frame(maxWidth: .infinity, minHeight: 280)
+                .frame(maxWidth: .infinity, minHeight: 200)
             } else {
                 DSEmptyStateView(
-                    icon: "bag",
-                    category: .life,
                     title: localizedString("marketplace.emptyTitle"),
                     message: localizedString("marketplace.emptyMessage")
                 )
-                .frame(maxWidth: .infinity, minHeight: 280)
+                .frame(maxWidth: .infinity, minHeight: 200)
             }
         case .content:
             LazyVGrid(columns: gridColumns, spacing: 14) {
@@ -203,21 +140,12 @@ struct MarketplaceView: View {
     }
 
     private var publishFloatingButton: some View {
-        Button {
+        DSPublishFloatingButton(
+            accessibilityLabel: localizedString("marketplace.publish"),
+            accessibilityIdentifier: "marketplace.publishEntry"
+        ) {
             isPublishPresented = true
-        } label: {
-            Image(systemName: "plus")
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(DSColor.onPrimary)
-                .frame(width: 56, height: 56)
-                .background(DSColor.primary, in: Circle())
-                .shadow(color: Color.black.opacity(0.16), radius: 8, x: 0, y: 4)
         }
-        .buttonStyle(DSPressableButtonStyle())
-        .accessibilityLabel(localizedString("marketplace.publish"))
-        .accessibilityIdentifier("marketplace.publishEntry")
-        .padding(.trailing, DSSpacing.lg)
-        .padding(.bottom, DSSpacing.md)
     }
 }
 
@@ -248,7 +176,7 @@ private struct MarketplaceGridCard: View {
                         .lineLimit(1)
 
                     Text(String(format: "\u{00A5}%.2f", item.price))
-                        .font(DSTypography.keyNumberSerif(priceSize, weight: .semibold))
+                        .font(DSTypography.keyNumberSerif(priceSize))
                         .foregroundStyle(DSColor.kapok)
                         .lineLimit(1)
 
@@ -314,9 +242,6 @@ struct MarketplaceStatusPill: View {
         Text(state.title)
             .font(.caption.weight(.medium))
             .foregroundStyle(foreground)
-            .padding(.horizontal, 9)
-            .padding(.vertical, 3)
-            .background(background, in: Capsule())
     }
 
     private var foreground: Color {
@@ -327,17 +252,6 @@ struct MarketplaceStatusPill: View {
             return DSColor.subtitle
         case .offShelf, .systemDeleted:
             return DSColor.kapok
-        }
-    }
-
-    private var background: Color {
-        switch state {
-        case .selling:
-            return DSColor.primarySoft
-        case .sold, .unknown:
-            return DSColor.surface
-        case .offShelf, .systemDeleted:
-            return DSColor.kapokSoft
         }
     }
 }

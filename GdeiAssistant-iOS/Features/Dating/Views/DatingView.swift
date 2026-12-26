@@ -13,10 +13,7 @@ struct DatingView: View {
         ZStack(alignment: .bottomTrailing) {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.md) {
-                    DSPageHeader(
-                        eyebrow: localizedString("dating.eyebrow"),
-                        title: localizedString("dating.title")
-                    )
+                    DSPageHeader()
 
                     DSUnderlineTabs(
                         tabs: DatingArea.allCases,
@@ -36,7 +33,6 @@ struct DatingView: View {
                 .padding(.top, DSSpacing.sm)
                 .padding(.bottom, 88)
             }
-            .background(DSColor.background.ignoresSafeArea())
             .refreshable {
                 await viewModel.refresh()
             }
@@ -52,8 +48,7 @@ struct DatingView: View {
                 }
             }
         }
-        .navigationTitle(localizedString("dating.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("dating.title"), scene: .dating)
         .navigationDestination(isPresented: $isPublishPresented) {
             PublishDatingView(
                 listViewModel: viewModel,
@@ -87,20 +82,18 @@ struct DatingView: View {
         switch viewModel.displayState {
         case .loading:
             DSLoadingView(text: localizedString("dating.loading"))
-                .frame(maxWidth: .infinity, minHeight: 260)
+                .frame(maxWidth: .infinity, minHeight: 200)
         case .error(let message):
             DSErrorStateView(message: message) {
                 Task { await viewModel.refresh() }
             }
-            .frame(maxWidth: .infinity, minHeight: 280)
+            .frame(maxWidth: .infinity, minHeight: 200)
         case .empty:
             DSEmptyStateView(
-                icon: "person.3",
-                category: .community,
                 title: localizedString("dating.noProfiles"),
                 message: localizedString("dating.noProfilesMessage")
             )
-            .frame(maxWidth: .infinity, minHeight: 280)
+            .frame(maxWidth: .infinity, minHeight: 200)
         case .content:
             DSHairlineList(viewModel.profiles, showsBottomDivider: true) { profile in
                 NavigationLink {
@@ -146,9 +139,6 @@ private struct DatingProfileRow: View {
                         Text(profile.area.title)
                             .font(.caption2.weight(.medium))
                             .foregroundStyle(DSColor.primaryInk)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .background(DSColor.primarySoft, in: Capsule())
                     }
 
                     Text(profile.headline)

@@ -20,10 +20,7 @@ struct EditMarketplaceView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                DSPageHeader(
-                    eyebrow: AppDestination.marketplace.title,
-                    title: localizedString("marketplace.editTitle")
-                )
+                DSPageHeader()
 
                 itemInfoFields
                 contactFields
@@ -40,7 +37,7 @@ struct EditMarketplaceView: View {
                         : localizedString("marketplace.save"),
                     isLoading: viewModel.submitState.isSubmitting,
                     isDisabled: viewModel.submitState.isSubmitting || !viewModel.isFormValid,
-                    cornerRadius: DSRadius.tile
+                    cornerRadius: DSRadius.card
                 ) {
                     Task { await submit() }
                 }
@@ -49,10 +46,8 @@ struct EditMarketplaceView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(localizedString("marketplace.editTitle"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("marketplace.editTitle"), scene: .marketplace)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Button(localizedString("common.cancel")) {

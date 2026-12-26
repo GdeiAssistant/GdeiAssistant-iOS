@@ -25,7 +25,7 @@ extension Color {
     }
 }
 
-/// Shared GdeiAssistant Lingnan brand tokens (Light: Warm Paper, Dark: Nocturnal Ink).
+/// Roles of the generated palette shared by every client.
 enum DSColor {
     static let primary = Color(UIColor { trait in
         trait.userInterfaceStyle == .dark
@@ -45,23 +45,28 @@ enum DSColor {
             : UIColor(GeneratedDesignTokens.Light.primaryInk)
     })
 
-    /// Background tint inside knockout date glyphs (Light: primarySoft, Dark: deep jade band).
-    static let knockoutFill = Color(UIColor { trait in
-        trait.userInterfaceStyle == .dark
-            ? UIColor(GeneratedDesignTokens.Dark.band)
-            : UIColor(GeneratedDesignTokens.Light.primarySoft)
-    })
-
     static let onPrimary = Color(UIColor { trait in
         trait.userInterfaceStyle == .dark
             ? UIColor(GeneratedDesignTokens.Dark.onPrimary)
             : UIColor(GeneratedDesignTokens.Light.onPrimary)
     })
 
-    static let illustration = Color(UIColor { trait in
+    static let band = Color(UIColor { trait in
         trait.userInterfaceStyle == .dark
-            ? UIColor(GeneratedDesignTokens.Dark.illustration)
-            : UIColor(GeneratedDesignTokens.Light.illustration)
+            ? UIColor(GeneratedDesignTokens.Dark.band)
+            : UIColor(GeneratedDesignTokens.Light.band)
+    })
+
+    static let onBand = Color(UIColor { trait in
+        trait.userInterfaceStyle == .dark
+            ? UIColor(GeneratedDesignTokens.Dark.onBand)
+            : UIColor(GeneratedDesignTokens.Light.onBand)
+    })
+
+    static let onBandMuted = Color(UIColor { trait in
+        trait.userInterfaceStyle == .dark
+            ? UIColor(GeneratedDesignTokens.Dark.onBandMuted)
+            : UIColor(GeneratedDesignTokens.Light.onBandMuted)
     })
 
     static let kapok = Color(UIColor { trait in
@@ -137,10 +142,12 @@ enum DSColor {
     })
 
     /// Blends two dynamic colors in the current trait collection.
-    /// `ratio` is the amount of `other` mixed into `first` (0...1).
-    static func mix(_ first: Color, with other: Color, ratio: CGFloat) -> Color {
-        let clamped = min(max(ratio, 0), 1)
+    /// `ratio` is the amount of `other` mixed into `first` (0...1); `darkRatio` replaces it at night.
+    static func mix(_ first: Color, with other: Color, ratio: CGFloat, darkRatio: CGFloat? = nil) -> Color {
+        let lightAmount = min(max(ratio, 0), 1)
+        let darkAmount = min(max(darkRatio ?? ratio, 0), 1)
         return Color(UIColor { trait in
+            let clamped = trait.userInterfaceStyle == .dark ? darkAmount : lightAmount
             let firstColor = UIColor(first).resolvedColor(with: trait)
             let otherColor = UIColor(other).resolvedColor(with: trait)
             var firstRed: CGFloat = 0

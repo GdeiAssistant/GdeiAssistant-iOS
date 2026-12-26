@@ -18,7 +18,7 @@ struct NewsDetailView: View {
     @ScaledMetric(relativeTo: .title2) private var headlineSize: CGFloat = 23
 
     var body: some View {
-        ScrollView {
+        DSScrollPage {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
                 if let errorMessage {
                     DSInlineRetryBanner(message: errorMessage) {
@@ -28,7 +28,7 @@ struct NewsDetailView: View {
 
                 VStack(alignment: .leading, spacing: DSSpacing.xs) {
                     HStack(spacing: DSSpacing.xs) {
-                        Text("\(displayedSourceTitle) · \(displayedPublishDate)")
+                        Text(displayedPublishDate)
                             .font(.footnote)
                             .monospacedDigit()
                             .foregroundStyle(DSColor.subtitle)
@@ -40,7 +40,7 @@ struct NewsDetailView: View {
                     }
 
                     Text(displayedTitle)
-                        .font(DSTypography.serif(headlineSize, weight: .semibold))
+                        .font(DSTypography.serif(headlineSize))
                         .foregroundStyle(DSColor.title)
                         .lineSpacing(4)
                         .fixedSize(horizontal: false, vertical: true)
@@ -62,21 +62,16 @@ struct NewsDetailView: View {
                 DSHairlineDivider()
 
                 Text(displayedContent)
-                    .font(DSTypography.pullQuoteSerif)
+                    .font(.body)
                     .lineSpacing(8)
                     .foregroundStyle(DSColor.title)
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.horizontal, DSSpacing.lg)
-            .padding(.top, DSSpacing.sm)
-            .padding(.bottom, DSSpacing.xxl)
             .frame(maxWidth: 720, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
-        .dsScreenBackground()
-        .navigationTitle(displayedSourceTitle)
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: displayedSourceTitle, scene: .messages)
         .task {
             await loadDetail(force: false)
         }

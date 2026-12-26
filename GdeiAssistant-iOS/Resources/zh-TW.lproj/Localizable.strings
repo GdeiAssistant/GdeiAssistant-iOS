@@ -2,7 +2,6 @@
 "tab.info" = "訊息";
 "tab.profile" = "我的";
 
-"feature.community" = "發現";
 "feature.topic" = "話題";
 "feature.express" = "表白牆";
 "feature.delivery" = "快遞代取";
@@ -16,21 +15,14 @@
 "feature.spare" = "教室查詢";
 "feature.graduateExam" = "考研查詢";
 "feature.news" = "新聞";
-"feature.dataCenter" = "資料查詢";
 "feature.marketplace" = "二手交易";
 "feature.lostFound" = "失物招領";
 "feature.secret" = "樹洞";
 "feature.dating" = "賣室友";
 
-"home.campusServices" = "校園服務";
-"home.campusLife" = "校園生活";
-"home.campusServicesSubtitle" = "查成績、課表、四六級、圖書館、校園卡和常用查詢工具";
-"home.campusLifeSubtitle" = "二手交易、快遞代取、失物招領、樹洞、賣室友、表白牆、話題和校園攝影";
-
 "common.loading" = "載入中……";
 "common.retry" = "重試";
 "common.error" = "載入失敗";
-"common.noData" = "暫無資料";
 "common.confirm" = "確認";
 "common.cancel" = "取消";
 "common.save" = "儲存";
@@ -40,22 +32,12 @@
 "common.image" = "圖片";
 "common.more" = "更多";
 
-"profile.privacy" = "隱私權設定";
-"profile.loginRecords" = "登入紀錄";
 "profile.bindPhone" = "綁定手機";
 "profile.bindEmail" = "綁定電子郵件";
 "profile.deleteAccount" = "註銷帳號";
 "profile.downloadData" = "下載個人資料";
-"profile.feedback" = "說明與意見回饋";
-"profile.theme" = "主題色";
-"profile.language" = "語言";
 "profile.settings" = "設定";
 "profile.logout" = "登出";
-
-"info.news" = "新聞";
-"info.announcement" = "系統公告";
-"info.interaction" = "互動訊息";
-"info.markAllRead" = "全部已讀";
 
 "appearance.title" = "介面和外觀";
 "appearance.theme.label" = "主題";
@@ -83,12 +65,10 @@
 "settings.debugDataSource" = "資料來源設定";
 "settings.useMockData" = "使用本地示例資料";
 "settings.mockDataEnabled" = "開啟後將使用本地示例資料，便於離線預覽介面與流程。";
-"settings.mockDataDisabled" = "目前環境不允許切換資料來源。";
 "settings.reloadHint" = "切換已生效，部分頁面可能需要重新載入。";
 "settings.apiEnvironment" = "服務環境";
 "settings.apiEnvironmentLabel" = "服務環境";
 "settings.apiDebugHint" = "目前構建支援切換可用服務環境，用於檢視連線狀態與介面表現。";
-"settings.apiReleaseHint" = "目前環境不允許切換服務環境。";
 "settings.debugInfo" = "目前服務資訊";
 "settings.appInfo" = "應用程式資訊";
 "settings.iOSClient" = "iOS 客戶端";
@@ -109,7 +89,6 @@
 "spare.results" = "查詢結果";
 "spare.sectionSeating" = "節次：%@  座位：%@";
 
-"home.loading" = "正在載入首頁……";
 "home.title" = "首頁";
 
 "card.title" = "校園卡";
@@ -122,7 +101,6 @@
 "card.transactions" = "消費紀錄";
 "card.queryDate" = "查詢日期";
 "card.queryButton" = "查詢當天消費紀錄";
-"card.currentDate" = "目前查看：%@";
 "card.security" = "安全操作";
 "card.securityNote" = "掛失前需要輸入校園卡查詢密碼進行驗證。該密碼僅用於本次提交，不會寫入本地儲存。";
 "card.alreadyLost" = "已掛失";
@@ -151,16 +129,12 @@
 "charge.passwordLabel" = "身分驗證";
 "charge.passwordHint" = "帳號密碼";
 "charge.passwordEmpty" = "請輸入帳號密碼以確認儲值";
-"charge.amountEmpty" = "儲值金額不能為空";
 "charge.amountRange" = "儲值金額需在 1 到 500 元之間";
 "charge.submit" = "提交儲值";
 "charge.submitFailed" = "儲值請求提交失敗，請稍後重試";
 "charge.processing" = "正在提交儲值請求……";
-"charge.paymentTitle" = "支付寶付款";
 "charge.backToForm" = "返回填寫頁";
 "charge.loading" = "載入中……";
-"charge.errorNoPayment" = "伺服器未返回付款資訊";
-"charge.fallbackUser" = "校園卡使用者";
 "charge.order.statusTitle" = "儲值訂單狀態";
 "charge.order.recentTitle" = "近期儲值訂單";
 "charge.order.recentHint" = "查看最近提交的儲值請求狀態";
@@ -192,8 +166,6 @@
 "schedule.weekLabel" = "第 %d 週";
 "schedule.todayCourses" = "今日課程";
 "schedule.noCourses" = "今天沒有課程安排";
-"schedule.weeklyGrid" = "週課表";
-"schedule.fullList" = "完整課程列表";
 "schedule.selectBackground" = "選擇背景圖";
 "schedule.changeBackground" = "更換背景圖";
 "schedule.clearBackground" = "清除背景圖";
@@ -210,7 +182,6 @@
 "schedule.weekUnknown" = "目前週次未知";
 "schedule.weekRange" = "第 %@ 週";
 "schedule.stackedTitle" = "同一時段的其他課程";
-"schedule.sectionLocation" = "第 %d-%d 節 · %@";
 "schedule.weekday.mon" = "星期一";
 "schedule.weekday.tue" = "星期二";
 "schedule.weekday.wed" = "星期三";
@@ -241,7 +212,6 @@
 "cet.title" = "四六級查詢";
 "cet.alertTitle" = "提示";
 "cet.alertDismiss" = "知道了";
-"cet.queryInfo" = "查詢資訊";
 "cet.ticketNumber" = "准考證號";
 "cet.ticketPlaceholder" = "請輸入15位准考證號";
 "cet.candidateName" = "姓名";
@@ -255,7 +225,6 @@
 "cet.name" = "姓名";
 "cet.school" = "學校";
 "cet.level" = "級別";
-"cet.totalScore" = "總分";
 "cet.listening" = "聽力";
 "cet.reading" = "閱讀";
 "cet.writing" = "寫作";
@@ -298,7 +267,6 @@
 "lostFound.confirmMarkFoundBtn" = "確認已找回";
 "lostFound.itemCompleted" = "該資訊已完成找回，不再展示在大廳列表。";
 "lostFound.publishTitle" = "發布資訊";
-"lostFound.searchType" = "尋找類型";
 "lostFound.itemCategory" = "物品分類";
 "lostFound.itemName" = "物品名稱";
 "lostFound.itemDescription" = "物品描述（100字內）";
@@ -364,7 +332,8 @@
 "homeEntry.spare.subtitle" = "看看現在還有哪些空教室";
 "homeEntry.library.subtitle" = "搜館藏、看借閱、辦續借都在這裡";
 "homeEntry.card.subtitle" = "查餘額、查消費、辦掛失";
-"homeEntry.dataCenter.subtitle" = "查電費，也能找校內常用電話";
+"homeEntry.electricity.subtitle" = "查宿舍電費";
+"homeEntry.yellowPage.subtitle" = "查校內常用電話";
 "homeEntry.evaluate.subtitle" = "需要評教時直接來這裡完成";
 "homeEntry.marketplace.subtitle" = "閒置物品轉讓，便宜淘點實用好物";
 "homeEntry.delivery.subtitle" = "發跑腿需求，也能順手接單賺點零花";
@@ -557,7 +526,6 @@
 "express.detail.like" = "按讚";
 "express.detail.guessPlaceholder" = "輸入你猜的名字";
 "express.detail.guessButton" = "猜一猜";
-"express.detail.bodySection" = "正文";
 "express.detail.commentPlaceholder" = "寫下你的留言";
 "express.detail.submitting" = "送出中……";
 "express.detail.sendComment" = "傳送留言";
@@ -590,13 +558,11 @@
 "express.publish.contentSection" = "內容";
 "express.publish.submitting" = "送出中……";
 "express.publish.submit" = "送出";
-"express.detailLoading" = "正在載入詳情……";
 
 // MARK: - Library
 "library.title" = "圖書館";
 "library.myBorrow" = "我的借閱";
 "library.searchPlaceholder" = "搜尋書名 / 作者";
-"library.search" = "搜尋";
 "library.loading" = "正在檢索圖書……";
 "library.emptyTitle" = "暫無符合圖書";
 "library.emptyMessage" = "換個關鍵字試試";
@@ -657,44 +623,6 @@
 "library.vm.renewSuccess" = "續借申請已送出";
 "library.vm.renewFailed" = "續借失敗";
 
-// MARK: - Community
-"community.sort" = "排序";
-"community.sort.hot" = "熱門";
-"community.sort.latest" = "最新";
-"community.anonymousStudent" = "匿名同學";
-"community.anonymousUser" = "匿名使用者";
-"community.feed.loading" = "正在載入發現頁內容……";
-"community.feed.emptyTitle" = "暫無貼文";
-"community.feed.emptyMessage" = "試試切換排序或稍後重新整理";
-"community.vm.feedLoadFailed" = "載入發現頁內容失敗";
-"community.topicFeed.defaultTitle" = "話題";
-"community.topicFeed.loading" = "正在載入話題內容……";
-"community.topicFeed.emptyTitle" = "暫無相關貼文";
-"community.topicFeed.emptyMessage" = "換個排序試試";
-"community.vm.topicLoadFailed" = "話題載入失敗";
-"community.postDetail.title" = "貼文詳情";
-"community.postDetail.loading" = "正在載入貼文詳情……";
-"community.postDetail.emptyTitle" = "暫無貼文詳情";
-"community.postDetail.emptyMessage" = "請稍後重試";
-"community.postDetail.commentsSection" = "留言區";
-"community.postDetail.noComments" = "還沒有留言，歡迎搶先發言。";
-"community.postDetail.commentPlaceholder" = "寫下你的留言……";
-"community.postDetail.send" = "傳送";
-"community.vm.postDetailLoadFailed" = "貼文詳情載入失敗";
-"community.vm.enterComment" = "請輸入留言內容";
-"community.vm.commentFailed" = "留言傳送失敗";
-"community.vm.likeFailed" = "按讚操作失敗";
-"community.mapper.topicSummary" = "按關鍵字查看校園討論";
-"community.mapper.campusStudent" = "校園同學";
-"community.mapper.justNow" = "剛剛";
-"community.mapper.topicKeywordSummary" = "按關鍵字彙聚校園話題與相關討論";
-"community.mapper.campusTopic" = "校園話題";
-"community.mapper.noContent" = "暫無內容";
-"community.mapper.campusHot" = "校園熱議";
-"community.mapper.campusUpdate" = "校園動態";
-"community.mapper.genderMale" = "男生";
-"community.mapper.genderFemale" = "女生";
-"community.mapper.genderSecret" = "保密";
 
 // MARK: - Mock Express Seed Data
 "mock.express.post1.nickname" = "橘子汽水";
@@ -738,78 +666,6 @@
 "mock.library.borrow.renewedOnce" = "已續借一次";
 "mock.library.borrow.borrowing" = "借閱中";
 
-// MARK: - Mock Community Seed Data
-"mock.community.postNotFound" = "帖子不存在或已被刪除";
-"mock.community.emptyComment" = "評論內容不能為空";
-"mock.community.justNow" = "剛剛";
-"mock.community.hot1.authorName" = "電腦協會";
-"mock.community.hot1.createdAt" = "10分鐘前";
-"mock.community.hot1.title" = "下週三晚開設 iOS 入門分享會，歡迎旁聽";
-"mock.community.hot1.summary" = "本次分享涵蓋 SwiftUI 基礎、專案結構設計和履歷專案打磨，活動結束後開放問答。";
-"mock.community.hot2.authorName" = "匿名同學";
-"mock.community.hot2.createdAt" = "35分鐘前";
-"mock.community.hot2.title" = "求推薦資料庫課程複習路徑";
-"mock.community.hot2.summary" = "基礎一般，時間只有一週，想先抓重點知識和常考題型，有同學願意分享筆記嗎？";
-"mock.community.hot3.authorName" = "校學生會";
-"mock.community.hot3.createdAt" = "1小時前";
-"mock.community.hot3.title" = "校園馬拉松志工報名開始";
-"mock.community.hot3.summary" = "志工時數可認定第二課堂學分，崗位包含賽道引導、物資發放、醫療協助。";
-"mock.community.latest1.authorName" = "英語角負責人";
-"mock.community.latest1.createdAt" = "剛剛";
-"mock.community.latest1.title" = "今晚英語角主題：海外交換申請經驗";
-"mock.community.latest1.summary" = "歡迎有申請計畫的同學來交流選校策略、文書準備和時間線安排。";
-"mock.community.latest2.authorName" = "匿名同學";
-"mock.community.latest2.createdAt" = "5分鐘前";
-"mock.community.latest2.title" = "北區餐廳二樓新品測評，有人去試了嗎？";
-"mock.community.latest2.summary" = "聽說新增了輕食窗口，想知道性價比和排隊情況，準備明天去看看。";
-"mock.community.latest3.authorName" = "圖書館志工";
-"mock.community.latest3.createdAt" = "12分鐘前";
-"mock.community.latest3.title" = "圖書館 3 樓自習區插座維修完成";
-"mock.community.latest3.summary" = "之前反映的插座接觸問題已處理，今晚起可正常使用，歡迎繼續反映。";
-"mock.community.tag.techExchange" = "技術交流";
-"mock.community.tag.clubActivity" = "社團活動";
-"mock.community.tag.studyHelp" = "學習互助";
-"mock.community.tag.courseDiscussion" = "課程討論";
-"mock.community.tag.campusEvent" = "校園活動";
-"mock.community.tag.volunteer" = "志工服務";
-"mock.community.tag.studyAbroad" = "留學交流";
-"mock.community.tag.lecture" = "講座";
-"mock.community.tag.campusLife" = "校園生活";
-"mock.community.tag.canteen" = "餐廳";
-"mock.community.tag.announcement" = "公告";
-"mock.community.tag.library" = "圖書館";
-"mock.community.commentHot1.authorName" = "張同學";
-"mock.community.commentHot1.createdAt" = "3分鐘前";
-"mock.community.commentHot1.content" = "上次參加過這個系列分享，內容很實在，適合剛開始做專案的同學。";
-"mock.community.commentHot2.authorName" = "匿名使用者";
-"mock.community.commentHot2.createdAt" = "9分鐘前";
-"mock.community.commentHot2.content" = "想問一下現場會不會講到介面聯調和履歷包裝？";
-"mock.community.commentHot3.authorName" = "王雨晨";
-"mock.community.commentHot3.createdAt" = "11分鐘前";
-"mock.community.commentHot3.content" = "先抓正規化、交易、索引和 SQL 查詢最佳化，期中考基本繞不開這些。";
-"mock.community.commentLatest1.authorName" = "陳佳怡";
-"mock.community.commentLatest1.createdAt" = "剛剛";
-"mock.community.commentLatest1.content" = "請問是實體活動嗎？需要提前報名嗎？";
-"mock.community.topicSummary.techExchange" = "分享開發經驗、專案實踐與技術活動。";
-"mock.community.topicSummary.clubActivity" = "匯聚校內社團招新、活動預告與經驗交流。";
-"mock.community.topicSummary.studyHelp" = "課程答疑、複習資料共享與組隊學習。";
-"mock.community.topicSummary.courseDiscussion" = "圍繞課程內容、作業與考試安排交流。";
-"mock.community.topicSummary.campusEvent" = "校園賽事、講座和實體活動的集中入口。";
-"mock.community.topicSummary.volunteer" = "志工招募、服務心得和第二課堂資訊。";
-"mock.community.topicSummary.studyAbroad" = "交換申請、語言考試與海外學習經驗。";
-"mock.community.topicSummary.lecture" = "學術講座、職涯分享和專題活動彙總。";
-"mock.community.topicSummary.campusLife" = "餐廳、宿舍、交通與日常生活資訊分享。";
-"mock.community.topicSummary.canteen" = "餐廳窗口測評、菜單推薦和營業調整。";
-"mock.community.topicSummary.announcement" = "校內設施維護、時間變更與官方提醒。";
-"mock.community.topicSummary.library" = "館藏檢索、借閱經驗和自習空間動態。";
-"mock.community.topicSummary.default" = "校園社區話題討論。";
-"mock.community.content.hot1" = "這次分享會會從 SwiftUI 頁面組織、專案目錄結構、介面層封裝三個方面展開，也會結合真實校園產品的迭代經驗，聊聊學生專案如何做出完成度。活動後半段會留出時間做現場問答，歡迎帶著自己的程式碼和問題來。";
-"mock.community.content.hot2" = "最近資料庫複習越看越亂，特別是交易隔離等級和關係代數部分，總覺得抓不住重點。想問問大家如果只有一週時間，應該先看教材、PPT 還是歷年考題？如果有整理好的筆記或刷題路徑，也想借鏡一下。";
-"mock.community.content.hot3" = "今年校園馬拉松計畫擴大路線範圍，志工需要協助起終點秩序維護、賽道補給和完賽引導。報名後會統一培訓，服務時數可計入志工學分。";
-"mock.community.content.latest1" = "今晚英語角會邀請兩位剛完成交換申請的學長姊，重點分享語言成績準備、文書時間線和院校選擇邏輯。歡迎準備四六級後繼續衝刺雅思托福的同學來聽。";
-"mock.community.content.latest2" = "最近北區餐廳新開的輕食窗口很受歡迎，想看看大家吃過之後的真實評價。尤其想知道雞胸肉套餐的份量和排隊速度，適不適合趁課間去買。";
-"mock.community.content.latest3" = "前幾天很多同學反映 3 樓插座接觸不良，現在館內維修已經完成。如果後續還有新問題，可以繼續在本帖留言，方便集中反映給圖書館老師。";
-"mock.community.content.default" = "這是一條來自校園社區的帖子詳情內容，用於展示評論、標籤和互動能力。";
 
 "delivery.title" = "快遞代取";
 "delivery.loading" = "正在載入跑腿訂單……";
@@ -819,12 +675,9 @@
 "delivery.mine" = "我的";
 "delivery.publish" = "發佈";
 "delivery.pickupDelivery" = "代取快遞";
-"delivery.pickup" = "取";
-"delivery.deliver" = "送";
 "delivery.pickupSuffix" = "取件";
 "delivery.detailLoading" = "正在載入任務詳情……";
 "delivery.detailLoadFailed" = "詳情載入失敗";
-"delivery.statusHeader" = "狀態";
 "delivery.orderInfo" = "訂單資訊";
 "delivery.publisherLabel" = "發佈者";
 "delivery.pickupLocation" = "取件地點";
@@ -874,10 +727,8 @@
 "delivery.published" = "跑腿任務已發佈";
 "delivery.publishFailed" = "發佈失敗";
 "delivery.myDelivery" = "我的跑腿";
-"delivery.myOrders" = "我的訂單";
 "delivery.publishedTab" = "發佈";
 "delivery.acceptedTab" = "接單";
-"delivery.statusFilter" = "狀態篩選";
 "delivery.noPublishedOrders" = "暫無我發佈的訂單";
 "delivery.noAcceptedOrders" = "暫無我接的訂單";
 "delivery.emptyPublished" = "去發佈一個新的跑腿任務";
@@ -965,18 +816,13 @@
 "dating.grade3" = "大三";
 "dating.grade4" = "大四";
 
-"messages.title" = "資訊訊息";
-"messages.loading" = "正在載入資訊訊息……";
+"messages.title" = "訊息";
 "messages.newsSection" = "新聞";
 "messages.noNews" = "暫無新聞";
 "messages.systemNoticeSection" = "系統公告";
 "messages.noSystemNotice" = "暫無系統公告";
-"messages.interactionSection" = "互動訊息";
-"messages.noInteraction" = "暫無互動訊息";
-"messages.unreadCount" = "%d 未讀";
 "messages.markAllRead" = "全部已讀";
 "messages.more" = "更多";
-"messages.tapRetry" = "點擊重試";
 "messages.systemNoticeLoading" = "正在載入系統公告……";
 "messages.noSystemNoticeEmpty" = "暫無系統公告";
 "messages.noSystemNoticeMessage" = "稍後再來查看最新公告";
@@ -984,8 +830,6 @@
 "messages.noInteractionEmpty" = "暫無互動訊息";
 "messages.noInteractionMessage" = "新的互動訊息會顯示在這裡";
 "messages.interactionTitle" = "互動訊息";
-"messages.markAllReadButton" = "全部已讀";
-"messages.loadFailed" = "載入資訊訊息失敗";
 "messages.newsLoadFailed" = "新聞載入失敗";
 "messages.systemNoticeLoadFailed" = "系統公告載入失敗";
 "messages.interactionLoadFailed" = "互動訊息載入失敗";
@@ -1094,7 +938,6 @@
 "secret.myEmpty" = "暫無發布的樹洞";
 "secret.myEmptyMsg" = "去寫下第一條匿名心情";
 "secret.publishTitle" = "發布樹洞";
-"secret.modeLabel" = "模式";
 "secret.modeText" = "文字";
 "secret.modeVoice" = "語音";
 "secret.textPlaceholder" = "寫下你想說的話";
@@ -1128,9 +971,6 @@
 "photograph.publish" = "發布";
 "photograph.loading" = "正在載入攝影作品……";
 "photograph.all" = "全部";
-"photograph.filterCategory" = "分類篩選";
-"photograph.emptyTitle" = "目前分類下還沒有發布作品";
-"photograph.emptyMessage" = "目前分類下還沒有內容，去發布第一張校園照片";
 "photograph.loadFailed" = "載入失敗";
 "photograph.like" = "點讚";
 "photograph.liked" = "已點讚";
@@ -1140,10 +980,7 @@
 "photograph.detailTitle" = "作品詳情";
 "photograph.detailLoading" = "正在載入作品詳情……";
 "photograph.detailLoadFailed" = "詳情載入失敗";
-"photograph.infoSection" = "作品資訊";
 "photograph.category" = "分類";
-"photograph.content" = "內容";
-"photograph.interactionStatus" = "互動狀態";
 "photograph.noComments" = "暫無評論";
 "photograph.beFirstComment" = "來做第一位評論的同學";
 "photograph.commentPlaceholder" = "寫下你的評論";
@@ -1167,7 +1004,6 @@
 "photograph.photoSection" = "照片";
 "photograph.titleField" = "標題";
 "photograph.descriptionField" = "想說的話（選填）";
-"photograph.submit" = "提交";
 "photograph.submitting" = "提交中……";
 
 // MARK: - Datacenter
@@ -1210,7 +1046,6 @@
 "graduateExam.examNumber" = "准考證號";
 "graduateExam.idNumber" = "證件號碼";
 "graduateExam.query" = "查詢成績";
-"graduateExam.queryInfo" = "查詢資訊";
 "graduateExam.querying" = "正在查詢考研成績……";
 "graduateExam.result" = "查詢結果";
 "graduateExam.regNumber" = "報名號";
@@ -1222,41 +1057,6 @@
 "graduateExam.openAltEntry" = "開啟研招網備用入口";
 "graduateExam.title" = "考研查詢";
 
-// MARK: - Collection
-"collection.searchPlaceholder" = "搜尋館藏書名、作者";
-"collection.query" = "查詢";
-"collection.catalogSearch" = "館藏檢索";
-"collection.myBorrow" = "我的借閱";
-"collection.borrowService" = "借閱服務";
-"collection.searching" = "正在查詢館藏……";
-"collection.noResult" = "暫無檢索結果";
-"collection.searchHint" = "輸入書名、作者後開始查詢";
-"collection.searchResult" = "檢索結果";
-"collection.library" = "圖書館";
-"collection.detailLoading" = "正在載入詳情……";
-"collection.libPassword" = "圖書館密碼";
-"collection.enterPassword" = "請輸入圖書館密碼";
-"collection.refreshBorrow" = "重新整理借閱記錄";
-"collection.queryBorrow" = "查詢借閱記錄";
-"collection.borrowHint" = "我的借閱需要先輸入圖書館密碼查詢，續借時會再次校驗密碼。";
-"collection.borrowLoading" = "正在載入借閱記錄……";
-"collection.notQueried" = "還沒有開始查詢";
-"collection.borrowEmptyHint" = "輸入圖書館密碼後即可查看目前借閱記錄";
-"collection.noBorrow" = "暫無借閱記錄";
-"collection.noBorrowMsg" = "目前沒有可展示的借閱記錄";
-"collection.renew" = "續借";
-"collection.borrowList" = "借閱列表";
-"collection.notice" = "提示";
-"collection.understood" = "知道了";
-"collection.subjectTheme" = "主題詞：";
-"collection.classification" = "分類號：";
-"collection.bookInfo" = "書目資訊";
-"collection.callNumber" = "索書號：";
-"collection.distribution" = "館藏分布";
-"collection.detailTitle" = "館藏詳情";
-"collection.borrowLabel" = "借閱：";
-"collection.returnLabel" = "應還：";
-"collection.renewCount" = "續借：";
 // MARK: - Grade
 "grade.currentYearUnavailable" = "當前學年暫時無法查詢";
 "grade.loading" = "正在載入成績……";
@@ -1266,7 +1066,6 @@
 "grade.academicYear" = "學年";
 "grade.semester" = "學期";
 "grade.gpa" = "績點";
-"grade.courseCount" = "課程數";
 "grade.noGrade" = "目前學期暫無成績";
 "grade.credit" = " 學分";
 
@@ -1292,10 +1091,8 @@
 "profile.tapToSet" = "點一下設定";
 "profile.usernameLabel" = "使用者名稱：";
 "profile.ipAreaLabel" = "IP 屬地：";
-"profile.accountFunctions" = "帳號功能";
 "profile.privacySettings" = "隱私權設定";
 "profile.loginRecord" = "登入紀錄";
-"profile.moreServices" = "更多服務";
 "profile.helpFeedback" = "說明與意見回饋";
 "profile.nickname" = "暱稱";
 "profile.birthday" = "生日";
@@ -1315,7 +1112,6 @@
 "profile.selectCountry" = "選擇國家 / 地區";
 "profile.selectHometown" = "選擇家鄉";
 "profile.noLocationData" = "暫無地區資料";
-"profile.locationRetry" = "請稍後重試";
 "profile.regionPicker" = "國家 / 地區";
 "profile.statePicker" = "省 / 州";
 "profile.cityPicker" = "城市";
@@ -1330,7 +1126,6 @@
 "news.emptyTitle" = "暫無新聞";
 "news.emptyMsg" = "目前沒有可展示的資訊內容";
 "news.title" = "新聞";
-"news.retry" = "點擊重試";
 "news.openOriginal" = "開啟原文連結";
 "news.loadFailed" = "新聞載入失敗";
 
@@ -1356,7 +1151,6 @@
 "bindPhone.code" = "驗證碼";
 "bindPhone.codePlaceholder" = "請輸入簡訊驗證碼";
 "bindPhone.getCode" = "取得驗證碼";
-"bindPhone.retryIn" = "s 後重試";
 "bindPhone.bind" = "綁定手機號";
 "bindPhone.unbind" = "解綁手機號";
 "bindPhone.confirmUnbind" = "確認解綁手機號？";
@@ -1433,13 +1227,6 @@
 "dataCenter.invalidStudentID" = "請輸入正確的學號（11位數字）";
 "dataCenter.electricFailed" = "電費查詢失敗";
 "dataCenter.yellowPageFailed" = "黃頁載入失敗";
-"collection.keywordEmpty" = "請輸入檢索關鍵詞";
-"collection.searchFailed" = "館藏檢索失敗";
-"collection.detailFailed" = "館藏詳情載入失敗";
-"collection.passwordEmpty" = "請輸入圖書館密碼";
-"collection.borrowFailed" = "借閱資訊載入失敗";
-"collection.renewSuccess" = "已提交續借請求";
-"collection.renewFailed" = "續借失敗";
 "grade.loadFailed" = "成績載入失敗";
 "grade.year.freshman" = "大一";
 "grade.year.sophomore" = "大二";
@@ -1553,8 +1340,6 @@
 "news.notFound" = "找不到新聞";
 "secret.voiceEmpty" = "語音內容不能為空";
 "secret.notFound" = "找不到內容";
-"collection.invalidPassword" = "圖書館密碼不正確";
-"collection.renewNotFound" = "找不到可續借紀錄";
 "messages.announcementNotFound" = "找不到公告";
 "downloadData.state.idle" = "未開始";
 "downloadData.state.exporting" = "匯出中";
@@ -1678,21 +1463,6 @@
 "secret.state.published" = "已發佈";
 "secret.voicePostTitle" = "語音樹洞";
 "secret.voiceSummary" = "點擊進入詳情播放語音內容";
-"collection.fallback.untitled" = "未命名館藏";
-"collection.fallback.author" = "作者暫缺";
-"collection.fallback.publisher" = "出版社暫缺";
-"collection.fallback.detailTitle" = "館藏詳情";
-"collection.fallback.principal" = "無責任者資訊";
-"collection.fallback.price" = "價格暫缺";
-"collection.fallback.description" = "暫無館藏描述";
-"collection.fallback.subject" = "暫無主題詞";
-"collection.fallback.classification" = "暫無分類號";
-"collection.fallback.location" = "館藏位置待補充";
-"collection.fallback.callNumber" = "索書號暫缺";
-"collection.fallback.state" = "狀態未知";
-"collection.fallback.unknownBook" = "未知圖書";
-"collection.fallback.borrowDate" = "借閱時間未知";
-"collection.fallback.returnDate" = "歸還時間未知";
 "dataCenter.fallback.building" = "宿舍樓";
 "dataCenter.fallback.department" = "學院暫缺";
 "dataCenter.fallback.yellowPageCategory" = "黃頁分類";
@@ -1790,7 +1560,6 @@
 "social.profile.title" = "使用者頁面";
 "social.profile.loading" = "正在載入主頁……";
 "social.profile.loadFailed" = "載入使用者頁面失敗";
-"social.stats.title" = "追蹤與好友";
 "social.relationship.following" = "追蹤";
 "social.relationship.followers" = "粉絲";
 "social.relationship.friends" = "好友";
@@ -1823,7 +1592,6 @@
 "social.dmPolicy.updateFailed" = "更新私訊設定失敗";
 "social.dmPolicy.updateSuccess" = "私訊設定已更新";
 "social.conversations.title" = "私訊";
-"social.conversations.entryHint" = "查看對話、傳送私訊，並管理未讀訊息。";
 "social.conversations.empty" = "目前沒有私訊對話";
 "social.conversations.noMessage" = "暫無訊息";
 "social.conversations.loadFailed" = "載入私訊對話失敗";
@@ -1857,36 +1625,20 @@
 "social.error.invalidRequest" = "請求無效";
 "social.error.clientMessageConflict" = "訊息衝突，請重新整理後重試";
 "social.error.rateLimited" = "操作過於頻繁，請稍後再試";
-"home.commonServices" = "常用服務";
 "home.allFunctions" = "全部功能";
 "home.scheduleAction" = "查看課表";
 "home.weekUnknown.title" = "無法顯示今天的課程";
 "home.weekUnknown.message" = "你的學校目前教學週未知。課表中列出了所有週次的課程。";
-"home.greeting.named" = "你好，%@";
-"home.greeting.default" = "嶺南書聲，今日開啟";
-"home.editorial.subtitle" = "廣東第二師範學院 · 校園手賬";
-"home.footer.colophon" = "立德樹人 · 格物致知";
 /* Home and timetable redesign */
 "home.schedule.headline.none" = "今天沒有課";
 "home.schedule.headline.one" = "今天 1 節課，第一節在%@";
 "home.schedule.headline.oneNoRoom" = "今天 1 節課";
 "home.schedule.headline.many" = "今天 %d 節課，第一節在%@";
 "home.schedule.headline.manyNoRoom" = "今天 %d 節課";
-"schedule.section.unit" = "節";
 "schedule.room.fallback" = "教室";
 "schedule.firstOfDay" = "今天第一節";
-"schedule.weekRuler.accessibility" = "第 %d 週，共 20 週";
-"schedule.teachingWeek" = "教學週";
 
-/* Mobile design v4 — Home & Login */
-"home.greeting.morning" = "早上好";
-"home.greeting.afternoon" = "下午好";
-"home.greeting.evening" = "晚上好";
-"home.greeting.courses.none" = "今日無課";
-"home.greeting.courses.one" = "今日有 1 節課";
-"home.greeting.courses.count" = "今日有 %d 節課";
-"home.greeting.namedWithCourses" = "%@，%@。%@。";
-"home.greeting.unnamedWithCourses" = "%@。%@。";
+/* Home & Login */
 "home.greeting.namedOnly" = "%@，%@。";
 "home.firstClassTitle" = "今日第一節";
 "home.firstClass.section" = "第 %@ 節";
@@ -1898,17 +1650,14 @@
 "home.todoCount" = "%d 項";
 "home.todoDelivery" = "快遞代取";
 "home.todoDeliveryMeta" = "%d 單待完成";
-"home.todoTagDelivery" = "代取";
 "home.todoInteraction" = "互動訊息";
 "home.todoUnread" = "%d 則未讀";
-"home.todoTagMessage" = "訊息";
 "home.todoService" = "服務通知";
 "home.todoAnnouncements" = "通知公告";
-"home.todoTagNotice" = "公告";
 "home.todoLoading" = "正在載入待辦事項";
 "login.brandName" = "廣東二師助手";
 "login.brandSubtitle" = "校園服務 · 課表 · 成績 · 生活";
-/* Mobile design v4 — Study, PE guide & Next Class */
+/* Study, PE guide & Next Class */
 "feature.pe" = "體測成績";
 "homeEntry.pe.subtitle" = "在微信中開啟學校體測系統查看成績";
 "home.nextClassTitle" = "下一節課";
@@ -1926,14 +1675,11 @@
 "grade.summaryMeta" = "%@ 學分 · %d 門課程";
 "cet.eyebrow" = "全國大學英語四、六級考試";
 "graduateExam.eyebrow" = "全國碩士研究生招生考試";
-"evaluate.eyebrow" = "教務系統評教";
 "spare.eyebrow" = "依校區、教室類型與時間篩選";
 "spare.resultCount" = "共 %d 間";
 "spare.statusFree" = "空閒";
-"library.eyebrow" = "館藏檢索 · 我的借閱";
 "library.searchResults" = "檢索結果";
 "library.resultCount" = "%d 筆";
-"pe.eyebrow" = "學校體測系統";
 "pe.title" = "體測成績";
 "pe.headline" = "體測成績由學校體測系統提供，需要在微信中開啟。";
 "pe.instructions" = "使用微信掃描下方條碼，或複製連結傳送至微信中開啟。";
@@ -1943,8 +1689,7 @@
 "pe.copiedToast" = "連結已複製";
 "pe.footnote" = "此頁面由第三方系統提供，登入時需要微信授權。";
 
-/* Mobile design v4 — All Features & Life Services */
-"home.allFunctions.eyebrow" = "學業 · 生活服務 · 校園社交";
+/* All features & Life Services */
 "home.allFunctions.searchPlaceholder" = "搜尋功能";
 "home.allFunctions.emptyTitle" = "找不到「%@」";
 "home.allFunctions.emptyMessage" = "請換個關鍵字，或清除搜尋條件以檢視全部功能。";
@@ -1952,9 +1697,6 @@
 "home.section.study" = "學業";
 "home.section.lifeServices" = "生活服務";
 "home.section.campusSocial" = "校園社交";
-"card.eyebrow" = "餘額 · 消費 · 掛失";
-"dataCenter.eyebrow" = "宿舍電費 · 校園黃頁";
-"dataCenter.electric.eyebrow" = "宿舍用電";
 "dataCenter.yellowPage.eyebrow" = "校園常用部門電話";
 "dataCenter.yellowPage.searchPlaceholder" = "搜尋部門、校區或電話";
 "dataCenter.yellowPage.allCategories" = "全部";
@@ -1962,10 +1704,8 @@
 "dataCenter.yellowPage.emptyMessage" = "請換個關鍵字或切換分類再試。";
 "dataCenter.copy" = "複製";
 "dataCenter.copiedToast" = "已複製至剪貼簿";
-"delivery.eyebrow" = "代取 · 接單 · 發佈";
 
-/* Mobile design v4 — Marketplace & Lost and Found */
-"marketplace.eyebrow" = "圖書教材 · 數碼 · 校園代步 · 生活娛樂";
+/* Marketplace & Lost and Found */
 "marketplace.emptyFilteredTitle" = "找不到相關商品";
 "marketplace.emptyFilteredMessage" = "請換個關鍵字或切換分類再試，也可以清除篩選以檢視全部商品。";
 "marketplace.copyContact" = "聯絡賣家";
@@ -1976,7 +1716,6 @@
 "marketplace.imagePreview" = "圖片預覽";
 "marketplace.pricePlaceholder" = "例如：35";
 "marketplace.formHint" = "請如實填寫商品狀況、面交地點與聯絡方式，方便同學當面交易。";
-"lostFound.eyebrow" = "尋物啟事 · 失物招領";
 "lostFound.filter.all" = "全部";
 "lostFound.filter.allItems" = "全部物品";
 "lostFound.searchPlaceholder" = "搜尋物品名稱、地點或描述";
@@ -1993,24 +1732,15 @@
 "common.loadingMore" = "正在載入更多……";
 "common.noMore" = "沒有更多了";
 "common.imagePreview" = "圖片預覽";
-"topic.eyebrow" = "校園話題 · 搜尋 · 討論";
 "topic.emptyFilteredTitle" = "找不到相關話題";
 "topic.emptyFilteredMessage" = "請換個關鍵字再試，也可以清除搜尋以檢視全部話題。";
-"express.eyebrow" = "校園表白 · 互動留言 · 猜名字";
-"secret.eyebrow" = "匿名發佈 · 只說給樹聽";
-"dating.eyebrow" = "女生區 · 男生區 · 室友推薦";
-"photograph.eyebrow" = "最美校園 · 最美生活";
-"messages.eyebrow" = "通知 · 互動 · 私訊";
-"messages.tab.all" = "全部";
 "messages.tab.notices" = "通知";
 "messages.tab.interaction" = "互動";
 "messages.tab.directMessages" = "私訊";
 "messages.announcementLoadFailed" = "載入公告詳情失敗";
-"settings.eyebrow" = "偏好 · 帳號 · 資料";
 "settings.section.preferences" = "偏好";
 "settings.section.accountSecurity" = "帳號與安全";
 "settings.section.data" = "資料";
-"appearance.eyebrow" = "主題 · 字體大小 · 語言";
 "social.blockList.emptyHint" = "您封鎖的使用者會顯示在此處";
 "localMode.entry.title" = "其他學校的同學？不必登入即可匯入課表";
 "localMode.entry.subtitle" = "課表只會儲存在本機，不會建立帳號。";
@@ -2033,7 +1763,6 @@
 "scheduleImport.title" = "匯入課表";
 "scheduleImport.searchSubtitle" = "選擇你的學校";
 "scheduleImport.searchHint" = "學校名稱或首字母";
-"scheduleImport.searchClear" = "清除搜尋";
 "scheduleImport.loading" = "正在載入學校清單";
 "scheduleImport.schoolCount" = "共 %d 所學校";
 "scheduleImport.emptyTitle" = "找不到符合的學校";

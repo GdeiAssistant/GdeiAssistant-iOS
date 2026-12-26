@@ -13,12 +13,9 @@ struct LostFoundView: View {
         ZStack(alignment: .bottomTrailing) {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.md) {
-                    DSPageHeader(
-                        eyebrow: localizedString("lostFound.eyebrow"),
-                        title: localizedString("lostFound.title")
-                    )
+                    DSPageHeader()
 
-                    LostFoundUnderlineTabs(
+                    DSUnderlineTabs(
                         tabs: LostFoundListFilter.allCases,
                         selected: $viewModel.selectedLostTypeFilter,
                         title: { $0.title }
@@ -28,7 +25,9 @@ struct LostFoundView: View {
                     itemTypeChips
 
                     if let errorMessage = viewModel.errorMessage, viewModel.displayState == .content {
-                        inlineErrorBanner(message: errorMessage)
+                        DSInlineRetryBanner(message: errorMessage) {
+                            Task { await viewModel.refresh() }
+                        }
                     }
 
                     resultsContent
@@ -37,7 +36,6 @@ struct LostFoundView: View {
                 .padding(.top, DSSpacing.sm)
                 .padding(.bottom, 88)
             }
-            .background(DSColor.background.ignoresSafeArea())
             .scrollDismissesKeyboard(.interactively)
             .refreshable {
                 await viewModel.refresh()
@@ -45,8 +43,7 @@ struct LostFoundView: View {
 
             publishFloatingButton
         }
-        .navigationTitle(localizedString("lostFound.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("lostFound.title"), scene: .lostFound)
         .navigationDestination(isPresented: $isPublishPresented) {
             PublishLostFoundView(
                 listViewModel: viewModel,
@@ -67,39 +64,10 @@ struct LostFoundView: View {
     }
 
     private var searchBar: some View {
-        HStack(spacing: DSSpacing.xs) {
-            Image(systemName: "magnifyingglass")
-                .font(.subheadline)
-                .foregroundStyle(DSColor.subtitle)
-                .accessibilityHidden(true)
-
-            TextField(localizedString("lostFound.searchPlaceholder"), text: $viewModel.searchQuery)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .submitLabel(.search)
-
-            if !viewModel.searchQuery.isEmpty {
-                Button {
-                    viewModel.clearSearch()
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.subheadline)
-                        .foregroundStyle(DSColor.subtitle)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(localizedString("home.allFunctions.clearSearch"))
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity)
-        .background(
-            DSColor.surface,
-            in: RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
-                .strokeBorder(DSColor.border, lineWidth: 1)
+        DSSearchField(
+            placeholder: localizedString("lostFound.searchPlaceholder"),
+            text: $viewModel.searchQuery,
+            onClear: { viewModel.clearSearch() }
         )
     }
 
@@ -127,35 +95,10 @@ struct LostFoundView: View {
 
     private func itemTypeChip(title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title)
-                .font(.footnote.weight(isSelected ? .medium : .regular))
-                .foregroundStyle(isSelected ? DSColor.onPrimary : DSColor.subtitle)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(
-                    isSelected ? DSColor.primary : DSColor.surface,
-                    in: Capsule()
-                )
+            DSChoiceChip(title: title, isSelected: isSelected)
         }
         .buttonStyle(DSPressableButtonStyle())
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-
-    private func inlineErrorBanner(message: String) -> some View {
-        DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.field) {
-            HStack(spacing: DSSpacing.sm) {
-                Text(message)
-                    .font(.footnote)
-                    .foregroundStyle(DSColor.danger)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                Button(localizedString("common.retry")) {
-                    Task { await viewModel.refresh() }
-                }
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(DSColor.primary)
-            }
-        }
     }
 
     @ViewBuilder
@@ -163,31 +106,27 @@ struct LostFoundView: View {
         switch viewModel.displayState {
         case .loading:
             DSLoadingView(text: localizedString("lostFound.loading"))
-                .frame(maxWidth: .infinity, minHeight: 260)
+                .frame(maxWidth: .infinity, minHeight: 200)
         case .error(let message):
             DSErrorStateView(message: message) {
                 Task { await viewModel.refresh() }
             }
-            .frame(maxWidth: .infinity, minHeight: 280)
+            .frame(maxWidth: .infinity, minHeight: 200)
         case .empty(let isFiltered):
             if isFiltered {
                 DSEmptyStateView(
-                    icon: "shippingbox.circle",
-                    category: .noResults,
                     title: localizedString("lostFound.emptyFilteredTitle"),
                     message: localizedString("lostFound.emptyFilteredMessage"),
                     actionTitle: localizedString("home.allFunctions.clearSearch"),
                     action: { viewModel.clearFilters() }
                 )
-                .frame(maxWidth: .infinity, minHeight: 280)
+                .frame(maxWidth: .infinity, minHeight: 200)
             } else {
                 DSEmptyStateView(
-                    icon: "shippingbox.circle",
-                    category: .life,
                     title: localizedString("lostFound.emptyTitle"),
                     message: localizedString("lostFound.emptyMessage")
                 )
-                .frame(maxWidth: .infinity, minHeight: 280)
+                .frame(maxWidth: .infinity, minHeight: 200)
             }
         case .content:
             DSHairlineList(viewModel.filteredItems, showsBottomDivider: true) { item in
@@ -202,53 +141,10 @@ struct LostFoundView: View {
     }
 
     private var publishFloatingButton: some View {
-        Button {
+        DSPublishFloatingButton(
+            accessibilityLabel: localizedString("lostFound.publish")
+        ) {
             isPublishPresented = true
-        } label: {
-            Image(systemName: "plus")
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(DSColor.onPrimary)
-                .frame(width: 56, height: 56)
-                .background(DSColor.primary, in: Circle())
-                .shadow(color: Color.black.opacity(0.16), radius: 8, x: 0, y: 4)
-        }
-        .buttonStyle(DSPressableButtonStyle())
-        .accessibilityLabel(localizedString("lostFound.publish"))
-        .padding(.trailing, DSSpacing.lg)
-        .padding(.bottom, DSSpacing.md)
-    }
-}
-
-struct LostFoundUnderlineTabs<Tab: Identifiable & Hashable>: View {
-    let tabs: [Tab]
-    @Binding var selected: Tab
-    let title: (Tab) -> String
-
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: DSSpacing.md) {
-                ForEach(tabs) { tab in
-                    let isSelected = selected == tab
-                    Button {
-                        selected = tab
-                    } label: {
-                        VStack(spacing: 8) {
-                            Text(title(tab))
-                                .font(.subheadline.weight(isSelected ? .semibold : .regular))
-                                .foregroundStyle(isSelected ? DSColor.title : DSColor.subtitle)
-                            Rectangle()
-                                .fill(isSelected ? DSColor.primary : Color.clear)
-                                .frame(height: 2)
-                        }
-                        .fixedSize(horizontal: true, vertical: false)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(isSelected ? .isSelected : [])
-                }
-                Spacer(minLength: 0)
-            }
-            DSHairlineDivider()
         }
     }
 }
@@ -311,12 +207,6 @@ struct LostFoundTypePill: View {
         Text(type.displayName)
             .font(.caption.weight(.medium))
             .foregroundStyle(type == .lost ? DSColor.kapok : DSColor.primaryInk)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(
-                type == .lost ? DSColor.kapokSoft : DSColor.primarySoft,
-                in: Capsule()
-            )
     }
 }
 
@@ -328,9 +218,6 @@ struct LostFoundStatePill: View {
         Text(customTitle ?? state.title)
             .font(.caption2.weight(.medium))
             .foregroundStyle(foreground)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(background, in: Capsule())
     }
 
     private var foreground: Color {
@@ -341,17 +228,6 @@ struct LostFoundStatePill: View {
             return DSColor.subtitle
         case .systemDeleted:
             return DSColor.kapok
-        }
-    }
-
-    private var background: Color {
-        switch state {
-        case .active:
-            return DSColor.primarySoft
-        case .resolved, .unknown:
-            return DSColor.surface
-        case .systemDeleted:
-            return DSColor.kapokSoft
         }
     }
 }
@@ -366,19 +242,7 @@ struct LostFoundModeSegment: View {
                 Button {
                     selectedType = type
                 } label: {
-                    Text(type.displayName)
-                        .font(.subheadline.weight(isSelected ? .medium : .regular))
-                        .foregroundStyle(isSelected ? DSColor.onPrimary : DSColor.subtitle)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 7)
-                        .background(
-                            isSelected ? DSColor.primary : DSColor.background,
-                            in: Capsule()
-                        )
-                        .overlay(
-                            Capsule()
-                                .strokeBorder(isSelected ? DSColor.primary : DSColor.border, lineWidth: 1)
-                        )
+                    DSChoiceChip(title: type.displayName, isSelected: isSelected)
                 }
                 .buttonStyle(DSPressableButtonStyle())
                 .accessibilityAddTraits(isSelected ? .isSelected : [])

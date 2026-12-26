@@ -3,11 +3,7 @@ import XCTest
 
 @MainActor
 final class ProfilePhase4ViewModelTests: XCTestCase {
-    func testProfileAndSettingsEntriesRemainCompletelyWired() {
-        let profileEntries = ProfileMenuEntry.accountFunctionEntries + ProfileMenuEntry.moreServiceEntries
-        XCTAssertEqual(profileEntries.count, ProfileMenuEntry.allCases.count)
-        XCTAssertEqual(Set(profileEntries), Set(ProfileMenuEntry.allCases))
-
+    func testSettingsEntriesRemainCompletelyWired() {
         let settingsEntries = SettingsMenuEntry.preferenceEntries
             + SettingsMenuEntry.accountSecurityEntries
             + SettingsMenuEntry.dataEntries
@@ -16,7 +12,7 @@ final class ProfilePhase4ViewModelTests: XCTestCase {
     }
 
     func testMenuEntriesOpenTheirOwnScreens() {
-        // The views render `entry.screen` through one switch, so pointing an entry at the
+        // The view renders `entry.screen` through one switch, so pointing an entry at the
         // wrong screen (e.g. privacy at appearance) fails here.
         let settingsExpected: [SettingsMenuEntry: ProfileScreen] = [
             .appearance: .appearance,
@@ -32,25 +28,6 @@ final class ProfilePhase4ViewModelTests: XCTestCase {
         XCTAssertEqual(Set(settingsExpected.keys), Set(SettingsMenuEntry.allCases))
         for (entry, screen) in settingsExpected {
             XCTAssertEqual(entry.screen, screen, "settings entry \(entry)")
-        }
-
-        let profileExpected: [ProfileMenuEntry: ProfileScreen] = [
-            .socialSearch: .socialSearch,
-            .directMessages: .conversations,
-            .privacy: .privacySettings,
-            .campusCredential: .campusCredential,
-            .loginRecord: .loginRecord,
-            .bindPhone: .bindPhone,
-            .bindEmail: .bindEmail,
-            .deleteAccount: .deleteAccount,
-            .appearance: .appearance,
-            .downloadData: .downloadData,
-            .feedback: .feedback,
-            .settings: .settings
-        ]
-        XCTAssertEqual(Set(profileExpected.keys), Set(ProfileMenuEntry.allCases))
-        for (entry, screen) in profileExpected {
-            XCTAssertEqual(entry.screen, screen, "profile entry \(entry)")
         }
     }
 

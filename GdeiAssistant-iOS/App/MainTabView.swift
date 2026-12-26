@@ -29,7 +29,7 @@ struct MainTabView: View {
 
             MessagesView(viewModel: messagesViewModel)
                 .tabItem {
-                    Label("tab.info", systemImage: "bell")
+                    Label("tab.info", systemImage: "bubble.left.and.bubble.right")
                 }
                 .badge(messagesViewModel.totalUnreadCount)
                 .tag(AppTab.messages)
@@ -85,8 +85,6 @@ struct MainTabView: View {
             )
         }
         .tint(DSColor.primary)
-        .toolbarBackground(DSColor.background, for: .tabBar)
-        .toolbarBackground(.visible, for: .tabBar)
     }
 }
 

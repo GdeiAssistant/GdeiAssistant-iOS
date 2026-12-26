@@ -13,10 +13,7 @@ struct PhotographView: View {
         ZStack(alignment: .bottomTrailing) {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.md) {
-                    DSPageHeader(
-                        eyebrow: localizedString("photograph.eyebrow"),
-                        title: localizedString("photograph.title")
-                    )
+                    DSPageHeader()
 
                     DSUnderlineTabs(
                         tabs: PhotographCategory.allCases,
@@ -36,7 +33,6 @@ struct PhotographView: View {
                 .padding(.top, DSSpacing.sm)
                 .padding(.bottom, 88)
             }
-            .background(DSColor.background.ignoresSafeArea())
             .refreshable {
                 await viewModel.refresh()
             }
@@ -49,8 +45,7 @@ struct PhotographView: View {
                 isPublishPresented = true
             }
         }
-        .navigationTitle(localizedString("photograph.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("photograph.title"), scene: .photograph)
         .navigationDestination(isPresented: $isPublishPresented) {
             PublishPhotographView(
                 viewModel: container.makePublishPhotographViewModel(),
@@ -84,20 +79,18 @@ struct PhotographView: View {
         switch viewModel.displayState {
         case .loading:
             DSLoadingView(text: localizedString("photograph.loading"))
-                .frame(maxWidth: .infinity, minHeight: 260)
+                .frame(maxWidth: .infinity, minHeight: 200)
         case .error(let message):
             DSErrorStateView(message: message) {
                 Task { await viewModel.refresh() }
             }
-            .frame(maxWidth: .infinity, minHeight: 280)
+            .frame(maxWidth: .infinity, minHeight: 200)
         case .empty:
             DSEmptyStateView(
-                icon: "camera",
-                category: .community,
                 title: localizedString("photograph.noWorks"),
                 message: localizedString("photograph.emptyCategoryMessage")
             )
-            .frame(maxWidth: .infinity, minHeight: 280)
+            .frame(maxWidth: .infinity, minHeight: 200)
         case .content:
             LazyVStack(alignment: .leading, spacing: 18) {
                 ForEach(viewModel.posts) { post in

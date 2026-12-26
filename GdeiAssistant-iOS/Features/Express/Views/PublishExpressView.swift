@@ -13,10 +13,7 @@ struct PublishExpressView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                DSPageHeader(
-                    eyebrow: localizedString("express.title"),
-                    title: localizedString("express.publish.title")
-                )
+                DSPageHeader()
 
                 DSSectionTitle(title: localizedString("express.publish.yourInfo"))
                     .padding(.top, 2)
@@ -63,7 +60,7 @@ struct PublishExpressView: View {
                         : localizedString("express.publish.submit"),
                     isLoading: viewModel.submitState.isSubmitting,
                     isDisabled: viewModel.submitState.isSubmitting || !viewModel.isFormValid,
-                    cornerRadius: DSRadius.tile
+                    cornerRadius: DSRadius.card
                 ) {
                     Task { await submit() }
                 }
@@ -72,10 +69,8 @@ struct PublishExpressView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(LocalizedStringKey("express.publish.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("express.publish.title"), scene: .express)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(
@@ -103,19 +98,7 @@ struct PublishExpressView: View {
                     Button {
                         selection.wrappedValue = gender
                     } label: {
-                        Text(gender.title)
-                            .font(.footnote.weight(isSelected ? .medium : .regular))
-                            .foregroundStyle(isSelected ? DSColor.onPrimary : DSColor.subtitle)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background(
-                                isSelected ? DSColor.primary : DSColor.background,
-                                in: Capsule()
-                            )
-                            .overlay(
-                                Capsule()
-                                    .strokeBorder(isSelected ? DSColor.primary : DSColor.border, lineWidth: 1)
-                            )
+                        DSChoiceChip(title: gender.title, isSelected: isSelected)
                     }
                     .buttonStyle(DSPressableButtonStyle())
                     .accessibilityAddTraits(isSelected ? .isSelected : [])

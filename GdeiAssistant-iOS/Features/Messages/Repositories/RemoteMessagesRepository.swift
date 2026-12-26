@@ -50,6 +50,19 @@ final class RemoteMessagesRepository: MessagesRepository {
         return try MessagesRemoteMapper.mapAnnouncementDetail(dto, fallbackID: id)
     }
 
+    func fetchAnnouncementUnreadCount() async throws -> Int {
+        let unreadCount: Int = try await apiClient.get("/information/announcement/unread", requiresAuth: true)
+        return max(unreadCount, 0)
+    }
+
+    func markAnnouncementRead(id: String) async throws {
+        let _: EmptyPayload = try await apiClient.post("/information/announcement/\(id)/read", requiresAuth: true)
+    }
+
+    func markAllAnnouncementsRead() async throws {
+        let _: EmptyPayload = try await apiClient.post("/information/announcement/readall", requiresAuth: true)
+    }
+
     func fetchFestival() async throws -> Festival? {
         let info: InformationRemoteDTO = try await apiClient.get("/information/overview", requiresAuth: true)
         return MessagesRemoteMapper.mapFestival(info.festival)

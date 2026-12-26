@@ -8,7 +8,7 @@ struct NewsView: View {
     }
 
     var body: some View {
-        Group {
+        DSScrollPage {
             if viewModel.isLoading && viewModel.items.isEmpty {
                 DSLoadingView(text: localizedString("news.loading"))
             } else if let errorMessage = viewModel.errorMessage, viewModel.items.isEmpty {
@@ -17,86 +17,67 @@ struct NewsView: View {
                 }
             } else if viewModel.items.isEmpty {
                 DSEmptyStateView(
-                    icon: "newspaper",
-                    category: .messages,
                     title: localizedString("news.emptyTitle"),
                     message: localizedString("news.emptyMsg")
                 )
             } else {
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: DSSpacing.sm) {
-                        if let bannerMessage = viewModel.errorMessage ?? viewModel.loadMoreErrorMessage {
-                            DSInlineRetryBanner(message: bannerMessage) {
-                                Task {
-                                    if viewModel.loadMoreErrorMessage != nil {
-                                        await viewModel.loadNextPage()
-                                    } else {
-                                        await viewModel.refresh()
-                                    }
-                                }
+                if let bannerMessage = viewModel.errorMessage ?? viewModel.loadMoreErrorMessage {
+                    DSInlineRetryBanner(message: bannerMessage) {
+                        Task {
+                            if viewModel.loadMoreErrorMessage != nil {
+                                await viewModel.loadNextPage()
+                            } else {
+                                await viewModel.refresh()
                             }
                         }
+                    }
+                }
 
-                        DSHairlineList(viewModel.items) { item in
-                            NavigationLink {
-                                NewsDetailView(
-                                    newsID: item.id,
-                                    fallbackTitle: item.title,
-                                    fallbackContent: item.content,
-                                    fallbackPublishDate: item.publishDate,
-                                    fallbackType: item.type,
-                                    fallbackSourceURL: item.sourceURL
-                                )
-                            } label: {
-                                DSHairlineRow {
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        HStack(alignment: .firstTextBaseline, spacing: DSSpacing.xs) {
-                                            Text(item.sourceTitle)
-                                                .font(.caption.weight(.semibold))
-                                                .foregroundStyle(DSColor.primary)
-                                            Spacer(minLength: DSSpacing.xs)
-                                            Text(item.publishDate)
-                                                .font(.caption.monospacedDigit())
-                                                .foregroundStyle(DSColor.subtitle)
-                                        }
-                                        Text(item.title)
-                                            .font(.body.weight(.medium))
-                                            .foregroundStyle(DSColor.title)
-                                        Text(item.content)
-                                            .font(.subheadline)
-                                            .foregroundStyle(DSColor.subtitle)
-                                            .lineLimit(3)
-                                    }
-                                }
-                            }
-                            .buttonStyle(.plain)
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    ForEach(viewModel.items) { item in
+                        NewsLink(item: item)
                             .task {
                                 await viewModel.loadMoreIfNeeded(currentItem: item)
                             }
-                        }
-
-                        DSPaginationFooter(
-                            isLoadingMore: viewModel.isLoadingMore,
-                            hasMore: viewModel.canLoadMore
-                        ) {
-                            Task { await viewModel.loadNextPage() }
-                        }
+                        DSHairlineDivider()
                     }
-                    .padding(.horizontal, DSSpacing.lg)
-                    .padding(.top, DSSpacing.sm)
-                    .padding(.bottom, DSSpacing.xxl)
-                }
-                .dsScreenBackground()
-                .refreshable {
-                    await viewModel.refresh()
+
+                    DSPaginationFooter(
+                        isLoadingMore: viewModel.isLoadingMore,
+                        hasMore: viewModel.canLoadMore
+                    ) {
+                        Task { await viewModel.loadNextPage() }
+                    }
                 }
             }
         }
-        .navigationTitle(localizedString("news.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .refreshable {
+            await viewModel.refresh()
+        }
+        .dsPage(title: localizedString("news.title"), scene: .messages)
         .task {
             await viewModel.loadIfNeeded()
         }
+    }
+}
+
+struct NewsLink: View {
+    let item: NewsItem
+
+    var body: some View {
+        NavigationLink {
+            NewsDetailView(
+                newsID: item.id,
+                fallbackTitle: item.title,
+                fallbackContent: item.content,
+                fallbackPublishDate: item.publishDate,
+                fallbackType: item.type,
+                fallbackSourceURL: item.sourceURL
+            )
+        } label: {
+            MessageRow(title: item.title, message: item.content, date: item.publishDate, label: item.sourceTitle)
+        }
+        .buttonStyle(.plain)
     }
 }
 

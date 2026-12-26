@@ -23,12 +23,12 @@ struct LocalHomeView: View {
                 if let table = localMode.timetable, let model = LocalHomeModel(table: table, pickedWeek: pickedWeek) {
                     content(model)
                 } else {
-                    DSLoadingView()
+                    DSScrollPage {
+                        DSLoadingView()
+                    }
                 }
             }
-            .dsScreenBackground()
-            .navigationTitle(localizedString("localMode.title"))
-            .navigationBarTitleDisplayMode(.inline)
+            .dsPage(title: localizedString("localMode.title"), scene: .timetable)
             .toolbar {
                 if isCompact && gridFits {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -146,58 +146,24 @@ struct LocalHomeView: View {
     }
 
     private func header(_ model: LocalHomeModel) -> some View {
-        HStack(alignment: .bottom, spacing: DSSpacing.sm) {
-            DSPageHeader(title: localizedString("localMode.title")) {
-                Text(weekCaption(model))
-                    .monospacedDigit()
-            }
-
-            HStack(spacing: DSSpacing.xs) {
-                weekButton(
-                    systemImage: "chevron.left",
-                    label: localizedString("schedule.previousWeek"),
-                    isEnabled: model.week > 1
-                ) {
+        DSPageHeader {
+            ScheduleWeekStepper(
+                canGoBack: model.week > 1,
+                canGoForward: model.week < model.schedule.maxWeeks,
+                onPrevious: {
                     pickedWeek = ImportPresentation.clampWeek(model.week - 1, maxWeeks: model.schedule.maxWeeks)
-                }
-
-                weekButton(
-                    systemImage: "chevron.right",
-                    label: localizedString("schedule.nextWeek"),
-                    isEnabled: model.week < model.schedule.maxWeeks
-                ) {
+                },
+                onNext: {
                     pickedWeek = ImportPresentation.clampWeek(model.week + 1, maxWeeks: model.schedule.maxWeeks)
-                }
-            }
-            .padding(.bottom, 8)
+                },
+                caption: { Text(weekCaption(model)) }
+            )
         }
     }
 
     private func weekCaption(_ model: LocalHomeModel) -> String {
         let week = String(format: localizedString("schedule.weekLabel"), model.week)
         return model.isCurrentWeek ? "\(week) · \(localizedString("localMode.currentWeek"))" : week
-    }
-
-    private func weekButton(
-        systemImage: String,
-        label: String,
-        isEnabled: Bool,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(isEnabled ? DSColor.primary : DSColor.tertiaryText)
-                .frame(width: 44, height: 44)
-                .background(
-                    DSColor.surface,
-                    in: RoundedRectangle(cornerRadius: DSRadius.control, style: .continuous)
-                )
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(DSPressableButtonStyle())
-        .disabled(!isEnabled)
-        .accessibilityLabel(label)
     }
 
     private func dayContent(_ model: LocalHomeModel) -> some View {
@@ -222,7 +188,7 @@ struct LocalHomeView: View {
             } else {
                 VStack(spacing: 0) {
                     ForEach(courses) { course in
-                        ScheduleV4CourseRow(
+                        ScheduleCourseRow(
                             course: course,
                             startTimeText: SectionTimesSelection.startTimeText(for: course, in: model.schedule.sectionTimes),
                             isFirstOfToday: false,

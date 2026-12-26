@@ -94,19 +94,11 @@ struct AppRootView: View {
                 NavigationStack {
                     GradeView(viewModel: container.makeGradeViewModel())
                 }
-            case .conversations:
-                NavigationStack {
-                    ConversationListView(viewModel: container.makeConversationListViewModel())
-                }
             case .profile:
                 ProfileView(viewModel: container.makeProfileViewModel())
             case .schedule:
                 NavigationStack {
                     ScheduleView(viewModel: container.makeScheduleViewModel())
-                }
-            case .community:
-                NavigationStack {
-                    CommunityFeedView(viewModel: container.makeCommunityViewModel())
                 }
             }
         }
@@ -114,13 +106,9 @@ struct AppRootView: View {
 
     private var startupFallbackView: some View {
         VStack(spacing: 18) {
-            Image(systemName: "graduationcap.circle.fill")
-                .font(.largeTitle)
-                .foregroundStyle(DSColor.primary)
-
             VStack(spacing: 6) {
                 Text(AppConstants.Brand.shortDisplayName)
-                    .font(.title3.weight(.bold))
+                    .font(DSTypography.title3Serif)
                     .foregroundStyle(DSColor.title)
 
                 #if DEBUG

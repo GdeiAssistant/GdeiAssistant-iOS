@@ -12,20 +12,19 @@ struct LostFoundProfileView: View {
     var body: some View {
         Group {
             if let errorMessage = viewModel.mySummaryErrorMessage {
-                DSErrorStateView(message: errorMessage) {
-                    Task { await loadData() }
+                DSScrollPage {
+                    DSErrorStateView(message: errorMessage) {
+                        Task { await loadData() }
+                    }
                 }
             } else if let summary = viewModel.mySummary {
                 ScrollView {
                     VStack(alignment: .leading, spacing: DSSpacing.md) {
-                        DSPageHeader(
-                            eyebrow: localizedString("lostFound.title"),
-                            title: localizedString("lostFound.profileCenter")
-                        )
+                        DSPageHeader()
 
                         profileHeader(summary)
 
-                        LostFoundUnderlineTabs(
+                        DSUnderlineTabs(
                             tabs: LostFoundProfileTab.allCases,
                             selected: $selectedTab,
                             title: { $0.title }
@@ -36,16 +35,16 @@ struct LostFoundProfileView: View {
                     .padding(.horizontal, DSSpacing.lg)
                     .padding(.vertical, DSSpacing.sm)
                 }
-                .background(DSColor.background.ignoresSafeArea())
                 .refreshable {
                     await loadData()
                 }
             } else {
-                DSLoadingView(text: localizedString("lostFound.profileLoading"))
+                DSScrollPage {
+                    DSLoadingView(text: localizedString("lostFound.profileLoading"))
+                }
             }
         }
-        .navigationTitle(localizedString("lostFound.profileCenter"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("lostFound.profileCenter"), scene: .lostFound)
         .confirmationDialog(localizedString("lostFound.confirmMarkFound"), isPresented: Binding(
             get: { markTargetID != nil },
             set: { if !$0 { markTargetID = nil } }
@@ -80,7 +79,7 @@ struct LostFoundProfileView: View {
     @ViewBuilder
     private func content(_ summary: LostFoundPersonalSummary) -> some View {
         if let actionMessage {
-            DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.field) {
+            DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.control) {
                 Text(actionMessage)
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(DSColor.primary)
@@ -90,12 +89,10 @@ struct LostFoundProfileView: View {
         let items = items(for: summary)
         if items.isEmpty {
             DSEmptyStateView(
-                icon: "shippingbox.circle",
-                category: .life,
                 title: selectedTab.emptyTitle,
                 message: selectedTab.emptyMessage
             )
-            .frame(maxWidth: .infinity, minHeight: 240)
+            .frame(maxWidth: .infinity, minHeight: 200)
         } else {
             DSHairlineList(items, showsBottomDivider: true) { item in
                 profileItemRow(item)
@@ -203,7 +200,7 @@ struct LostFoundProfileView: View {
     private func summaryMetric(title: String, count: Int, tint: Color) -> some View {
         VStack(spacing: 2) {
             Text("\(count)")
-                .font(DSTypography.keyNumberSerif(countSize, weight: .semibold))
+                .font(DSTypography.keyNumberSerif(countSize))
                 .foregroundStyle(tint)
             Text(title)
                 .font(.caption)

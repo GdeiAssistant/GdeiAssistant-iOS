@@ -23,17 +23,20 @@ struct ExpressDetailView: View {
     var body: some View {
         Group {
             if model.isLoading {
-                DSLoadingView(text: localizedString("express.detail.loading"))
+                DSScrollPage {
+                    DSLoadingView(text: localizedString("express.detail.loading"))
+                }
             } else if let errorMessage = model.loadErrorMessage {
-                DSErrorStateView(message: errorMessage) {
-                    Task { await model.load() }
+                DSScrollPage {
+                    DSErrorStateView(message: errorMessage) {
+                        Task { await model.load() }
+                    }
                 }
             } else if let detail = model.detail {
                 detailContent(detail)
             }
         }
-        .navigationTitle(LocalizedStringKey("express.detail.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("express.detail.title"), scene: .express)
         .task {
             await model.load()
         }
@@ -42,6 +45,8 @@ struct ExpressDetailView: View {
     private func detailContent(_ detail: ExpressPostDetail) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
+                DSPageHeader()
+
                 if let notificationContextText {
                     DSTag(text: notificationContextText)
                 }
@@ -51,7 +56,7 @@ struct ExpressDetailView: View {
                 interactionSection(detail)
 
                 if let refreshError = model.refreshErrorMessage {
-                    DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.field) {
+                    DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.control) {
                         Text(refreshError)
                             .font(.footnote.weight(.medium))
                             .foregroundStyle(DSColor.subtitle)
@@ -60,7 +65,7 @@ struct ExpressDetailView: View {
                             icon: "arrow.clockwise",
                             variant: .secondary,
                             isDisabled: model.isSubmitting,
-                            cornerRadius: DSRadius.tile
+                            cornerRadius: DSRadius.card
                         ) {
                             Task { await model.retryRefresh() }
                         }
@@ -68,7 +73,7 @@ struct ExpressDetailView: View {
                 }
 
                 if let resultMessage = model.resultMessage {
-                    DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.field) {
+                    DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.control) {
                         Text(resultMessage)
                             .font(.footnote.weight(.medium))
                             .foregroundStyle(DSColor.primary)
@@ -82,12 +87,11 @@ struct ExpressDetailView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.md)
         }
-        .background(DSColor.background.ignoresSafeArea())
         .scrollDismissesKeyboard(.interactively)
     }
 
     private func bodyCard(_ detail: ExpressPostDetail) -> some View {
-        DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 16, cornerRadius: DSRadius.surfaceCard, spacing: DSSpacing.sm) {
+        DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 16, cornerRadius: DSRadius.card, spacing: DSSpacing.sm) {
             HStack(spacing: 6) {
                 Text(detail.post.nickname)
                     .font(DSTypography.title3Serif)
@@ -110,7 +114,7 @@ struct ExpressDetailView: View {
             }
 
             Text(detail.content)
-                .font(DSTypography.pullQuoteSerif)
+                .font(.body)
                 .foregroundStyle(DSColor.title)
                 .lineSpacing(6)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -142,7 +146,7 @@ struct ExpressDetailView: View {
                 icon: detail.post.isLiked ? "heart.fill" : "heart",
                 variant: detail.post.isLiked ? .secondary : .primary,
                 isDisabled: model.isLikeDisabled,
-                cornerRadius: DSRadius.tile
+                cornerRadius: DSRadius.card
             ) {
                 Task { await model.like() }
             }
@@ -158,7 +162,7 @@ struct ExpressDetailView: View {
                         variant: normalizedNotificationTargetType == "guess" && notificationID != nil ? .primary : .secondary,
                         isLoading: model.isSubmitting,
                         isDisabled: model.isGuessDisabled,
-                        cornerRadius: DSRadius.tile
+                        cornerRadius: DSRadius.card
                     ) {
                         Task { await model.guess() }
                     }
@@ -183,7 +187,7 @@ struct ExpressDetailView: View {
                     : localizedString("express.detail.sendComment"),
                 isLoading: model.isSubmitting,
                 isDisabled: model.isSubmitting || !FormValidationSupport.hasText(model.commentInput),
-                cornerRadius: DSRadius.tile
+                cornerRadius: DSRadius.card
             ) {
                 Task { await model.submitComment() }
             }
@@ -200,8 +204,6 @@ struct ExpressDetailView: View {
 
             if model.comments.isEmpty {
                 DSEmptyStateView(
-                    icon: "bubble.left",
-                    category: .community,
                     title: localizedString("express.detail.noComments"),
                     message: localizedString("express.detail.noCommentsMessage")
                 )

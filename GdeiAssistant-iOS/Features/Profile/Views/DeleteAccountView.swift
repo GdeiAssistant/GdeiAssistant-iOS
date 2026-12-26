@@ -12,6 +12,8 @@ struct DeleteAccountView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.lg) {
+                DSPageHeader()
+
                 DSFlatCard(horizontalPadding: 16, verticalPadding: 16, spacing: DSSpacing.sm) {
                     Label(localizedString("deleteAccount.warning"), systemImage: "exclamationmark.triangle.fill")
                         .font(DSTypography.headlineSerif)
@@ -61,10 +63,8 @@ struct DeleteAccountView: View {
             .padding(.top, DSSpacing.sm)
             .padding(.bottom, DSSpacing.xxl)
         }
-        .dsScreenBackground()
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(localizedString("deleteAccount.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("deleteAccount.title"), scene: .settings)
         .confirmationDialog(localizedString("deleteAccount.confirmDialog"), isPresented: $showConfirmation, titleVisibility: .visible) {
             Button(localizedString("deleteAccount.proceed"), role: .destructive) {
                 Task {

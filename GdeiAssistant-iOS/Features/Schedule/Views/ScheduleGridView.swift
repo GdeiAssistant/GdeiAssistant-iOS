@@ -14,7 +14,7 @@ struct ScheduleGridView: View {
     private let headerHeight: CGFloat = 46
     private let blockInset: CGFloat = 3
     private let sectionCount = 10
-    private let gridCornerRadius: CGFloat = DSRadius.field
+    private let gridCornerRadius: CGFloat = DSRadius.control
 
     var body: some View {
         GeometryReader { proxy in
@@ -33,14 +33,14 @@ struct ScheduleGridView: View {
                                 .foregroundStyle(isToday(day.dayOfWeek) ? DSColor.onPrimary.opacity(0.85) : DSColor.subtitle)
                             if let number = dayDateNumber(day.dayOfWeek) {
                                 Text("\(number)")
-                                    .font(DSTypography.keyNumberSerif(13, weight: .semibold))
+                                    .font(DSTypography.keyNumberSerif(13))
                                     .foregroundStyle(isToday(day.dayOfWeek) ? DSColor.onPrimary : DSColor.title)
                             }
                         }
                         .frame(width: dayColumnWidth, height: headerHeight)
                         .background(
                             isToday(day.dayOfWeek) ? DSColor.primary : Color.clear,
-                            in: RoundedRectangle(cornerRadius: DSRadius.compact, style: .continuous)
+                            in: DSRadius.controlShape
                         )
                         .accessibilityElement(children: .combine)
                     }
@@ -188,7 +188,7 @@ private struct ScheduleCourseBlock: View {
             .overlay(alignment: .leading) {
                 palette.stripe.frame(width: 3)
             }
-            .clipShape(RoundedRectangle(cornerRadius: DSRadius.compact, style: .continuous))
+            .clipShape(DSRadius.controlShape)
         }
         .buttonStyle(DSPressableButtonStyle())
         .accessibilityLabel(course.location.isEmpty ? course.courseName : "\(course.courseName), \(course.location)")
@@ -221,7 +221,9 @@ struct ScheduleCourseDetailView: View {
                                 location: course.location,
                                 roomFallback: localizedString("schedule.room.fallback")
                             ) {
-                                DSRoomSeal(code: plate.code)
+                                Text(plate.code)
+                                    .font(DSTypography.title3Serif)
+                                    .foregroundStyle(DSColor.kapok)
                             }
                         }
 

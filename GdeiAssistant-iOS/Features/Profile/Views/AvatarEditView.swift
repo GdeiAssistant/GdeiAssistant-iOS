@@ -15,6 +15,8 @@ struct AvatarEditView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.lg) {
+                DSPageHeader()
+
                 DSFlatCard(horizontalPadding: 16, verticalPadding: 20, spacing: DSSpacing.sm) {
                     VStack(spacing: DSSpacing.sm) {
                         avatarPreview
@@ -93,9 +95,7 @@ struct AvatarEditView: View {
             .padding(.top, DSSpacing.sm)
             .padding(.bottom, DSSpacing.xxl)
         }
-        .dsScreenBackground()
-        .navigationTitle(localizedString("avatar.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("avatar.title"), scene: .people)
         .task {
             await viewModel.load()
         }

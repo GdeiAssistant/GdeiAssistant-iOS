@@ -21,10 +21,7 @@ struct ImportSearchView: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
-                DSPageHeader(
-                    eyebrow: localizedString("scheduleImport.searchSubtitle"),
-                    title: localizedString("scheduleImport.title")
-                )
+                DSPageHeader(subtitle: localizedString("scheduleImport.searchSubtitle"))
 
                 searchField
                     .padding(.top, DSSpacing.xs)
@@ -43,7 +40,7 @@ struct ImportSearchView: View {
             .padding(.bottom, DSSpacing.xxl)
         }
         .scrollDismissesKeyboard(.interactively)
-        .dsScreenBackground()
+        .dsPage(title: localizedString("scheduleImport.title"), scene: .timetable)
     }
 
     @ViewBuilder
@@ -53,7 +50,6 @@ struct ImportSearchView: View {
             loadingRow
         case .indexError:
             DSEmptyStateView(
-                category: .error,
                 title: localizedString("common.error"),
                 message: localizedString(ImportPresentation.indexProblemKey(problem)),
                 actionTitle: localizedString("common.retry"),
@@ -64,8 +60,6 @@ struct ImportSearchView: View {
         default:
             if results.isEmpty {
                 DSEmptyStateView(
-                    icon: "magnifyingglass",
-                    category: .noResults,
                     title: localizedString("scheduleImport.emptyTitle"),
                     message: localizedString("scheduleImport.emptyBody")
                 )
@@ -124,46 +118,14 @@ struct ImportSearchView: View {
     }
 
     private var searchField: some View {
-        HStack(spacing: DSSpacing.xs) {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(DSColor.subtitle)
-                .accessibilityHidden(true)
-
-            TextField(
-                localizedString("scheduleImport.searchHint"),
-                text: Binding(
-                    get: { query },
-                    set: { newValue in onQueryChange(newValue) }
-                )
-            )
-            .font(.body)
-            .foregroundStyle(DSColor.title)
-            .textInputAutocapitalization(.never)
-            .autocorrectionDisabled()
-            .submitLabel(.search)
-            .accessibilityIdentifier("scheduleImport.search")
-
-            if !query.isEmpty {
-                Button {
-                    onQueryChange("")
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(DSColor.tertiaryText)
-                        .frame(minWidth: 32, minHeight: 32)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(localizedString("scheduleImport.searchClear"))
-            }
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .frame(minHeight: 44)
-        .background(
-            DSColor.surface,
-            in: RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+        DSSearchField(
+            placeholder: localizedString("scheduleImport.searchHint"),
+            text: Binding(
+                get: { query },
+                set: { newValue in onQueryChange(newValue) }
+            ),
+            accessibilityIdentifier: "scheduleImport.search"
         )
-        .dsHairlineBorder(DSRadius.field, color: DSColor.border)
         .disabled(isOpening)
     }
 

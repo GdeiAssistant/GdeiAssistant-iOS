@@ -59,10 +59,8 @@ enum UITestInitialScreen: String {
     case messages
     case marketplace
     case grade
-    case conversations
     case profile
     case schedule
-    case community
 }
 
 enum AppTab: Hashable {
@@ -119,7 +117,6 @@ final class AppContainer: ObservableObject {
     var newsRepository: any NewsRepository { campusServicesAssembly.newsRepository }
     var dataCenterRepository: any DataCenterRepository { campusServicesAssembly.dataCenterRepository }
 
-    var communityRepository: any CommunityRepository { communityAssembly.communityRepository }
     var topicRepository: any TopicRepository { communityAssembly.topicRepository }
     var expressRepository: any ExpressRepository { communityAssembly.expressRepository }
     var deliveryRepository: any DeliveryRepository { communityAssembly.deliveryRepository }
@@ -355,7 +352,6 @@ final class AppContainer: ObservableObject {
     func makeNewsViewModel() -> NewsViewModel { campusServicesAssembly.makeNewsViewModel() }
 
     // Community
-    func makeCommunityViewModel() -> CommunityFeedViewModel { communityAssembly.makeCommunityViewModel() }
     func makeTopicViewModel() -> TopicViewModel { communityAssembly.makeTopicViewModel() }
     func makePublishTopicViewModel() -> PublishTopicViewModel { communityAssembly.makePublishTopicViewModel() }
     func makeExpressViewModel() -> ExpressViewModel { communityAssembly.makeExpressViewModel() }
@@ -364,8 +360,6 @@ final class AppContainer: ObservableObject {
     func makePublishDeliveryViewModel() -> PublishDeliveryViewModel { communityAssembly.makePublishDeliveryViewModel() }
     func makePhotographViewModel() -> PhotographViewModel { communityAssembly.makePhotographViewModel() }
     func makePublishPhotographViewModel() -> PublishPhotographViewModel { communityAssembly.makePublishPhotographViewModel() }
-    func makePostDetailViewModel(postID: String) -> PostDetailViewModel { communityAssembly.makePostDetailViewModel(postID: postID) }
-    func makeTopicFeedViewModel(topicID: String) -> TopicFeedViewModel { communityAssembly.makeTopicFeedViewModel(topicID: topicID) }
     func makeMarketplaceViewModel() -> MarketplaceViewModel { communityAssembly.makeMarketplaceViewModel() }
     func makePublishMarketplaceViewModel() -> PublishMarketplaceViewModel { communityAssembly.makePublishMarketplaceViewModel() }
     func makeLostFoundViewModel() -> LostFoundViewModel { communityAssembly.makeLostFoundViewModel() }

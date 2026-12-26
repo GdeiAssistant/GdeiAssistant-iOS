@@ -198,6 +198,9 @@ private final class SuspendingMarkReadMessagesStubRepository: MessagesRepository
     func fetchAnnouncementDetail(id: String) async throws -> AnnouncementDetailItem {
         AnnouncementDetailItem(id: id, title: "t", content: "c", createdAt: "now")
     }
+    func fetchAnnouncementUnreadCount() async throws -> Int { 0 }
+    func markAnnouncementRead(id: String) async throws {}
+    func markAllAnnouncementsRead() async throws {}
     func fetchFestival() async throws -> Festival? { nil }
     func markNotificationRead(notificationID: String) async throws {
         await withCheckedContinuation { continuation in
@@ -250,6 +253,9 @@ private final class EmptyPrefixMessagesStubRepository: MessagesRepository {
     func fetchAnnouncementDetail(id: String) async throws -> AnnouncementDetailItem {
         AnnouncementDetailItem(id: id, title: "t", content: "c", createdAt: "now")
     }
+    func fetchAnnouncementUnreadCount() async throws -> Int { 0 }
+    func markAnnouncementRead(id: String) async throws {}
+    func markAllAnnouncementsRead() async throws {}
     func fetchFestival() async throws -> Festival? { nil }
     func markNotificationRead(notificationID: String) async throws {}
     func markAllNotificationsRead() async throws {}
@@ -294,6 +300,9 @@ private final class PaginatedMessagesStubRepository: MessagesRepository {
     func fetchAnnouncementDetail(id: String) async throws -> AnnouncementDetailItem {
         AnnouncementDetailItem(id: id, title: "t", content: "c", createdAt: "now")
     }
+    func fetchAnnouncementUnreadCount() async throws -> Int { 0 }
+    func markAnnouncementRead(id: String) async throws {}
+    func markAllAnnouncementsRead() async throws {}
     func fetchFestival() async throws -> Festival? { nil }
     func markNotificationRead(notificationID: String) async throws {}
     func markAllNotificationsRead() async throws {}

@@ -10,24 +10,6 @@ enum MockFactory {
         MockSeedData.demoProfile
     }
 
-
-    static func makeCommunityPosts(sort: CommunityFeedSort) -> [CommunityPost] {
-        switch sort {
-        case .hot:
-            return MockSeedData.communityHotPosts
-        case .latest:
-            return MockSeedData.communityLatestPosts
-        }
-    }
-
-    static func makeCommunityTopic(topicID: String) -> CommunityTopic {
-        MockSeedData.communityTopic(topicID: topicID)
-    }
-
-    static func makeCommunityPostContent(postID: String) -> String {
-        MockSeedData.communityPostContent(postID: postID)
-    }
-
     static func makeWeeklySchedule(weekIndex: Int) -> WeeklySchedule {
         MockSeedData.weeklySchedule(weekIndex: weekIndex)
     }

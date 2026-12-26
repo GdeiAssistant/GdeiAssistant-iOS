@@ -17,10 +17,7 @@ struct PublishPhotographView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                DSPageHeader(
-                    eyebrow: localizedString("photograph.title"),
-                    title: localizedString("photograph.publishTitle")
-                )
+                DSPageHeader()
 
                 categorySelector
 
@@ -47,7 +44,7 @@ struct PublishPhotographView: View {
                         : localizedString("common.submit"),
                     isLoading: viewModel.submitState.isSubmitting,
                     isDisabled: viewModel.submitState.isSubmitting || !viewModel.isFormValid,
-                    cornerRadius: DSRadius.tile
+                    cornerRadius: DSRadius.card
                 ) {
                     Task { await submit() }
                 }
@@ -56,10 +53,8 @@ struct PublishPhotographView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(localizedString("photograph.publishTitle"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("photograph.publishTitle"), scene: .photograph)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(
@@ -93,19 +88,7 @@ struct PublishPhotographView: View {
                     Button {
                         viewModel.category = category
                     } label: {
-                        Text(category.title)
-                            .font(.subheadline.weight(isSelected ? .medium : .regular))
-                            .foregroundStyle(isSelected ? DSColor.onPrimary : DSColor.subtitle)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 7)
-                            .background(
-                                isSelected ? DSColor.primary : DSColor.background,
-                                in: Capsule()
-                            )
-                            .overlay(
-                                Capsule()
-                                    .strokeBorder(isSelected ? DSColor.primary : DSColor.border, lineWidth: 1)
-                            )
+                        DSChoiceChip(title: category.title, isSelected: isSelected)
                     }
                     .buttonStyle(DSPressableButtonStyle())
                     .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -159,7 +142,7 @@ struct PublishPhotographView: View {
                             .foregroundStyle(DSColor.subtitle)
                             .frame(width: 80, height: 80)
                             .overlay(
-                                RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+                                DSRadius.controlShape
                                     .stroke(DSColor.border, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                             )
                         }
@@ -206,6 +189,6 @@ struct PublishPhotographView: View {
         }
         .frame(width: 80, height: 80)
         .background(DSColor.surface)
-        .clipShape(RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous))
+        .clipShape(DSRadius.controlShape)
     }
 }

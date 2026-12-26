@@ -16,24 +16,27 @@ struct CardView: View {
     var body: some View {
         Group {
             if viewModel.isLoading && viewModel.dashboard == nil {
-                DSLoadingView(text: localizedString("card.loading"))
+                DSScrollPage {
+                    DSLoadingView(text: localizedString("card.loading"))
+                }
             } else if let errorMessage = viewModel.errorMessage, viewModel.dashboard == nil {
-                DSErrorStateView(message: errorMessage) {
-                    Task { await viewModel.loadDashboard() }
+                DSScrollPage {
+                    DSErrorStateView(message: errorMessage) {
+                        Task { await viewModel.loadDashboard() }
+                    }
                 }
             } else if let dashboard = viewModel.dashboard {
                 content(dashboard)
             } else {
-                DSEmptyStateView(
-                    icon: "creditcard",
-                    category: .life,
-                    title: localizedString("card.emptyTitle"),
-                    message: localizedString("card.emptyMessage")
-                )
+                DSScrollPage {
+                    DSEmptyStateView(
+                        title: localizedString("card.emptyTitle"),
+                        message: localizedString("card.emptyMessage")
+                    )
+                }
             }
         }
-        .navigationTitle(localizedString("card.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("card.title"), scene: .plain)
         .task {
             await viewModel.loadIfNeeded()
         }
@@ -91,10 +94,7 @@ struct CardView: View {
     private func content(_ dashboard: CampusCardDashboard) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
-                DSPageHeader(
-                    eyebrow: localizedString("card.eyebrow"),
-                    title: localizedString("card.title")
-                )
+                DSPageHeader()
 
                 balanceCard(dashboard.info)
                 rechargeLink
@@ -105,44 +105,57 @@ struct CardView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
         .refreshable {
             await viewModel.loadDashboard()
         }
     }
 
+    /// The card itself: balance and number on the brand colour, with the old street along its foot.
     private func balanceCard(_ info: CampusCardInfo) -> some View {
-        DSFlatCard(horizontalPadding: 18, verticalPadding: 16, spacing: 6) {
+        VStack(alignment: .leading, spacing: 6) {
             Text(localizedString("card.balance"))
-                .font(.footnote)
-                .foregroundStyle(DSColor.subtitle)
+                .font(.subheadline)
+                .foregroundStyle(DSColor.onBandMuted)
 
             Text("\u{00A5}\(info.balance, specifier: "%.2f")")
-                .font(DSTypography.keyNumberSerif(balanceSize, weight: .semibold))
-                .foregroundStyle(DSColor.title)
+                .font(DSTypography.keyNumberSerif(balanceSize))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
 
-            HStack(spacing: DSSpacing.xs) {
+            HStack(spacing: DSSpacing.md) {
                 Text(String(format: localizedString("card.number"), info.cardNumber))
-                    .font(.footnote)
-                    .monospacedDigit()
-                    .foregroundStyle(DSColor.subtitle)
-
-                Text("·")
-                    .font(.footnote)
-                    .foregroundStyle(DSColor.subtitle)
-
                 Text(String(format: localizedString("card.status"), info.status.displayName))
-                    .font(.footnote.weight(info.status == .normal ? .regular : .medium))
-                    .foregroundStyle(statusColor(for: info.status))
+                    .fontWeight(info.status == .normal ? .regular : .bold)
             }
+            .font(.footnote)
+            .monospacedDigit()
         }
+        .foregroundStyle(DSColor.onBand)
+        .padding(.horizontal, DSSpacing.lg)
+        .padding(.top, DSSpacing.lg)
+        .padding(.bottom, 84)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(alignment: .bottomLeading) {
+            HStack(spacing: 0) {
+                ForEach(0..<8, id: \.self) { _ in
+                    Image("street-line")
+                        .foregroundStyle(.black.opacity(0.28))
+                }
+            }
+            .fixedSize()
+            .frame(width: 0, alignment: .leading)
+            .accessibilityHidden(true)
+        }
+        .background(DSColor.band)
+        .clipShape(DSRadius.cardShape)
+        .accessibilityElement(children: .combine)
     }
 
     private var rechargeLink: some View {
         NavigationLink {
             ChargeView(viewModel: container.makeChargeViewModel())
         } label: {
-            DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 13, cornerRadius: DSRadius.tile) {
+            DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 13, cornerRadius: DSRadius.card) {
                 HStack(spacing: DSSpacing.sm) {
                     Image(systemName: "plus.circle.fill")
                         .font(.body)
@@ -167,10 +180,7 @@ struct CardView: View {
 
     private var dateQuerySection: some View {
         VStack(alignment: .leading, spacing: DSSpacing.xs) {
-            DSSectionTitle(
-                title: localizedString("card.transactions"),
-                detail: viewModel.selectedDateText
-            )
+            DSSectionTitle(title: localizedString("card.transactions"))
             .padding(.top, 4)
 
             DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 4, spacing: 0) {
@@ -205,10 +215,6 @@ struct CardView: View {
                 .disabled(viewModel.isLoading)
             }
 
-            Text(String(format: localizedString("card.currentDate"), viewModel.selectedDateText))
-                .font(.caption)
-                .monospacedDigit()
-                .foregroundStyle(DSColor.subtitle)
         }
     }
 
@@ -273,7 +279,7 @@ struct CardView: View {
                 variant: .destructive,
                 isLoading: viewModel.submitState.isSubmitting,
                 isDisabled: info.status == .lost,
-                cornerRadius: DSRadius.tile
+                cornerRadius: DSRadius.card
             ) {
                 showLossConfirm = true
             }
@@ -281,17 +287,6 @@ struct CardView: View {
             Text(LocalizedStringKey("card.securityNote"))
                 .font(.caption)
                 .foregroundStyle(DSColor.subtitle)
-        }
-    }
-
-    private func statusColor(for status: CardStatus) -> Color {
-        switch status {
-        case .normal:
-            return DSColor.subtitle
-        case .lost:
-            return DSColor.danger
-        case .frozen:
-            return DSColor.warning
         }
     }
 

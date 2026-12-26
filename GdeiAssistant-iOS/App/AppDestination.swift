@@ -2,7 +2,6 @@ import Foundation
 import SwiftUI
 
 enum AppDestination: Hashable {
-    case community
     case topic
     case express
     case delivery
@@ -17,7 +16,8 @@ enum AppDestination: Hashable {
     case spare
     case graduateExam
     case news
-    case dataCenter
+    case electricity
+    case yellowPage
     case marketplace
     case lostFound
     case secret
@@ -27,8 +27,6 @@ enum AppDestination: Hashable {
 extension AppDestination {
     var featureID: String {
         switch self {
-        case .community:
-            return "community"
         case .topic:
             return "topic"
         case .express:
@@ -57,8 +55,10 @@ extension AppDestination {
             return "graduateExam"
         case .news:
             return "news"
-        case .dataCenter:
-            return "data_center"
+        case .electricity:
+            return "electricity"
+        case .yellowPage:
+            return "yellow_page"
         case .marketplace:
             return "marketplace"
         case .lostFound:
@@ -72,7 +72,6 @@ extension AppDestination {
 
     private var localizationKey: String {
         switch self {
-        case .community: return "feature.community"
         case .topic: return "feature.topic"
         case .express: return "feature.express"
         case .delivery: return "feature.delivery"
@@ -87,7 +86,8 @@ extension AppDestination {
         case .spare: return "feature.spare"
         case .graduateExam: return "feature.graduateExam"
         case .news: return "feature.news"
-        case .dataCenter: return "feature.dataCenter"
+        case .electricity: return "dataCenter.electricQuery"
+        case .yellowPage: return "dataCenter.yellowPage"
         case .marketplace: return "feature.marketplace"
         case .lostFound: return "feature.lostFound"
         case .secret: return "feature.secret"
@@ -105,8 +105,6 @@ extension AppDestination {
 
     var icon: String {
         switch self {
-        case .community:
-            return "rectangle.3.group.bubble.left"
         case .topic:
             return "number"
         case .express:
@@ -135,8 +133,10 @@ extension AppDestination {
             return "graduationcap"
         case .news:
             return "newspaper"
-        case .dataCenter:
-            return "server.rack"
+        case .electricity:
+            return "bolt"
+        case .yellowPage:
+            return "phone"
         case .marketplace:
             return "bag"
         case .lostFound:

@@ -56,7 +56,6 @@ final class HomeChecklistTests: XCTestCase {
         XCTAssertEqual(items.map(\.kind), [.delivery, .interaction, .service, .announcement])
         XCTAssertEqual(items.map(\.count), [2, 5, 1, 3])
         XCTAssertEqual(items.first?.title(localize: localize), "快递代取")
-        XCTAssertEqual(items.first?.tag(localize: localize), "home.todoTagDelivery")
     }
 
     func testMetaUsesTheRealCount() {
@@ -128,103 +127,30 @@ final class HomeChecklistTests: XCTestCase {
         )
     }
 
-    func testGreetingLineUsesFormalCopyAndBeijingTime() throws {
-        // UTC hours (00:30, 06:00, 12:00) fall in different greeting buckets than
-        // Beijing hours (08:30, 14:00, 20:00), so a UTC default would fail every check.
-        let morning = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-07T00:30:00Z"))
-        let afternoon = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-07T06:00:00Z"))
-        let evening = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-07T12:00:00Z"))
+    func testUnreadAnnouncementsAreListedOnHome() async {
+        let messagesRepository = HomeChecklistMessagesStub(unreadCount: 0)
+        messagesRepository.announcementUnreadCount = 4
+        let viewModel = HomeViewModel(
+            scheduleRepository: MockScheduleRepository(),
+            messagesRepository: messagesRepository
+        )
+        TestLifetimeRetainer.retain(viewModel)
 
-        withSelectedLocale("zh-CN") {
-            XCTAssertEqual(
-                HomeViewModel.greetingLine(
-                    on: morning,
-                    displayName: "林知远",
-                    courseCount: 2
-                ),
-                "早上好，林知远。今日有 2 节课。"
-            )
-            XCTAssertEqual(
-                HomeViewModel.greetingLine(
-                    on: morning,
-                    displayName: "林知远",
-                    courseCount: 1
-                ),
-                "早上好，林知远。今日有 1 节课。"
-            )
-            XCTAssertEqual(
-                HomeViewModel.greetingLine(
-                    on: afternoon,
-                    displayName: " ",
-                    courseCount: 0
-                ),
-                "下午好。今日无课。"
-            )
-            XCTAssertEqual(
-                HomeViewModel.greetingLine(
-                    on: evening,
-                    displayName: "林知远",
-                    courseCount: nil
-                ),
-                "晚上好，林知远。"
-            )
-        }
+        await viewModel.refreshChecklist()
+
+        XCTAssertEqual(viewModel.checklistItems, [HomeChecklistItem(kind: .announcement, count: 4)])
+        XCTAssertEqual(viewModel.checklistItems.first?.route, .systemNotice)
     }
 
-    func testEnglishPluralsForGreetingAndChecklistCount() throws {
-        let morning = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-07T00:30:00Z"))
-
+    func testEnglishPluralsForChecklistCount() {
         withSelectedLocale("en") {
-            XCTAssertEqual(
-                HomeViewModel.greetingLine(
-                    on: morning,
-                    displayName: "Lin",
-                    courseCount: 1
-                ),
-                "Good morning, Lin. 1 class today."
-            )
-            XCTAssertEqual(
-                HomeViewModel.greetingLine(
-                    on: morning,
-                    displayName: "Lin",
-                    courseCount: 2
-                ),
-                "Good morning, Lin. 2 classes today."
-            )
-            XCTAssertEqual(
-                HomeViewModel.greetingLine(
-                    on: morning,
-                    displayName: " ",
-                    courseCount: 0
-                ),
-                "Good morning. No classes today."
-            )
             XCTAssertEqual(HomeChecklist.countText(for: 1), "1 item")
             XCTAssertEqual(HomeChecklist.countText(for: 3), "3 items")
         }
     }
 
-    func testHongKongLocaleKeepsColloquialCantoneseCopy() throws {
-        let morning = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-07T00:30:00Z"))
-        let afternoon = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-07T06:00:00Z"))
-
+    func testHongKongLocaleKeepsColloquialCantoneseCopy() {
         withSelectedLocale("zh-HK") {
-            XCTAssertEqual(
-                HomeViewModel.greetingLine(
-                    on: morning,
-                    displayName: "林知遠",
-                    courseCount: 2
-                ),
-                "早晨，林知遠。今日有 2 堂。"
-            )
-            XCTAssertEqual(
-                HomeViewModel.greetingLine(
-                    on: afternoon,
-                    displayName: " ",
-                    courseCount: 0
-                ),
-                "午安。今日冇堂。"
-            )
             XCTAssertEqual(localizedString("home.firstClassTitle"), "今日第一堂")
             XCTAssertEqual(localizedString("home.remainingCourses"), "其餘課堂")
             XCTAssertEqual(localizedString("home.scheduleAction"), "睇課表")
@@ -477,15 +403,6 @@ final class HomeChecklistTests: XCTestCase {
         XCTAssertEqual(viewModel.checklistItems, [HomeChecklistItem(kind: .interaction, count: 1)])
         XCTAssertFalse(viewModel.isChecklistLoading)
     }
-
-    func testHomeTileEntriesPreserveAuditedCommonServicesOrder() {
-        XCTAssertEqual(
-            Array(HomeEntryConfig.homeTileEntries.prefix(4).map(\.destination)),
-            [.card, .grade, .library, .delivery]
-        )
-        XCTAssertEqual(HomeEntryConfig.homeTileEntries.count, 6)
-        XCTAssertFalse(HomeEntryConfig.homeTileEntries.contains { $0.destination == .express })
-    }
 }
 
 private final class HomeChecklistTestClock {
@@ -521,6 +438,7 @@ private final class HomeChecklistScheduleStub: ScheduleRepository {
 @MainActor
 private final class HomeChecklistMessagesStub: MessagesRepository {
     var unreadCount: Int
+    var announcementUnreadCount = 0
     var unreadRequests = 0
     var suspendRequests: Set<Int> = []
     private(set) var cancelledRequests: Set<Int> = []
@@ -557,6 +475,9 @@ private final class HomeChecklistMessagesStub: MessagesRepository {
         throw CancellationError()
     }
 
+    func fetchAnnouncementUnreadCount() async throws -> Int { announcementUnreadCount }
+    func markAnnouncementRead(id: String) async throws {}
+    func markAllAnnouncementsRead() async throws {}
     func fetchFestival() async throws -> Festival? { nil }
 
     func markNotificationRead(notificationID: String) async throws {

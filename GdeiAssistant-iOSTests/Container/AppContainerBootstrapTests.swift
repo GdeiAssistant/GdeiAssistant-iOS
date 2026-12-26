@@ -28,8 +28,8 @@ final class AppContainerBootstrapTests: XCTestCase {
         XCTAssertNotNil(scheduleVM)
 
         // Community — delegates to CommunityAssembly
-        let communityVM = container.makeCommunityViewModel()
-        XCTAssertNotNil(communityVM)
+        let topicVM = container.makeTopicViewModel()
+        XCTAssertNotNil(topicVM)
 
         // Profile — delegates to ProfileAssembly
         let settingsVM = container.makeSettingsViewModel()
@@ -141,10 +141,6 @@ final class AppContainerBootstrapTests: XCTestCase {
             (
                 "GdeiAssistant-iOS/Features/Profile/Views/BindEmailView.swift",
                 ["后重试"]
-            ),
-            (
-                "GdeiAssistant-iOS/Features/Collection/ViewModels/CollectionViewModel.swift",
-                ["请输入图书馆密码"]
             ),
             (
                 "GdeiAssistant-iOS/Features/News/ViewModels/NewsViewModel.swift",

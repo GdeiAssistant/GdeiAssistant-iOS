@@ -24,10 +24,7 @@ struct PublishSecretView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                DSPageHeader(
-                    eyebrow: localizedString("secret.title"),
-                    title: localizedString("secret.publishTitle")
-                )
+                DSPageHeader()
 
                 modeSelector
 
@@ -36,7 +33,7 @@ struct PublishSecretView: View {
                         .font(.footnote)
                         .foregroundStyle(DSColor.subtitle)
 
-                    DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 14, cornerRadius: DSRadius.field) {
+                    DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 14, cornerRadius: DSRadius.control) {
                         SecretThemePalette(selectedThemeID: $publishViewModel.selectedThemeID)
                     }
                 }
@@ -50,7 +47,7 @@ struct PublishSecretView: View {
                     voiceSection
                 }
 
-                DSFlatCard(horizontalPadding: 14, verticalPadding: 10, cornerRadius: DSRadius.field) {
+                DSFlatCard(horizontalPadding: 14, verticalPadding: 10, cornerRadius: DSRadius.control) {
                     Toggle(localizedString("secret.autoDelete"), isOn: $publishViewModel.deleteAfter24Hours)
                         .tint(DSColor.primary)
                 }
@@ -65,7 +62,7 @@ struct PublishSecretView: View {
                     title: localizedString("secret.publish"),
                     isLoading: publishViewModel.submitState.isSubmitting,
                     isDisabled: publishViewModel.submitState.isSubmitting || !canSubmit,
-                    cornerRadius: DSRadius.tile
+                    cornerRadius: DSRadius.card
                 ) {
                     Task { await publish() }
                 }
@@ -74,10 +71,8 @@ struct PublishSecretView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(localizedString("secret.publishTitle"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("secret.publishTitle"), scene: .secret)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -131,19 +126,7 @@ struct PublishSecretView: View {
         return Button {
             publishViewModel.mode = mode
         } label: {
-            Text(title)
-                .font(.subheadline.weight(isSelected ? .medium : .regular))
-                .foregroundStyle(isSelected ? DSColor.onPrimary : DSColor.subtitle)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 7)
-                .background(
-                    isSelected ? DSColor.primary : DSColor.background,
-                    in: Capsule()
-                )
-                .overlay(
-                    Capsule()
-                        .strokeBorder(isSelected ? DSColor.primary : DSColor.border, lineWidth: 1)
-                )
+            DSChoiceChip(title: title, isSelected: isSelected)
         }
         .buttonStyle(DSPressableButtonStyle())
         .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -155,7 +138,7 @@ struct PublishSecretView: View {
                 .font(.footnote)
                 .foregroundStyle(DSColor.subtitle)
 
-            DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 14, cornerRadius: DSRadius.field, spacing: DSSpacing.sm) {
+            DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 14, cornerRadius: DSRadius.control, spacing: DSSpacing.sm) {
                 HStack(spacing: DSSpacing.sm) {
                     Button(isRecording ? localizedString("secret.stopRecording") : localizedString("secret.startRecording")) {
                         Task { await toggleRecording() }

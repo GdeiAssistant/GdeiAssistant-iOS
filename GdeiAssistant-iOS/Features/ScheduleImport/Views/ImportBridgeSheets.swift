@@ -64,9 +64,9 @@ struct ImportPromptSheet: View {
                         .frame(minHeight: 44)
                         .background(
                             DSColor.surface,
-                            in: RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+                            in: DSRadius.controlShape
                         )
-                        .dsHairlineBorder(DSRadius.field, color: error == nil ? DSColor.border : DSColor.danger)
+                        .dsHairlineBorder(DSRadius.control, color: error == nil ? DSColor.border : DSColor.danger)
 
                     if let error {
                         Label(error, systemImage: "exclamationmark.circle")

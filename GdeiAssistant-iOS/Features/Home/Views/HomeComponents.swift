@@ -1,5 +1,59 @@
 import SwiftUI
 
+/// Today over the old town: weekday, date and teaching week. The sky runs behind the status bar.
+struct HomeHero: View {
+    let date: Date
+    let week: Int?
+    let locale: Locale
+
+    @ScaledMetric(relativeTo: .largeTitle) private var weekdaySize: CGFloat = 48
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(HomeViewModel.campusWeekdayDescription(on: date, locale: locale))
+                .font(DSTypography.serif(weekdaySize))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+
+            HStack(spacing: 14) {
+                Text(HomeViewModel.campusDayDescription(on: date, locale: locale))
+                if let weekText {
+                    Text(weekText)
+                }
+            }
+            .font(.subheadline)
+            .monospacedDigit()
+
+            if let week {
+                DSWeekRuler(week: week, weeks: SchedulePresentation.weekCount)
+                    .frame(maxWidth: 190, alignment: .leading)
+                    .padding(.top, 6)
+            }
+        }
+        .foregroundStyle(DSColor.title)
+        .padding(.horizontal, 22)
+        .padding(.top, DSSpacing.lg)
+        .padding(.bottom, DSLandscape.townHeight + DSSpacing.sm)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background { DSLandscape() }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityIdentifier("home.todayHeader")
+    }
+
+    private var weekText: String? {
+        week.map { String(format: localizedString("home.weekOfTotal"), $0, SchedulePresentation.weekCount) }
+    }
+
+    private var accessibilityText: String {
+        [HomeViewModel.campusDateDescription(on: date, locale: locale), weekText]
+            .compactMap { $0 }
+            .joined(separator: ", ")
+    }
+}
+
+/// The next class of today, or the reason why there is none.
 struct HomeTodayCourseCard: View {
     let showsSkeleton: Bool
     let loadFailed: Bool
@@ -8,24 +62,21 @@ struct HomeTodayCourseCard: View {
     let onOpenSchedule: () -> Void
     let onRetry: () -> Void
 
-    @ScaledMetric(relativeTo: .title2) private var courseTitleSize: CGFloat = 24
-    @ScaledMetric(relativeTo: .title3) private var emptyCourseTitleSize: CGFloat = 19
+    @ScaledMetric(relativeTo: .title2) private var courseTitleSize: CGFloat = 25
 
     var body: some View {
-        DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 14) {
+        DSNotchedCard {
             if showsSkeleton {
                 skeletonContent
             } else if weekUnknown {
                 // Not a fault: no retry. All weeks are listed on the timetable.
                 statusContent(
-                    eyebrow: localizedString("schedule.weekUnknown"),
                     title: localizedString("home.weekUnknown.title"),
                     message: localizedString("home.weekUnknown.message"),
                     titleAccessibilityIdentifier: "home.todayCourses.weekUnknown"
                 )
             } else if loadFailed {
                 DSErrorStateView(message: localizedString("schedule.loadFailed"), retryAction: onRetry)
-                    .frame(maxWidth: .infinity, minHeight: 160)
                     .accessibilityIdentifier("home.todayCourses.failed")
             } else {
                 switch selection {
@@ -42,13 +93,11 @@ struct HomeTodayCourseCard: View {
                     )
                 case .allEnded:
                     statusContent(
-                        eyebrow: localizedString("home.nextClassTitle"),
                         title: localizedString("home.coursesEndedTitle"),
                         titleAccessibilityIdentifier: "home.todayCourses.ended"
                     )
                 case .noCourses:
                     statusContent(
-                        eyebrow: localizedString("home.firstClassTitle"),
                         title: localizedString("schedule.noCourses"),
                         titleAccessibilityIdentifier: "home.todayCourses.empty"
                     )
@@ -80,37 +129,37 @@ struct HomeTodayCourseCard: View {
     @ViewBuilder
     private func courseContent(eyebrow: String, primaryCourse: CourseItem, remaining: [CourseItem]) -> some View {
         Button(action: onOpenSchedule) {
-            HStack(alignment: .top, spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: DSSpacing.sm) {
                     Text(eyebrow)
-                        .font(.footnote)
+                        .font(.subheadline.weight(.semibold))
                         .monospacedDigit()
-                        .foregroundStyle(DSColor.primary)
-
-                    Text(primaryCourse.courseName)
-                        .font(DSTypography.serif(courseTitleSize, weight: .semibold))
                         .foregroundStyle(DSColor.title)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    Text(courseMetadataLine(for: primaryCourse))
-                        .font(.footnote)
-                        .monospacedDigit()
-                        .foregroundStyle(DSColor.subtitle)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    scheduleLink
                 }
 
-                Spacer(minLength: DSSpacing.xs)
-
-                if let plate = SchedulePresentation.roomPlate(
-                    location: primaryCourse.location,
-                    roomFallback: localizedString("schedule.room.fallback")
-                ) {
-                    DSRoomSeal(code: plate.code)
-                        .padding(.top, 4)
+                // A long course name takes the whole line and the room moves below it.
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: DSSpacing.sm) {
+                        courseName(primaryCourse).lineLimit(1)
+                        Spacer(minLength: 0)
+                        roomPlate(for: primaryCourse)
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        courseName(primaryCourse)
+                        roomPlate(for: primaryCourse)
+                    }
                 }
+                .padding(.top, 4)
+
+                Text(courseMetadataLine(for: primaryCourse))
+                    .font(.subheadline)
+                    .monospacedDigit()
+                    .foregroundStyle(DSColor.subtitle)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
@@ -131,6 +180,36 @@ struct HomeTodayCourseCard: View {
                     .accessibilityIdentifier("home.todayCourses.course.\(course.id)")
                 }
             }
+        }
+    }
+
+    private var scheduleLink: some View {
+        Text(localizedString("home.scheduleAction"))
+            .font(.subheadline)
+            .foregroundStyle(DSColor.primaryInk)
+    }
+
+    private func courseName(_ course: CourseItem) -> some View {
+        Text(course.courseName)
+            .font(DSTypography.serif(courseTitleSize))
+            .foregroundStyle(DSColor.title)
+    }
+
+    @ViewBuilder
+    private func roomPlate(for course: CourseItem) -> some View {
+        if let plate = SchedulePresentation.roomPlate(
+            location: course.location,
+            roomFallback: localizedString("schedule.room.fallback")
+        ) {
+            HStack(alignment: .firstTextBaseline, spacing: 7) {
+                Text(plate.label)
+                    .font(.subheadline)
+                    .foregroundStyle(DSColor.subtitle)
+                Text(plate.code)
+                    .font(DSTypography.keyNumberSerif(courseTitleSize))
+                    .foregroundStyle(DSColor.kapok)
+            }
+            .lineLimit(1)
         }
     }
 
@@ -164,44 +243,29 @@ struct HomeTodayCourseCard: View {
     }
 
     private func statusContent(
-        eyebrow: String,
         title: String,
         message: String? = nil,
         titleAccessibilityIdentifier: String
     ) -> some View {
         Button(action: onOpenSchedule) {
-            HStack(alignment: .center, spacing: DSSpacing.sm) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(eyebrow)
-                        .font(.footnote)
-                        .foregroundStyle(DSColor.primary)
-
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: DSSpacing.sm) {
                     Text(title)
-                        .font(DSTypography.serif(emptyCourseTitleSize, weight: .semibold))
+                        .font(.subheadline.weight(.semibold))
                         .foregroundStyle(DSColor.title)
                         .accessibilityIdentifier(titleAccessibilityIdentifier)
-
-                    if let message {
-                        Text(message)
-                            .font(.footnote)
-                            .foregroundStyle(DSColor.subtitle)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    Spacer(minLength: 0)
+                    scheduleLink
                 }
 
-                Spacer(minLength: DSSpacing.xs)
-
-                HStack(spacing: 3) {
-                    Text(localizedString("home.scheduleAction"))
-                        .font(.footnote)
-                    Image(systemName: "chevron.right")
-                        .font(.caption2.weight(.semibold))
-                        .accessibilityHidden(true)
+                if let message {
+                    Text(message)
+                        .font(.subheadline)
+                        .foregroundStyle(DSColor.subtitle)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .foregroundStyle(DSColor.primary)
             }
-            .padding(.vertical, 4)
+            .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
@@ -216,9 +280,8 @@ struct HomeTodayCourseCard: View {
         )
         let sectionText = String(format: localizedString("home.firstClass.section"), sectionRange)
         return [
-            course.location.trimmingCharacters(in: .whitespacesAndNewlines),
-            course.teacherName.trimmingCharacters(in: .whitespacesAndNewlines),
-            sectionText
+            sectionText,
+            course.teacherName.trimmingCharacters(in: .whitespacesAndNewlines)
         ]
         .filter { !$0.isEmpty }
         .joined(separator: " · ")
@@ -299,7 +362,7 @@ struct HomeChecklistSection: View {
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(DSColor.title)
 
-                        Text("\(item.tag()) · \(item.meta())")
+                        Text(item.meta())
                             .font(.caption)
                             .monospacedDigit()
                             .foregroundStyle(DSColor.subtitle)
@@ -327,30 +390,87 @@ struct HomeChecklistSection: View {
     }
 }
 
-struct HomeServiceTile: View {
-    let entry: HomeEntryConfig
+/// Every campus feature, once: a search field over groups of plain line icons and names.
+struct HomeDirectory: View {
+    let sections: [HomeEntrySection]
+    @Binding var searchText: String
+    let onSelect: (AppDestination) -> Void
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @ScaledMetric(relativeTo: .title2) private var titleSize: CGFloat = 25
+
+    private var columnCount: Int {
+        dynamicTypeSize.isAccessibilitySize ? 1 : (horizontalSizeClass == .regular ? 4 : 2)
+    }
 
     var body: some View {
-        VStack(spacing: 6) {
-            Image(systemName: entry.icon)
-                .font(.title3.weight(.regular))
-                .foregroundStyle(DSColor.primary)
-                .frame(height: 24)
-                .accessibilityHidden(true)
-
-            Text(entry.title)
-                .font(.footnote)
+        VStack(alignment: .leading, spacing: DSSpacing.md) {
+            Text(localizedString("home.allFunctions"))
+                .font(DSTypography.serif(titleSize))
                 .foregroundStyle(DSColor.title)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .accessibilityAddTraits(.isHeader)
+
+            DSSearchField(
+                placeholder: localizedString("home.allFunctions.searchPlaceholder"),
+                text: $searchText,
+                accessibilityIdentifier: "home.search"
+            )
+
+            if sections.isEmpty {
+                DSEmptyStateView(
+                    title: String(format: localizedString("home.allFunctions.emptyTitle"), searchText),
+                    message: localizedString("home.allFunctions.emptyMessage")
+                )
+            } else {
+                ForEach(sections) { section in
+                    VStack(alignment: .leading, spacing: 2) {
+                        DSSectionTitle(title: section.section.title)
+                            .accessibilityIdentifier("home.section.\(section.section.rawValue)")
+
+                        ForEach(rows(of: section.entries), id: \.first?.id) { row in
+                            HStack(spacing: DSSpacing.sm) {
+                                ForEach(row) { entry in
+                                    entryButton(entry)
+                                }
+                                ForEach(row.count..<max(columnCount, row.count), id: \.self) { _ in
+                                    Color.clear.frame(maxWidth: .infinity, maxHeight: 0)
+                                }
+                            }
+                        }
+                    }
+                    .padding(.top, 4)
+                }
+            }
         }
-        .padding(.vertical, 12)
-        .padding(.horizontal, 6)
-        .frame(maxWidth: .infinity)
-        .background(
-            DSColor.surface,
-            in: RoundedRectangle(cornerRadius: DSRadius.tile, style: .continuous)
-        )
-        .contentShape(Rectangle())
+    }
+
+    private func rows(of entries: [HomeEntryConfig]) -> [[HomeEntryConfig]] {
+        stride(from: 0, to: entries.count, by: columnCount).map { start in
+            Array(entries[start..<min(start + columnCount, entries.count)])
+        }
+    }
+
+    private func entryButton(_ entry: HomeEntryConfig) -> some View {
+        Button {
+            onSelect(entry.destination)
+        } label: {
+            HStack(spacing: DSSpacing.sm) {
+                Image(systemName: entry.icon)
+                    .font(.title3)
+                    .foregroundStyle(DSColor.primary)
+                    .frame(width: 28)
+                    .accessibilityHidden(true)
+                Text(entry.title)
+                    .font(.callout)
+                    .foregroundStyle(DSColor.title)
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(2)
+            }
+            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(DSPressableButtonStyle())
+        .accessibilityIdentifier("home.entry.\(entry.destination.featureID)")
     }
 }

@@ -226,7 +226,7 @@ final class LoginSchoolTests: XCTestCase {
         let messages = MessagesViewModel(
             school: other.access, newsRepository: MockNewsRepository(), messagesRepository: MockMessagesRepository()
         )
-        XCTAssertEqual(messages.visibleSections, [.directMessages, .festival, .systemNotices, .interaction])
+        XCTAssertEqual(messages.visibleSections, [.directMessages])
         messages.selectedTab = .notices
         XCTAssertEqual(messages.visibleSections, [.festival, .systemNotices])
         await messages.refreshNews()

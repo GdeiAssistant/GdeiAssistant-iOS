@@ -1,62 +1,7 @@
 import SwiftUI
 
-enum ProfileMenuEntry: String, CaseIterable, Identifiable {
-    case socialSearch
-    case directMessages
-    case privacy
-    case campusCredential
-    case loginRecord
-    case bindPhone
-    case bindEmail
-    case deleteAccount
-    case appearance
-    case downloadData
-    case feedback
-    case settings
-
-    var id: String { rawValue }
-
-    /// The screen each profile menu row opens; the view renders it through `ProfileScreen.makeView`.
-    var screen: ProfileScreen {
-        switch self {
-        case .socialSearch: return .socialSearch
-        case .directMessages: return .conversations
-        case .privacy: return .privacySettings
-        case .campusCredential: return .campusCredential
-        case .loginRecord: return .loginRecord
-        case .bindPhone: return .bindPhone
-        case .bindEmail: return .bindEmail
-        case .deleteAccount: return .deleteAccount
-        case .appearance: return .appearance
-        case .downloadData: return .downloadData
-        case .feedback: return .feedback
-        case .settings: return .settings
-        }
-    }
-
-    static let accountFunctionEntries: [ProfileMenuEntry] = [
-        .socialSearch,
-        .directMessages,
-        .privacy,
-        .campusCredential,
-        .loginRecord,
-        .bindPhone,
-        .bindEmail,
-        .deleteAccount
-    ]
-
-    static let moreServiceEntries: [ProfileMenuEntry] = [
-        .appearance,
-        .downloadData,
-        .feedback,
-        .settings
-    ]
-}
-
-/// Screens reachable from the profile and settings menus.
+/// Screens reachable from the settings menu.
 enum ProfileScreen: Equatable {
-    case socialSearch
-    case conversations
     case privacySettings
     case campusCredential
     case loginRecord
@@ -66,16 +11,11 @@ enum ProfileScreen: Equatable {
     case appearance
     case downloadData
     case feedback
-    case settings
 
-    /// The single place that maps a screen to its view; both menus use it.
+    /// The single place that maps a screen to its view.
     @MainActor
     func makeView(container: AppContainer) -> AnyView {
         switch self {
-        case .socialSearch:
-            return AnyView(SocialUserSearchView(viewModel: container.makeSocialUserSearchViewModel()))
-        case .conversations:
-            return AnyView(ConversationListView(viewModel: container.makeConversationListViewModel()))
         case .privacySettings:
             return AnyView(PrivacySettingsView(viewModel: container.makePrivacySettingsViewModel()))
         case .campusCredential:
@@ -97,8 +37,6 @@ enum ProfileScreen: Equatable {
             return AnyView(DownloadDataView(viewModel: container.makeDownloadDataViewModel()))
         case .feedback:
             return AnyView(FeedbackView(viewModel: container.makeFeedbackViewModel()))
-        case .settings:
-            return AnyView(SettingsView(viewModel: container.makeSettingsViewModel()))
         }
     }
 }
@@ -185,7 +123,7 @@ struct SocialProfileStatsRow: View {
         } label: {
             VStack(spacing: 2) {
                 Text("\(value)")
-                    .font(DSTypography.keyNumberSerif(18, weight: .semibold))
+                    .font(DSTypography.keyNumberSerif(18))
                     .foregroundStyle(DSColor.title)
                     .minimumScaleFactor(0.8)
                     .lineLimit(1)

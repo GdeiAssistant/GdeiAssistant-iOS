@@ -6,10 +6,8 @@ final class MockUISmokeTests: XCTestCase {
         case messages
         case marketplace
         case grade
-        case conversations
         case profile
         case schedule
-        case community
     }
 
     private var appUnderTest: XCUIApplication?
@@ -33,7 +31,7 @@ final class MockUISmokeTests: XCTestCase {
             ("home", .home, { $0.buttons["home.entry.grade"] }),
             ("schedule", .schedule, { $0.navigationBars.firstMatch }),
             ("grade", .grade, { $0.staticTexts["grade.course.grade_2526_01"] }),
-            ("community", .community, { $0.navigationBars.firstMatch }),
+            ("messages", .messages, { $0.buttons["social.conversation.1"] }),
             ("profile", .profile, { $0.buttons["profile.stats.following"] })
         ]
 
@@ -58,8 +56,6 @@ final class MockUISmokeTests: XCTestCase {
         loginAsMockUser(app)
 
         XCTAssertTrue(app.buttons["home.entry.grade"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["home.allFunctions"].waitForExistence(timeout: 5))
-        app.buttons["home.allFunctions"].tap()
         scrollToVisible(app.buttons["home.entry.marketplace"], in: app)
         XCTAssertTrue(app.buttons["home.entry.marketplace"].exists)
     }
@@ -82,29 +78,6 @@ final class MockUISmokeTests: XCTestCase {
         attachScreenshot(app, name: "home-today-courses-open-schedule")
     }
 
-    func testHomeCommonServicesOrderAndPickupRouting() throws {
-        let app = launchApp(authenticated: true, initialScreen: .home)
-        let commonIDs = ["card", "grade", "library", "delivery"]
-        var previousFrame: CGRect?
-        for id in commonIDs {
-            let entry = app.buttons["home.entry.\(id)"]
-            XCTAssertTrue(entry.waitForExistence(timeout: 10), id)
-            if let previousFrame {
-                let isNextRow = entry.frame.minY > previousFrame.minY + 1
-                let isSameRowRight = abs(entry.frame.minY - previousFrame.minY) <= 1
-                    && entry.frame.minX > previousFrame.minX
-                XCTAssertTrue(isNextRow || isSameRowRight, id)
-            }
-            previousFrame = entry.frame
-        }
-        XCTAssertFalse(app.buttons["home.entry.express"].exists)
-        scrollToVisible(app.buttons["home.entry.delivery"], in: app)
-        attachScreenshot(app, name: "home-common-services-order")
-        app.buttons["home.entry.delivery"].tap()
-        XCTAssertTrue(app.navigationBars["快递代取"].waitForExistence(timeout: 10))
-        attachScreenshot(app, name: "home-common-delivery-destination")
-    }
-
     func testHomeChecklistOpensDelivery() throws {
         let app = launchApp(authenticated: true, initialScreen: .home)
         let delivery = app.buttons["home.todo.delivery"]
@@ -115,31 +88,64 @@ final class MockUISmokeTests: XCTestCase {
         attachScreenshot(app, name: "home-checklist-delivery-destination")
     }
 
-    func testHomeAllFunctionsExposesEveryOriginalEntry() throws {
+    /// Opens every entry of the home directory once and keeps a picture of its page.
+    func testHomeDirectoryOpensEveryEntry() throws {
         let app = launchApp(authenticated: true, initialScreen: .home)
-        let allFunctions = app.buttons["home.allFunctions"]
-        scrollToVisible(allFunctions, in: app)
-        allFunctions.tap()
-        XCTAssertTrue(app.navigationBars["全部功能"].waitForExistence(timeout: 10))
         let groups: [(title: String, entryIDs: [String])] = [
             ("学业", ["schedule", "grade", "cet", "graduateExam", "pe", "evaluate", "spare", "library"]),
-            ("生活服务", ["card", "data_center", "delivery", "marketplace", "lost_found"]),
+            ("生活服务", ["card", "electricity", "yellow_page", "delivery", "marketplace", "lost_found"]),
             ("校园社交", ["topic", "express", "secret", "dating", "photograph"])
         ]
         for group in groups {
-            let header = app.staticTexts[group.title]
-            scrollToVisible(header, in: app)
-            XCTAssertTrue(header.exists, group.title)
+            XCTAssertTrue(app.staticTexts[group.title].waitForExistence(timeout: 10), group.title)
             for id in group.entryIDs {
                 let entry = app.buttons["home.entry.\(id)"]
                 scrollToVisible(entry, in: app)
-                XCTAssertTrue(entry.isHittable, id)
-                if id == "data_center" {
-                    XCTAssertTrue(entry.label.contains("查电费"), "Expected visible description on data_center")
-                }
+                entry.tap()
+                waitForDisappearance(entry)
+                waitForIdleContent()
+                attachScreenshot(app, name: "page-\(id)")
+                app.navigationBars.buttons.element(boundBy: 0).tap()
+                XCTAssertTrue(entry.waitForExistence(timeout: 10), id)
             }
         }
-        attachScreenshot(app, name: "home-all-functions-final-entries")
+    }
+
+    func testHomeSearchFindsAnEntry() throws {
+        let app = launchApp(authenticated: true, initialScreen: .home)
+        let search = app.textFields["home.search"]
+        scrollToVisible(search, in: app)
+        search.tap()
+        search.typeText("电费")
+        XCTAssertTrue(app.buttons["home.entry.electricity"].waitForExistence(timeout: 5))
+        waitForDisappearance(app.buttons["home.entry.grade"])
+        attachScreenshot(app, name: "home-search")
+    }
+
+    /// Every account page has one entry, in settings.
+    func testSettingsOpensEveryEntry() throws {
+        let app = launchApp(authenticated: true, initialScreen: .profile)
+        let settings = app.buttons["profile.settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 10))
+        settings.tap()
+        XCTAssertTrue(app.navigationBars["设置"].waitForExistence(timeout: 5))
+        waitForIdleContent()
+        attachScreenshot(app, name: "page-settings")
+        let entries = [
+            "appearance", "privacy", "campusCredential", "bindPhone", "bindEmail",
+            "loginRecord", "downloadData", "feedback", "deleteAccount"
+        ]
+        for id in entries {
+            let entry = app.buttons["settings.entry.\(id)"]
+            scrollToVisible(entry, in: app)
+            entry.tap()
+            waitForDisappearance(entry)
+            waitForIdleContent()
+            attachScreenshot(app, name: "page-settings-\(id)")
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+            XCTAssertTrue(entry.waitForExistence(timeout: 5), id)
+        }
+        scrollToVisible(app.buttons["settings.logout"], in: app)
     }
 
     func testHomeLargeTypeInLightAndDarkKeepsScheduleAndServicesReachable() throws {
@@ -153,19 +159,22 @@ final class MockUISmokeTests: XCTestCase {
             for id in ["card", "grade", "library", "delivery"] {
                 scrollToVisible(app.buttons["home.entry.\(id)"], in: app)
             }
-            scrollToVisible(app.buttons["home.allFunctions"], in: app)
-            attachScreenshot(app, name: "home-common-services-\(appearance)-large-type")
+            attachScreenshot(app, name: "home-directory-\(appearance)-large-type")
             app.terminate()
         }
     }
 
-    func testMockMessagesTabShowsAnnouncementsAndInteractions() throws {
+    func testMessagesTabsShowChatsInteractionsAndNotices() throws {
         let app = launchApp(authenticated: true, initialScreen: .messages)
 
-        XCTAssertTrue(app.staticTexts["messages.section.news"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["messages.section.system"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["messages.section.interaction"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["social.conversation.1"].waitForExistence(timeout: 10))
+        app.buttons["互动"].tap()
         XCTAssertTrue(app.buttons["messages.interaction.msg_interaction_001"].waitForExistence(timeout: 5))
+        attachScreenshot(app, name: "messages-interactions")
+        app.buttons["通知"].tap()
+        XCTAssertTrue(app.staticTexts["messages.section.system"].waitForExistence(timeout: 5))
+        attachScreenshot(app, name: "messages-notices")
+        scrollToVisible(app.staticTexts["messages.section.news"], in: app)
     }
 
     func testMockMarketplaceFlowShowsDetailAndPublishEntry() throws {
@@ -204,9 +213,10 @@ final class MockUISmokeTests: XCTestCase {
         XCTAssertFalse(app.buttons["privacy.dmPolicy"].exists)
         XCTAssertFalse(app.buttons["privacy.blockList"].exists)
         attachScreenshot(app, name: "profile-header-social-stats-hk")
-        scrollToVisible(app.buttons["profile.entry.privacy"], in: app)
-        XCTAssertTrue(app.buttons["profile.entry.privacy"].label.contains("私隱設定"))
-        app.buttons["profile.entry.privacy"].tap()
+        app.buttons["profile.settings"].tap()
+        scrollToVisible(app.buttons["settings.entry.privacy"], in: app)
+        XCTAssertTrue(app.buttons["settings.entry.privacy"].label.contains("私隱設定"))
+        app.buttons["settings.entry.privacy"].tap()
         XCTAssertTrue(app.navigationBars["私隱設定"].waitForExistence(timeout: 5))
         scrollToVisible(app.buttons["privacy.dmPolicy"], in: app)
         XCTAssertTrue(app.buttons["privacy.blockList"].exists)
@@ -221,8 +231,8 @@ final class MockUISmokeTests: XCTestCase {
 
     func testAllLanguageSwitchesUpdateAppearanceWithoutLeavingTheScreen() throws {
         let app = launchApp(authenticated: true, initialScreen: .profile, locale: "en")
-        scrollToVisible(app.buttons["profile.entry.appearance"], in: app)
-        app.buttons["profile.entry.appearance"].tap()
+        app.buttons["profile.settings"].tap()
+        app.buttons["settings.entry.appearance"].tap()
         XCTAssertTrue(app.navigationBars["Interface & Appearance"].waitForExistence(timeout: 5))
         let languages = [
             ("zh-CN", "界面和外观"), ("zh-HK", "介面同外觀"), ("zh-TW", "介面和外觀"),
@@ -237,8 +247,9 @@ final class MockUISmokeTests: XCTestCase {
             attachScreenshot(app, name: "appearance-language-\(locale)")
         }
         app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.navigationBars["설정"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.navigationBars["프로필"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["profile.entry.appearance"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["광저우, 광둥, 중국"].waitForExistence(timeout: 5), "Saved location must follow the current language after returning from Appearance")
         XCTAssertTrue(app.staticTexts["산터우, 광둥, 중국"].waitForExistence(timeout: 5), "Saved hometown must follow the current language without changing codes")
         attachScreenshot(app, name: "profile-system-region-after-language-switch-ko")
@@ -253,7 +264,7 @@ final class MockUISmokeTests: XCTestCase {
     }
 
     func testChatSystemPhotoPickerPreviewRemoveSendViewAndLeaveCleanup() throws {
-        let app = launchApp(authenticated: true, initialScreen: .conversations)
+        let app = launchApp(authenticated: true, initialScreen: .messages)
         openMockChat(app)
 
         selectPhotoUsingSystemPicker(app)
@@ -288,7 +299,7 @@ final class MockUISmokeTests: XCTestCase {
 
     func testChatSystemPhotoPickerFailedImageRetryKeepsOneMessage() throws {
         let app = launchApp(
-            authenticated: true, initialScreen: .conversations, failFirstImageSend: true
+            authenticated: true, initialScreen: .messages, failFirstImageSend: true
         )
         openMockChat(app)
         selectPhotoUsingSystemPicker(app)
@@ -314,7 +325,7 @@ final class MockUISmokeTests: XCTestCase {
 
     func testChatLogoutClearsPickerDraftAndFailedLocalImage() throws {
         let app = launchApp(
-            authenticated: true, initialScreen: .conversations, failFirstImageSend: true
+            authenticated: true, initialScreen: .messages, failFirstImageSend: true
         )
         openMockChat(app)
         selectPhotoUsingSystemPicker(app)

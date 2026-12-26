@@ -2,7 +2,6 @@
 "tab.info" = "メッセージ";
 "tab.profile" = "マイページ";
 
-"feature.community" = "発見";
 "feature.topic" = "トピック";
 "feature.express" = "告白の壁";
 "feature.delivery" = "宅配代行";
@@ -16,21 +15,14 @@
 "feature.spare" = "空き教室";
 "feature.graduateExam" = "大学院入試";
 "feature.news" = "ニュース";
-"feature.dataCenter" = "データ照会";
 "feature.marketplace" = "フリマ";
 "feature.lostFound" = "落とし物";
 "feature.secret" = "秘密の木";
 "feature.dating" = "ルームメイト";
 
-"home.campusServices" = "キャンパスサービス";
-"home.campusLife" = "キャンパスライフ";
-"home.campusServicesSubtitle" = "成績、時間割、CET、図書館、学生証などの照会ツール";
-"home.campusLifeSubtitle" = "フリマ、デリバリー、落とし物、秘密の木、ルームメイト、告白、トピック、フォト";
-
 "common.loading" = "読み込み中……";
 "common.retry" = "再試行";
 "common.error" = "読み込み失敗";
-"common.noData" = "データがありません";
 "common.confirm" = "確認";
 "common.cancel" = "キャンセル";
 "common.save" = "保存";
@@ -40,22 +32,12 @@
 "common.image" = "画像";
 "common.more" = "その他";
 
-"profile.privacy" = "プライバシー";
-"profile.loginRecords" = "ログイン履歴";
 "profile.bindPhone" = "電話番号を紐付け";
 "profile.bindEmail" = "メールを紐付け";
 "profile.deleteAccount" = "アカウント削除";
 "profile.downloadData" = "データダウンロード";
-"profile.feedback" = "ヘルプ";
-"profile.theme" = "テーマカラー";
-"profile.language" = "言語";
 "profile.settings" = "設定";
 "profile.logout" = "ログアウト";
-
-"info.news" = "ニュース";
-"info.announcement" = "お知らせ";
-"info.interaction" = "メッセージ";
-"info.markAllRead" = "すべて既読にする";
 
 "appearance.title" = "インターフェースと外観";
 "appearance.theme.label" = "テーマ";
@@ -83,12 +65,10 @@
 "settings.debugDataSource" = "データソース設定";
 "settings.useMockData" = "ローカルサンプルデータを使用";
 "settings.mockDataEnabled" = "有効にするとローカルサンプルデータを使って、オフラインで画面や流れを確認できます。";
-"settings.mockDataDisabled" = "現在のビルドではデータソースを切り替えできません。";
 "settings.reloadHint" = "切り替えが適用されました。一部のページは再読み込みが必要です。";
 "settings.apiEnvironment" = "サービス環境";
 "settings.apiEnvironmentLabel" = "サービス環境";
 "settings.apiDebugHint" = "現在のビルドでは利用可能なサービス環境を切り替え、接続状態や画面表示を確認できます。";
-"settings.apiReleaseHint" = "現在のビルドではサービス環境を切り替えできません。";
 "settings.debugInfo" = "現在のサービス情報";
 "settings.appInfo" = "アプリ情報";
 "settings.iOSClient" = "iOSクライアント";
@@ -109,7 +89,6 @@
 "spare.results" = "検索結果";
 "spare.sectionSeating" = "時限：%@  座席：%@";
 
-"home.loading" = "ホームを読み込み中……";
 "home.title" = "ホーム";
 
 "card.title" = "学生証";
@@ -122,7 +101,6 @@
 "card.transactions" = "利用履歴";
 "card.queryDate" = "検索日";
 "card.queryButton" = "当日の利用履歴を検索";
-"card.currentDate" = "表示中：%@";
 "card.security" = "セキュリティ";
 "card.securityNote" = "紛失届の前に学生証照会パスワードを入力して認証する必要があります。パスワードは今回の送信のみに使用され、ローカルには保存されません。";
 "card.alreadyLost" = "紛失届済み";
@@ -151,16 +129,12 @@
 "charge.passwordLabel" = "本人確認";
 "charge.passwordHint" = "アカウントパスワード";
 "charge.passwordEmpty" = "チャージを確認するためにパスワードを入力してください";
-"charge.amountEmpty" = "チャージ金額を入力してください";
 "charge.amountRange" = "チャージ金額は1〜500元の範囲で入力してください";
 "charge.submit" = "チャージする";
 "charge.submitFailed" = "チャージリクエストの送信に失敗しました。後でもう一度お試しください。";
 "charge.processing" = "送信中……";
-"charge.paymentTitle" = "Alipay決済";
 "charge.backToForm" = "入力画面に戻る";
 "charge.loading" = "読み込み中……";
-"charge.errorNoPayment" = "決済情報を取得できませんでした";
-"charge.fallbackUser" = "カード利用者";
 "charge.order.statusTitle" = "チャージ注文ステータス";
 "charge.order.recentTitle" = "最近のチャージ注文";
 "charge.order.recentHint" = "最近送信したチャージリクエストの状態を確認します";
@@ -192,8 +166,6 @@
 "schedule.weekLabel" = "第%d週";
 "schedule.todayCourses" = "今日の授業";
 "schedule.noCourses" = "今日の授業はありません";
-"schedule.weeklyGrid" = "週間時間割";
-"schedule.fullList" = "全授業リスト";
 "schedule.selectBackground" = "背景画像を選択";
 "schedule.changeBackground" = "背景画像を変更";
 "schedule.clearBackground" = "背景画像を削除";
@@ -210,7 +182,6 @@
 "schedule.weekUnknown" = "現在の週は不明";
 "schedule.weekRange" = "第%@週";
 "schedule.stackedTitle" = "同じ時間帯のほかの授業";
-"schedule.sectionLocation" = "第%d-%d時限 · %@";
 "schedule.weekday.mon" = "月曜日";
 "schedule.weekday.tue" = "火曜日";
 "schedule.weekday.wed" = "水曜日";
@@ -241,7 +212,6 @@
 "cet.title" = "CET成績照会";
 "cet.alertTitle" = "お知らせ";
 "cet.alertDismiss" = "了解";
-"cet.queryInfo" = "照会情報";
 "cet.ticketNumber" = "受験票番号";
 "cet.ticketPlaceholder" = "15桁の受験票番号を入力";
 "cet.candidateName" = "氏名";
@@ -255,7 +225,6 @@
 "cet.name" = "氏名";
 "cet.school" = "学校";
 "cet.level" = "レベル";
-"cet.totalScore" = "合計";
 "cet.listening" = "リスニング";
 "cet.reading" = "リーディング";
 "cet.writing" = "ライティング";
@@ -298,7 +267,6 @@
 "lostFound.confirmMarkFoundBtn" = "回収済みを確認";
 "lostFound.itemCompleted" = "この情報は回収済みで、メインリストには表示されません。";
 "lostFound.publishTitle" = "情報を投稿";
-"lostFound.searchType" = "検索タイプ";
 "lostFound.itemCategory" = "物品カテゴリ";
 "lostFound.itemName" = "物品名";
 "lostFound.itemDescription" = "説明（100文字以内）";
@@ -364,7 +332,8 @@
 "homeEntry.spare.subtitle" = "現在利用可能な教室を検索";
 "homeEntry.library.subtitle" = "蔵書検索、貸出確認、延長手続き";
 "homeEntry.card.subtitle" = "残高確認、利用履歴、紛失届";
-"homeEntry.dataCenter.subtitle" = "電気料金や学内連絡先を確認";
+"homeEntry.electricity.subtitle" = "寮の電気料金を確認";
+"homeEntry.yellowPage.subtitle" = "学内の電話番号を探す";
 "homeEntry.evaluate.subtitle" = "授業評価はこちらから";
 "homeEntry.marketplace.subtitle" = "キャンパス内で中古品を売買";
 "homeEntry.delivery.subtitle" = "配達リクエストの投稿・受注";
@@ -557,7 +526,6 @@
 "express.detail.like" = "いいね";
 "express.detail.guessPlaceholder" = "名前を入力";
 "express.detail.guessButton" = "推測する";
-"express.detail.bodySection" = "本文";
 "express.detail.commentPlaceholder" = "メッセージを書く";
 "express.detail.submitting" = "送信中……";
 "express.detail.sendComment" = "コメント送信";
@@ -590,13 +558,11 @@
 "express.publish.contentSection" = "内容";
 "express.publish.submitting" = "送信中……";
 "express.publish.submit" = "送信";
-"express.detailLoading" = "詳細を読み込み中……";
 
 // MARK: - Library
 "library.title" = "図書館";
 "library.myBorrow" = "貸出一覧";
 "library.searchPlaceholder" = "書名・著者を検索";
-"library.search" = "検索";
 "library.loading" = "図書を検索中……";
 "library.emptyTitle" = "該当する図書がありません";
 "library.emptyMessage" = "別のキーワードで試してみてください";
@@ -657,44 +623,6 @@
 "library.vm.renewSuccess" = "延長申請が送信されました";
 "library.vm.renewFailed" = "延長に失敗しました";
 
-// MARK: - Community
-"community.sort" = "並べ替え";
-"community.sort.hot" = "人気";
-"community.sort.latest" = "最新";
-"community.anonymousStudent" = "匿名ユーザー";
-"community.anonymousUser" = "匿名ユーザー";
-"community.feed.loading" = "発見ページを読み込み中……";
-"community.feed.emptyTitle" = "投稿がありません";
-"community.feed.emptyMessage" = "並べ替えを変更するか、後で更新してください";
-"community.vm.feedLoadFailed" = "発見ページの読み込みに失敗しました";
-"community.topicFeed.defaultTitle" = "トピック";
-"community.topicFeed.loading" = "トピック内容を読み込み中……";
-"community.topicFeed.emptyTitle" = "関連する投稿がありません";
-"community.topicFeed.emptyMessage" = "別の並べ替えを試してください";
-"community.vm.topicLoadFailed" = "トピックの読み込みに失敗しました";
-"community.postDetail.title" = "投稿詳細";
-"community.postDetail.loading" = "投稿詳細を読み込み中……";
-"community.postDetail.emptyTitle" = "投稿詳細がありません";
-"community.postDetail.emptyMessage" = "しばらくしてから再試行してください";
-"community.postDetail.commentsSection" = "コメント欄";
-"community.postDetail.noComments" = "まだコメントがありません。最初にコメントしましょう。";
-"community.postDetail.commentPlaceholder" = "コメントを書く……";
-"community.postDetail.send" = "送信";
-"community.vm.postDetailLoadFailed" = "投稿詳細の読み込みに失敗しました";
-"community.vm.enterComment" = "コメント内容を入力してください";
-"community.vm.commentFailed" = "コメントの送信に失敗しました";
-"community.vm.likeFailed" = "いいねに失敗しました";
-"community.mapper.topicSummary" = "キーワードでキャンパスの議論を表示";
-"community.mapper.campusStudent" = "キャンパス学生";
-"community.mapper.justNow" = "たった今";
-"community.mapper.topicKeywordSummary" = "キーワードでキャンパストピックと議論を集約";
-"community.mapper.campusTopic" = "キャンパストピック";
-"community.mapper.noContent" = "コンテンツなし";
-"community.mapper.campusHot" = "話題";
-"community.mapper.campusUpdate" = "キャンパス情報";
-"community.mapper.genderMale" = "男子";
-"community.mapper.genderFemale" = "女子";
-"community.mapper.genderSecret" = "非公開";
 
 // MARK: - Mock Express Seed Data
 "mock.express.post1.nickname" = "オレンジソーダ";
@@ -738,78 +666,6 @@
 "mock.library.borrow.renewedOnce" = "1回更新済み";
 "mock.library.borrow.borrowing" = "貸出中";
 
-// MARK: - Mock Community Seed Data
-"mock.community.postNotFound" = "投稿が存在しないか削除されました";
-"mock.community.emptyComment" = "コメント内容を入力してください";
-"mock.community.justNow" = "たった今";
-"mock.community.hot1.authorName" = "コンピュータ協会";
-"mock.community.hot1.createdAt" = "10分前";
-"mock.community.hot1.title" = "来週水曜夜に iOS 入門共有会を開催、見学歓迎";
-"mock.community.hot1.summary" = "今回は SwiftUI 基礎、プロジェクト構成、履歴書プロジェクトの磨き上げをカバー。終了後に質疑応答あり。";
-"mock.community.hot2.authorName" = "匿名の学生";
-"mock.community.hot2.createdAt" = "35分前";
-"mock.community.hot2.title" = "データベース科目の復習ルートを教えてください";
-"mock.community.hot2.summary" = "基礎は普通、時間は1週間だけ。重要ポイントと頻出問題を先に押さえたい。ノートを共有してくれる方いますか？";
-"mock.community.hot3.authorName" = "学生会";
-"mock.community.hot3.createdAt" = "1時間前";
-"mock.community.hot3.title" = "キャンパスマラソンのボランティア募集開始";
-"mock.community.hot3.summary" = "ボランティア時間は第二課堂単位として認定可能。ルート案内・物資配布・医療補助の枠あり。";
-"mock.community.latest1.authorName" = "英語コーナー担当";
-"mock.community.latest1.createdAt" = "たった今";
-"mock.community.latest1.title" = "今晩の英語コーナーテーマ：海外交換留学の申請体験";
-"mock.community.latest1.summary" = "申請予定の学生の皆さん、選校戦略・エッセイ準備・スケジュールについて交流しましょう。";
-"mock.community.latest2.authorName" = "匿名の学生";
-"mock.community.latest2.createdAt" = "5分前";
-"mock.community.latest2.title" = "北区食堂2階の新メニューレビュー、試した人いますか？";
-"mock.community.latest2.summary" = "ヘルシー窓口が新設されたとのこと。コスパと行列状況が気になります。明日行く予定です。";
-"mock.community.latest3.authorName" = "図書館ボランティア";
-"mock.community.latest3.createdAt" = "12分前";
-"mock.community.latest3.title" = "図書館3階自習エリアのコンセント修理完了";
-"mock.community.latest3.summary" = "以前報告されたコンセントの接触不良は解消済み。今晩から利用可能です。引き続き問題があればお知らせください。";
-"mock.community.tag.techExchange" = "技術交流";
-"mock.community.tag.clubActivity" = "サークル活動";
-"mock.community.tag.studyHelp" = "学習互助";
-"mock.community.tag.courseDiscussion" = "授業討論";
-"mock.community.tag.campusEvent" = "キャンパスイベント";
-"mock.community.tag.volunteer" = "ボランティア";
-"mock.community.tag.studyAbroad" = "留学交流";
-"mock.community.tag.lecture" = "講座";
-"mock.community.tag.campusLife" = "キャンパスライフ";
-"mock.community.tag.canteen" = "食堂";
-"mock.community.tag.announcement" = "お知らせ";
-"mock.community.tag.library" = "図書館";
-"mock.community.commentHot1.authorName" = "張さん";
-"mock.community.commentHot1.createdAt" = "3分前";
-"mock.community.commentHot1.content" = "以前このシリーズに参加しました。内容が実践的で、プロジェクトを始めたばかりの学生に最適です。";
-"mock.community.commentHot2.authorName" = "匿名ユーザー";
-"mock.community.commentHot2.createdAt" = "9分前";
-"mock.community.commentHot2.content" = "当日は API 連携と履歴書の書き方も扱いますか？";
-"mock.community.commentHot3.authorName" = "王雨晨";
-"mock.community.commentHot3.createdAt" = "11分前";
-"mock.community.commentHot3.content" = "まず正規化、トランザクション、インデックス、SQL 最適化を押さえましょう。中間試験はほぼこれらが出ます。";
-"mock.community.commentLatest1.authorName" = "陳佳怡";
-"mock.community.commentLatest1.createdAt" = "たった今";
-"mock.community.commentLatest1.content" = "オフラインイベントですか？事前申し込みは必要ですか？";
-"mock.community.topicSummary.techExchange" = "開発経験、プロジェクト実践、技術イベントの共有。";
-"mock.community.topicSummary.clubActivity" = "学内サークルの新規募集、イベント予告、経験交流。";
-"mock.community.topicSummary.studyHelp" = "授業の質疑応答、復習資料共有、グループ学習。";
-"mock.community.topicSummary.courseDiscussion" = "授業内容、課題、試験日程に関する議論。";
-"mock.community.topicSummary.campusEvent" = "学内大会、講座、オフラインイベントの集約。";
-"mock.community.topicSummary.volunteer" = "ボランティア募集、活動感想、第二課堂情報。";
-"mock.community.topicSummary.studyAbroad" = "交換留学申請、語学試験、海外学習体験。";
-"mock.community.topicSummary.lecture" = "学術講演、キャリア共有、テーマ活動まとめ。";
-"mock.community.topicSummary.campusLife" = "食堂、寮、交通、日常生活情報の共有。";
-"mock.community.topicSummary.canteen" = "食堂窓口レビュー、メニュー推薦、営業変更。";
-"mock.community.topicSummary.announcement" = "学内施設メンテナンス、時間変更、公式通知。";
-"mock.community.topicSummary.library" = "蔵書検索、貸出経験、自習スペース情報。";
-"mock.community.topicSummary.default" = "キャンパスコミュニティのトピック討論。";
-"mock.community.content.hot1" = "今回の共有会では SwiftUI ページ構成、プロジェクトディレクトリ構造、API 層のカプセル化の3点を取り上げます。実際のキャンパスプロダクトの反復経験も交えながら、学生プロジェクトの完成度を上げるコツをお話しします。後半は現場Q&Aの時間を設けます。コードや質問を持ってお越しください。";
-"mock.community.content.hot2" = "最近データベースの復習を進めるほど混乱しています。特にトランザクション分離レベルと関係代数が難しい。1週間しかない場合、教科書・スライド・過去問のどれを優先すべきですか？整理されたノートや演習ルートがあれば参考にしたいです。";
-"mock.community.content.hot3" = "今年のキャンパスマラソンはルートを拡大予定です。ボランティアにはスタート・ゴール地点の秩序維持、コース上の補給、完走案内への協力をお願いします。申し込み後に統一研修を行い、サービス時間はボランティア単位に算入されます。";
-"mock.community.content.latest1" = "今晩の英語コーナーでは交換留学申請を終えた2名の先輩を招き、語学スコア準備・エッセイのタイムライン・大学選択のロジックを中心に共有します。四六級後に IELTS/TOEFL を目指す学生の参加も歓迎します。";
-"mock.community.content.latest2" = "北区食堂に新設されたヘルシー窓口が人気です。食べた方のリアルな評価を聞きたいです。特にチキンブレストセットの量と行列スピードが気になります。授業の合間に買いに行けるでしょうか。";
-"mock.community.content.latest3" = "数日前に多くの学生から3階コンセントの接触不良の報告がありましたが、館内メンテナンスが完了しました。今後新たな問題があれば、この投稿にコメントしてください。図書館スタッフにまとめてフィードバックします。";
-"mock.community.content.default" = "これはキャンパスコミュニティの投稿詳細で、コメント・タグ・インタラクション機能を紹介するものです。";
 
 "delivery.title" = "宅配代行";
 "delivery.loading" = "配達注文を読み込み中……";
@@ -819,12 +675,9 @@
 "delivery.mine" = "マイページ";
 "delivery.publish" = "投稿";
 "delivery.pickupDelivery" = "荷物受取代行";
-"delivery.pickup" = "取";
-"delivery.deliver" = "届";
 "delivery.pickupSuffix" = "受取";
 "delivery.detailLoading" = "タスク詳細を読み込み中……";
 "delivery.detailLoadFailed" = "詳細の読み込みに失敗しました";
-"delivery.statusHeader" = "ステータス";
 "delivery.orderInfo" = "注文情報";
 "delivery.publisherLabel" = "投稿者";
 "delivery.pickupLocation" = "受取場所";
@@ -874,10 +727,8 @@
 "delivery.published" = "タスクを投稿しました";
 "delivery.publishFailed" = "投稿に失敗しました";
 "delivery.myDelivery" = "マイデリバリー";
-"delivery.myOrders" = "マイ注文";
 "delivery.publishedTab" = "投稿";
 "delivery.acceptedTab" = "受注";
-"delivery.statusFilter" = "ステータス絞込";
 "delivery.noPublishedOrders" = "投稿した注文はありません";
 "delivery.noAcceptedOrders" = "受注した注文はありません";
 "delivery.emptyPublished" = "新しいタスクを投稿しましょう";
@@ -965,18 +816,13 @@
 "dating.grade3" = "3年生";
 "dating.grade4" = "4年生";
 
-"messages.title" = "お知らせ";
-"messages.loading" = "お知らせを読み込み中……";
+"messages.title" = "メッセージ";
 "messages.newsSection" = "ニュース";
 "messages.noNews" = "ニュースなし";
 "messages.systemNoticeSection" = "システム通知";
 "messages.noSystemNotice" = "システム通知なし";
-"messages.interactionSection" = "インタラクション";
-"messages.noInteraction" = "インタラクションなし";
-"messages.unreadCount" = "%d 未読";
 "messages.markAllRead" = "すべて既読";
 "messages.more" = "もっと見る";
-"messages.tapRetry" = "タップして再試行";
 "messages.systemNoticeLoading" = "システム通知を読み込み中……";
 "messages.noSystemNoticeEmpty" = "システム通知なし";
 "messages.noSystemNoticeMessage" = "最新の通知は後で確認してください";
@@ -984,8 +830,6 @@
 "messages.noInteractionEmpty" = "インタラクションなし";
 "messages.noInteractionMessage" = "新しいインタラクションがここに表示されます";
 "messages.interactionTitle" = "インタラクション";
-"messages.markAllReadButton" = "すべて既読";
-"messages.loadFailed" = "お知らせの読み込みに失敗しました";
 "messages.newsLoadFailed" = "ニュースの読み込みに失敗しました";
 "messages.systemNoticeLoadFailed" = "システム通知の読み込みに失敗しました";
 "messages.interactionLoadFailed" = "インタラクションの読み込みに失敗しました";
@@ -1094,7 +938,6 @@
 "secret.myEmpty" = "投稿した秘密はありません";
 "secret.myEmptyMsg" = "最初の匿名投稿を書いてみましょう";
 "secret.publishTitle" = "新しい投稿";
-"secret.modeLabel" = "モード";
 "secret.modeText" = "テキスト";
 "secret.modeVoice" = "音声";
 "secret.textPlaceholder" = "気持ちを書いてみましょう";
@@ -1128,9 +971,6 @@
 "photograph.publish" = "投稿";
 "photograph.loading" = "読み込み中……";
 "photograph.all" = "すべて";
-"photograph.filterCategory" = "カテゴリーで絞り込み";
-"photograph.emptyTitle" = "このカテゴリーにはまだ作品がありません";
-"photograph.emptyMessage" = "まだコンテンツがありません。最初のキャンパスフォトを投稿しましょう";
 "photograph.loadFailed" = "読み込みに失敗しました";
 "photograph.like" = "いいね";
 "photograph.liked" = "いいね済み";
@@ -1140,10 +980,7 @@
 "photograph.detailTitle" = "作品詳細";
 "photograph.detailLoading" = "作品詳細を読み込み中……";
 "photograph.detailLoadFailed" = "詳細の読み込みに失敗しました";
-"photograph.infoSection" = "作品情報";
 "photograph.category" = "カテゴリー";
-"photograph.content" = "内容";
-"photograph.interactionStatus" = "エンゲージメント";
 "photograph.noComments" = "コメントなし";
 "photograph.beFirstComment" = "最初のコメントを残しましょう";
 "photograph.commentPlaceholder" = "コメントを入力";
@@ -1167,7 +1004,6 @@
 "photograph.photoSection" = "写真";
 "photograph.titleField" = "タイトル";
 "photograph.descriptionField" = "キャプション（任意）";
-"photograph.submit" = "投稿";
 "photograph.submitting" = "投稿中……";
 
 // MARK: - Datacenter
@@ -1210,7 +1046,6 @@
 "graduateExam.examNumber" = "受験番号";
 "graduateExam.idNumber" = "身分証番号";
 "graduateExam.query" = "成績照会";
-"graduateExam.queryInfo" = "照会情報";
 "graduateExam.querying" = "大学院入試成績を照会中……";
 "graduateExam.result" = "照会結果";
 "graduateExam.regNumber" = "登録番号";
@@ -1222,41 +1057,6 @@
 "graduateExam.openAltEntry" = "CHSI代替入口を開く";
 "graduateExam.title" = "大学院入試";
 
-// MARK: - Collection
-"collection.searchPlaceholder" = "書名・著者で検索";
-"collection.query" = "検索";
-"collection.catalogSearch" = "蔵書検索";
-"collection.myBorrow" = "マイ貸出";
-"collection.borrowService" = "貸出サービス";
-"collection.searching" = "蔵書を検索中……";
-"collection.noResult" = "検索結果なし";
-"collection.searchHint" = "書名・著者を入力して検索";
-"collection.searchResult" = "検索結果";
-"collection.library" = "図書館";
-"collection.detailLoading" = "詳細を読み込み中……";
-"collection.libPassword" = "図書館パスワード";
-"collection.enterPassword" = "図書館パスワードを入力";
-"collection.refreshBorrow" = "貸出記録を更新";
-"collection.queryBorrow" = "貸出記録を検索";
-"collection.borrowHint" = "貸出記録の閲覧には図書館パスワードが必要です。";
-"collection.borrowLoading" = "貸出記録を読み込み中……";
-"collection.notQueried" = "まだ検索していません";
-"collection.borrowEmptyHint" = "パスワードを入力して貸出記録を確認";
-"collection.noBorrow" = "貸出記録なし";
-"collection.noBorrowMsg" = "表示する貸出記録がありません";
-"collection.renew" = "延長";
-"collection.borrowList" = "貸出リスト";
-"collection.notice" = "お知らせ";
-"collection.understood" = "了解";
-"collection.subjectTheme" = "主題：";
-"collection.classification" = "分類番号：";
-"collection.bookInfo" = "書誌情報";
-"collection.callNumber" = "請求記号：";
-"collection.distribution" = "所蔵分布";
-"collection.detailTitle" = "蔵書詳細";
-"collection.borrowLabel" = "貸出：";
-"collection.returnLabel" = "返却期限：";
-"collection.renewCount" = "延長：";
 // MARK: - Grade
 "grade.currentYearUnavailable" = "現在の学年の成績はまだ照会できません";
 "grade.loading" = "成績を読み込み中……";
@@ -1266,7 +1066,6 @@
 "grade.academicYear" = "学年";
 "grade.semester" = "学期";
 "grade.gpa" = "GPA";
-"grade.courseCount" = "科目数";
 "grade.noGrade" = "今学期の成績はありません";
 "grade.credit" = " 単位";
 
@@ -1292,10 +1091,8 @@
 "profile.tapToSet" = "タップして設定";
 "profile.usernameLabel" = "ユーザー名：";
 "profile.ipAreaLabel" = "IPエリア：";
-"profile.accountFunctions" = "アカウント";
 "profile.privacySettings" = "プライバシー";
 "profile.loginRecord" = "ログイン履歴";
-"profile.moreServices" = "その他";
 "profile.helpFeedback" = "ヘルプ";
 "profile.nickname" = "ニックネーム";
 "profile.birthday" = "誕生日";
@@ -1315,7 +1112,6 @@
 "profile.selectCountry" = "国 / 地域を選択";
 "profile.selectHometown" = "出身地を選択";
 "profile.noLocationData" = "地域データなし";
-"profile.locationRetry" = "後で再試行してください";
 "profile.regionPicker" = "国 / 地域";
 "profile.statePicker" = "都道府県";
 "profile.cityPicker" = "市区町村";
@@ -1330,7 +1126,6 @@
 "news.emptyTitle" = "ニュースなし";
 "news.emptyMsg" = "表示するニュースがありません";
 "news.title" = "ニュース";
-"news.retry" = "タップして再試行";
 "news.openOriginal" = "元の記事を開く";
 "news.loadFailed" = "ニュースの読み込みに失敗しました";
 
@@ -1356,7 +1151,6 @@
 "bindPhone.code" = "認証コード";
 "bindPhone.codePlaceholder" = "SMS認証コードを入力";
 "bindPhone.getCode" = "コードを取得";
-"bindPhone.retryIn" = "s後に再試行";
 "bindPhone.bind" = "電話番号を登録";
 "bindPhone.unbind" = "電話番号を解除";
 "bindPhone.confirmUnbind" = "電話番号の登録を解除しますか？";
@@ -1433,13 +1227,6 @@
 "dataCenter.invalidStudentID" = "正しい学籍番号（11桁）を入力してください";
 "dataCenter.electricFailed" = "電気料金の検索に失敗しました";
 "dataCenter.yellowPageFailed" = "タウンページの読み込みに失敗しました";
-"collection.keywordEmpty" = "検索キーワードを入力してください";
-"collection.searchFailed" = "蔵書検索に失敗しました";
-"collection.detailFailed" = "蔵書詳細の読み込みに失敗しました";
-"collection.passwordEmpty" = "図書館のパスワードを入力してください";
-"collection.borrowFailed" = "貸出情報の読み込みに失敗しました";
-"collection.renewSuccess" = "貸出延長申請を送信しました";
-"collection.renewFailed" = "貸出延長に失敗しました";
 "grade.loadFailed" = "成績の読み込みに失敗しました";
 "grade.year.freshman" = "1年生";
 "grade.year.sophomore" = "2年生";
@@ -1553,8 +1340,6 @@
 "news.notFound" = "ニュースが見つかりません";
 "secret.voiceEmpty" = "先に音声を録音してください";
 "secret.notFound" = "コンテンツが見つかりません";
-"collection.invalidPassword" = "図書館パスワードが正しくありません";
-"collection.renewNotFound" = "更新可能な貸出記録が見つかりません";
 "messages.announcementNotFound" = "お知らせが見つかりません";
 "downloadData.state.idle" = "未開始";
 "downloadData.state.exporting" = "エクスポート中";
@@ -1678,21 +1463,6 @@
 "secret.state.published" = "公開中";
 "secret.voicePostTitle" = "音声ツリーホール";
 "secret.voiceSummary" = "詳細を開いて音声を再生してください";
-"collection.fallback.untitled" = "無題の蔵書";
-"collection.fallback.author" = "著者情報なし";
-"collection.fallback.publisher" = "出版社情報なし";
-"collection.fallback.detailTitle" = "蔵書詳細";
-"collection.fallback.principal" = "責任表示なし";
-"collection.fallback.price" = "価格情報なし";
-"collection.fallback.description" = "蔵書説明なし";
-"collection.fallback.subject" = "件名なし";
-"collection.fallback.classification" = "分類番号なし";
-"collection.fallback.location" = "所蔵場所未入力";
-"collection.fallback.callNumber" = "請求記号なし";
-"collection.fallback.state" = "状態不明";
-"collection.fallback.unknownBook" = "不明な図書";
-"collection.fallback.borrowDate" = "貸出日不明";
-"collection.fallback.returnDate" = "返却日不明";
 "dataCenter.fallback.building" = "寮棟";
 "dataCenter.fallback.department" = "学部情報なし";
 "dataCenter.fallback.yellowPageCategory" = "電話帳カテゴリ";
@@ -1790,7 +1560,6 @@
 "social.profile.title" = "ユーザーページ";
 "social.profile.loading" = "プロフィールを読み込み中……";
 "social.profile.loadFailed" = "プロフィールの読み込みに失敗しました";
-"social.stats.title" = "フォローと友達";
 "social.relationship.following" = "フォロー";
 "social.relationship.followers" = "フォロワー";
 "social.relationship.friends" = "友達";
@@ -1823,7 +1592,6 @@
 "social.dmPolicy.updateFailed" = "メッセージ設定の更新に失敗しました";
 "social.dmPolicy.updateSuccess" = "メッセージ設定を更新しました";
 "social.conversations.title" = "メッセージ";
-"social.conversations.entryHint" = "会話の確認、メッセージ送信、未読管理ができます。";
 "social.conversations.empty" = "会話はまだありません";
 "social.conversations.noMessage" = "メッセージはまだありません";
 "social.conversations.loadFailed" = "会話の読み込みに失敗しました";
@@ -1857,36 +1625,20 @@
 "social.error.invalidRequest" = "無効なリクエストです";
 "social.error.clientMessageConflict" = "メッセージが競合しました。更新して再試行してください";
 "social.error.rateLimited" = "操作が多すぎます。しばらくしてから再試行してください";
-"home.commonServices" = "よく使うサービス";
 "home.allFunctions" = "すべての機能";
 "home.scheduleAction" = "時間割を見る";
 "home.weekUnknown.title" = "今日の授業を表示できません";
 "home.weekUnknown.message" = "この学校の現在の授業週は不明です。時間割ではすべての週の授業を確認できます。";
-"home.greeting.named" = "こんにちは、%@";
-"home.greeting.default" = "今日のキャンパス手帖";
-"home.editorial.subtitle" = "広東第二師範学院 · キャンパスノート";
-"home.footer.colophon" = "嶺南書院 · キャンパス版";
 /* Home and timetable redesign */
 "home.schedule.headline.none" = "今日は授業がありません";
 "home.schedule.headline.one" = "今日は1コマ、最初は%@";
 "home.schedule.headline.oneNoRoom" = "今日は1コマ";
 "home.schedule.headline.many" = "今日は%dコマ、最初は%@";
 "home.schedule.headline.manyNoRoom" = "今日は%dコマ";
-"schedule.section.unit" = "時限";
 "schedule.room.fallback" = "教室";
 "schedule.firstOfDay" = "今日の最初の授業";
-"schedule.weekRuler.accessibility" = "第%d週、全20週";
-"schedule.teachingWeek" = "授業週";
 
-/* Mobile design v4 — Home & Login */
-"home.greeting.morning" = "おはようございます";
-"home.greeting.afternoon" = "こんにちは";
-"home.greeting.evening" = "こんばんは";
-"home.greeting.courses.none" = "本日は授業がありません";
-"home.greeting.courses.one" = "本日は1コマあります";
-"home.greeting.courses.count" = "本日は%dコマあります";
-"home.greeting.namedWithCourses" = "%@、%@さん。%@。";
-"home.greeting.unnamedWithCourses" = "%@。%@。";
+/* Home & Login */
 "home.greeting.namedOnly" = "%@、%@さん。";
 "home.firstClassTitle" = "本日の最初の授業";
 "home.firstClass.section" = "第%@限";
@@ -1898,17 +1650,14 @@
 "home.todoCount" = "%d件";
 "home.todoDelivery" = "代理受取";
 "home.todoDeliveryMeta" = "%d件対応待ち";
-"home.todoTagDelivery" = "受取";
 "home.todoInteraction" = "インタラクション";
 "home.todoUnread" = "%d件未読";
-"home.todoTagMessage" = "メッセージ";
 "home.todoService" = "サービス通知";
 "home.todoAnnouncements" = "お知らせ";
-"home.todoTagNotice" = "お知らせ";
 "home.todoLoading" = "やることを読み込み中";
 "login.brandName" = "広東二師アシスタント";
 "login.brandSubtitle" = "キャンパスサービス · 時間割 · 成績 · 生活";
-/* Mobile design v4 — Study, PE guide & Next Class */
+/* Study, PE guide & Next Class */
 "feature.pe" = "体力測定";
 "homeEntry.pe.subtitle" = "WeChatで学校の体力測定システムを開いて確認";
 "home.nextClassTitle" = "次の授業";
@@ -1926,14 +1675,11 @@
 "grade.summaryMeta" = "%@単位 · %d科目";
 "cet.eyebrow" = "全国大学英語四・六級試験";
 "graduateExam.eyebrow" = "全国修士課程入学試験";
-"evaluate.eyebrow" = "教務システム授業評価";
 "spare.eyebrow" = "キャンパス・教室タイプ・時間で絞り込み";
 "spare.resultCount" = "全%d室";
 "spare.statusFree" = "空き";
-"library.eyebrow" = "蔵書検索 · 貸出一覧";
 "library.searchResults" = "検索結果";
 "library.resultCount" = "%d件";
-"pe.eyebrow" = "学校体力測定システム";
 "pe.title" = "体力測定成績";
 "pe.headline" = "体力測定の成績は学校の体力測定システムから提供されており、WeChatで開く必要があります。";
 "pe.instructions" = "下のQRコードをWeChatでスキャンするか、リンクをコピーしてWeChatで開いてください。";
@@ -1943,8 +1689,7 @@
 "pe.copiedToast" = "リンクをコピーしました";
 "pe.footnote" = "このページは外部システムによって提供されており、ログインにはWeChat認証が必要です。";
 
-/* Mobile design v4 — All Features & Life Services */
-"home.allFunctions.eyebrow" = "学業 · 生活サービス · キャンパス交流";
+/* All features & Life Services */
 "home.allFunctions.searchPlaceholder" = "機能を検索";
 "home.allFunctions.emptyTitle" = "「%@」が見つかりません";
 "home.allFunctions.emptyMessage" = "別のキーワードを試すか、検索条件をクリアしてください。";
@@ -1952,9 +1697,6 @@
 "home.section.study" = "学業";
 "home.section.lifeServices" = "生活サービス";
 "home.section.campusSocial" = "キャンパス交流";
-"card.eyebrow" = "残高 · 利用履歴 · 紛失届";
-"dataCenter.eyebrow" = "寮の電気代 · 学内電話帳";
-"dataCenter.electric.eyebrow" = "寮の電気利用";
 "dataCenter.yellowPage.eyebrow" = "学内主要窓口の連絡先";
 "dataCenter.yellowPage.searchPlaceholder" = "部署・キャンパス・電話番号を検索";
 "dataCenter.yellowPage.allCategories" = "すべて";
@@ -1962,10 +1704,8 @@
 "dataCenter.yellowPage.emptyMessage" = "別のキーワードやカテゴリをお試しください。";
 "dataCenter.copy" = "コピー";
 "dataCenter.copiedToast" = "クリップボードにコピーしました";
-"delivery.eyebrow" = "代理受取 · 受注 · 投稿";
 
-/* Mobile design v4 — Marketplace & Lost and Found */
-"marketplace.eyebrow" = "書籍・デジタル・学内移動・生活娯楽";
+/* Marketplace & Lost and Found */
 "marketplace.emptyFilteredTitle" = "該当する商品がありません";
 "marketplace.emptyFilteredMessage" = "別のキーワードやカテゴリーを試すか、条件をクリアして全商品を表示してください。";
 "marketplace.copyContact" = "出品者に連絡";
@@ -1976,7 +1716,6 @@
 "marketplace.imagePreview" = "画像プレビュー";
 "marketplace.pricePlaceholder" = "例：35";
 "marketplace.formHint" = "対面でスムーズに取引できるよう、状態・受け渡し場所・連絡先を正確に入力してください。";
-"lostFound.eyebrow" = "紛失届 · 拾得物";
 "lostFound.filter.all" = "すべて";
 "lostFound.filter.allItems" = "すべての品目";
 "lostFound.searchPlaceholder" = "品名・場所・説明を検索";
@@ -1993,24 +1732,15 @@
 "common.loadingMore" = "さらに読み込み中……";
 "common.noMore" = "これ以上ありません";
 "common.imagePreview" = "画像プレビュー";
-"topic.eyebrow" = "話題 · 検索 · ディスカッション";
 "topic.emptyFilteredTitle" = "該当する話題がありません";
 "topic.emptyFilteredMessage" = "別のキーワードを試すか、検索をクリアして全件表示してください。";
-"express.eyebrow" = "告白 · コメント · 名前当て";
-"secret.eyebrow" = "匿名投稿 · 秘密をそっと打ち明ける";
-"dating.eyebrow" = "女子エリア · 男子エリア · ルームメイト紹介";
-"photograph.eyebrow" = "美しいキャンパス · 素敵な日常";
-"messages.eyebrow" = "お知らせ · 通知 · メッセージ";
-"messages.tab.all" = "すべて";
 "messages.tab.notices" = "お知らせ";
 "messages.tab.interaction" = "インタラクション";
-"messages.tab.directMessages" = "メッセージ";
+"messages.tab.directMessages" = "チャット";
 "messages.announcementLoadFailed" = "お知らせの詳細の読み込みに失敗しました";
-"settings.eyebrow" = "設定 · アカウント · データ";
 "settings.section.preferences" = "一般";
 "settings.section.accountSecurity" = "アカウントとセキュリティ";
 "settings.section.data" = "データ";
-"appearance.eyebrow" = "テーマ · 文字サイズ · 言語";
 "social.blockList.emptyHint" = "ブロックしたユーザーはここに表示されます";
 "localMode.entry.title" = "他の学校の方は、ログインせずに時間割を取り込めます";
 "localMode.entry.subtitle" = "時間割はこの端末にのみ保存され、アカウントは作成されません。";
@@ -2033,7 +1763,6 @@
 "scheduleImport.title" = "時間割の取り込み";
 "scheduleImport.searchSubtitle" = "学校を選択";
 "scheduleImport.searchHint" = "学校名または頭文字";
-"scheduleImport.searchClear" = "検索をクリア";
 "scheduleImport.loading" = "学校の一覧を読み込んでいます";
 "scheduleImport.schoolCount" = "%d 校";
 "scheduleImport.emptyTitle" = "該当する学校がありません";

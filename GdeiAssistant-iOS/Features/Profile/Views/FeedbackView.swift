@@ -11,6 +11,8 @@ struct FeedbackView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
+                DSPageHeader()
+
                 DSFieldBlock(label: localizedString("feedback.type")) {
                     Picker(localizedString("feedback.type"), selection: $viewModel.selectedType) {
                         ForEach(viewModel.typeOptions, id: \.self) { option in
@@ -51,10 +53,8 @@ struct FeedbackView: View {
             .padding(.top, DSSpacing.sm)
             .padding(.bottom, DSSpacing.xxl)
         }
-        .dsScreenBackground()
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(localizedString("feedback.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("feedback.title"), scene: .people)
         .alert(localizedString("common.notice"), isPresented: Binding(
             get: {
                 if case .success = viewModel.submitState { return true }

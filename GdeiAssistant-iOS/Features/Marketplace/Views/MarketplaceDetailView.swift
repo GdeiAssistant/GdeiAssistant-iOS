@@ -24,17 +24,20 @@ struct MarketplaceDetailView: View {
     var body: some View {
         Group {
             if isLoading {
-                DSLoadingView(text: localizedString("marketplace.detailLoading"))
+                DSScrollPage {
+                    DSLoadingView(text: localizedString("marketplace.detailLoading"))
+                }
             } else if let errorMessage {
-                DSErrorStateView(message: errorMessage) {
-                    Task { await loadDetail() }
+                DSScrollPage {
+                    DSErrorStateView(message: errorMessage) {
+                        Task { await loadDetail() }
+                    }
                 }
             } else if let detail {
                 detailContent(detail)
             }
         }
-        .navigationTitle(localizedString("marketplace.detailTitle"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("marketplace.detailTitle"), scene: .marketplace)
         .confirmationDialog(localizedString("marketplace.confirmUpdateState"), isPresented: Binding(
             get: { confirmState != nil },
             set: { if !$0 { confirmState = nil } }
@@ -81,6 +84,9 @@ struct MarketplaceDetailView: View {
     private func detailContent(_ detail: MarketplaceDetail) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                DSPageHeader()
+                    .padding(.horizontal, DSSpacing.lg)
+
                 if !detail.imageURLs.isEmpty {
                     imageGallery(detail.imageURLs)
                 }
@@ -115,7 +121,7 @@ struct MarketplaceDetailView: View {
                         DSButton(
                             title: localizedString("marketplace.copyContact"),
                             icon: "doc.on.doc",
-                            cornerRadius: DSRadius.tile
+                            cornerRadius: DSRadius.card
                         ) {
                             triggerCopyContact(detail)
                         }
@@ -125,7 +131,7 @@ struct MarketplaceDetailView: View {
                 .padding(.vertical, DSSpacing.md)
             }
         }
-        .background(DSColor.background.ignoresSafeArea())
+        .background(DSColor.surface)
     }
 
     private func imageGallery(_ imageURLs: [String]) -> some View {
@@ -149,7 +155,7 @@ struct MarketplaceDetailView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .center, spacing: DSSpacing.sm) {
                 Text(String(format: "\u{00A5}%.2f", detail.item.price))
-                    .font(DSTypography.keyNumberSerif(priceSize, weight: .semibold))
+                    .font(DSTypography.keyNumberSerif(priceSize))
                     .foregroundStyle(DSColor.kapok)
 
                 Spacer(minLength: DSSpacing.xs)
@@ -158,7 +164,7 @@ struct MarketplaceDetailView: View {
             }
 
             Text(detail.item.title)
-                .font(DSTypography.serif(titleSize, weight: .semibold))
+                .font(DSTypography.serif(titleSize))
                 .foregroundStyle(DSColor.title)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -278,7 +284,7 @@ struct MarketplaceDetailView: View {
                     title: isSubmitting ? localizedString("marketplace.processing") : localizedString("marketplace.markSold"),
                     isLoading: isSubmitting,
                     isDisabled: isSubmitting,
-                    cornerRadius: DSRadius.tile
+                    cornerRadius: DSRadius.card
                 ) {
                     confirmState = .sold
                 }
@@ -287,7 +293,7 @@ struct MarketplaceDetailView: View {
                     DSButton(
                         title: localizedString("marketplace.editItemInfo"),
                         variant: .secondary,
-                        cornerRadius: DSRadius.tile
+                        cornerRadius: DSRadius.card
                     ) {
                         editingDetail = detail
                     }
@@ -296,7 +302,7 @@ struct MarketplaceDetailView: View {
                         title: localizedString("marketplace.removeItem"),
                         variant: .destructive,
                         isDisabled: isSubmitting,
-                        cornerRadius: DSRadius.tile
+                        cornerRadius: DSRadius.card
                     ) {
                         confirmState = .offShelf
                     }
@@ -310,7 +316,7 @@ struct MarketplaceDetailView: View {
     }
 
     private func feedbackBanner(_ message: String) -> some View {
-        DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.field) {
+        DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.control) {
             Text(message)
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(DSColor.primary)

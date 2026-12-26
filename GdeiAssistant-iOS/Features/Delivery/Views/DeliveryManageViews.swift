@@ -13,10 +13,7 @@ struct PublishDeliveryView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                DSPageHeader(
-                    eyebrow: localizedString("delivery.orderInfo"),
-                    title: localizedString("delivery.publishTitle")
-                )
+                DSPageHeader()
 
                 DSFieldBlock(label: localizedString("delivery.pickupLocation")) {
                     TextField(localizedString("delivery.pickupPlacePlaceholder"), text: $viewModel.pickupPlace)
@@ -63,7 +60,7 @@ struct PublishDeliveryView: View {
                         : localizedString("common.submit"),
                     isLoading: viewModel.submitState.isSubmitting,
                     isDisabled: viewModel.submitState.isSubmitting || !viewModel.isFormValid,
-                    cornerRadius: DSRadius.tile
+                    cornerRadius: DSRadius.card
                 ) {
                     Task { await submitOrder() }
                 }
@@ -72,10 +69,8 @@ struct PublishDeliveryView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(localizedString("delivery.publishTitle"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("delivery.publishTitle"), scene: .delivery)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(viewModel.submitState.isSubmitting ? localizedString("delivery.submitting") : localizedString("common.submit")) {
@@ -117,14 +112,11 @@ struct MyDeliveryView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
-                DSPageHeader(
-                    eyebrow: localizedString("delivery.myOrders"),
-                    title: localizedString("delivery.myDelivery")
-                )
+                DSPageHeader()
 
                 summaryCard
 
-                DeliveryUnderlineTabs(
+                DSUnderlineTabs(
                     tabs: DeliveryMineTab.allCases,
                     selected: $selectedTab,
                     title: { $0.title }
@@ -133,7 +125,7 @@ struct MyDeliveryView: View {
                 statusFilterChips
 
                 if let actionMessage = viewModel.actionMessage {
-                    DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.field) {
+                    DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.control) {
                         Text(actionMessage)
                             .font(.footnote.weight(.medium))
                             .foregroundStyle(DSColor.primary)
@@ -142,14 +134,12 @@ struct MyDeliveryView: View {
 
                 if currentOrders.isEmpty {
                     DSEmptyStateView(
-                        icon: selectedTab == .published ? "square.and.arrow.up" : "shippingbox.circle",
-                        category: .life,
                         title: selectedTab == .published
                             ? localizedString("delivery.noPublishedOrders")
                             : localizedString("delivery.noAcceptedOrders"),
                         message: emptyMessage
                     )
-                    .frame(maxWidth: .infinity, minHeight: 240)
+                    .frame(maxWidth: .infinity, minHeight: 200)
                 } else {
                     DSHairlineList(currentOrders, showsBottomDivider: true) { order in
                         NavigationLink {
@@ -164,9 +154,7 @@ struct MyDeliveryView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
-        .navigationTitle(localizedString("delivery.myDelivery"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("delivery.myDelivery"), scene: .delivery)
         .refreshable {
             await viewModel.refresh()
         }
@@ -200,7 +188,7 @@ struct MyDeliveryView: View {
     private func summaryMetric(title: String, value: Int, tint: Color) -> some View {
         VStack(spacing: 4) {
             Text("\(value)")
-                .font(DSTypography.keyNumberSerif(countSize, weight: .semibold))
+                .font(DSTypography.keyNumberSerif(countSize))
                 .foregroundStyle(tint)
             Text(title)
                 .font(.caption)
@@ -217,15 +205,7 @@ struct MyDeliveryView: View {
                     Button {
                         statusFilter = filter
                     } label: {
-                        Text(filter.title)
-                            .font(.footnote.weight(isSelected ? .medium : .regular))
-                            .foregroundStyle(isSelected ? DSColor.onPrimary : DSColor.subtitle)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(
-                                isSelected ? DSColor.primary : DSColor.surface,
-                                in: Capsule()
-                            )
+                        DSChoiceChip(title: filter.title, isSelected: isSelected)
                     }
                     .buttonStyle(DSPressableButtonStyle())
                     .accessibilityAddTraits(isSelected ? .isSelected : [])

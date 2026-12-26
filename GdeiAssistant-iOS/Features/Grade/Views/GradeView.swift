@@ -13,26 +13,31 @@ struct GradeView: View {
     var body: some View {
         Group {
             if viewModel.isLoading && viewModel.report == nil {
-                DSLoadingView(text: localizedString("grade.loading"))
+                DSScrollPage {
+                    DSLoadingView(text: localizedString("grade.loading"))
+                }
             } else if let message = viewModel.unavailableMessage {
-                DSEmptyStateView(category: .study, title: localizedString("school.unavailableTitle"), message: message)
+                DSScrollPage {
+                    DSEmptyStateView(title: localizedString("school.unavailableTitle"), message: message)
+                }
             } else if let errorMessage = viewModel.errorMessage, viewModel.report == nil {
-                DSErrorStateView(message: errorMessage) {
-                    Task { await viewModel.loadIfNeeded() }
+                DSScrollPage {
+                    DSErrorStateView(message: errorMessage) {
+                        Task { await viewModel.loadIfNeeded() }
+                    }
                 }
             } else if let report = viewModel.report {
                 content(report)
             } else {
-                DSEmptyStateView(
-                    icon: "chart.bar",
-                    category: .study,
-                    title: localizedString("grade.emptyTitle"),
-                    message: localizedString("grade.emptyMsg")
-                )
+                DSScrollPage {
+                    DSEmptyStateView(
+                        title: localizedString("grade.emptyTitle"),
+                        message: localizedString("grade.emptyMsg")
+                    )
+                }
             }
         }
-        .navigationTitle(localizedString("grade.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("grade.title"), scene: .results)
         .task {
             await viewModel.loadIfNeeded()
         }
@@ -41,10 +46,7 @@ struct GradeView: View {
     private func content(_ report: GradeReport) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
-                DSPageHeader(
-                    eyebrow: selectedAcademicYearLabel(in: report),
-                    title: localizedString("grade.title")
-                )
+                DSPageHeader()
 
                 VStack(spacing: DSSpacing.xs) {
                     Picker(localizedString("grade.academicYear"), selection: yearBinding) {
@@ -72,15 +74,9 @@ struct GradeView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
         .refreshable {
             await viewModel.loadGrades(yearIndex: Int(report.selectedYear))
         }
-    }
-
-    private func selectedAcademicYearLabel(in report: GradeReport) -> String {
-        report.yearOptions.first(where: { $0.id == report.selectedYear })?.title
-            ?? localizedString("grade.academicYear")
     }
 
     private func summaryCard(for term: GradeTermReport) -> some View {
@@ -100,7 +96,7 @@ struct GradeView: View {
             }
 
             Text(String(format: "%.2f", term.gpa))
-                .font(DSTypography.keyNumberSerif(gpaSize, weight: .semibold))
+                .font(DSTypography.keyNumberSerif(gpaSize))
                 .foregroundStyle(DSColor.title)
 
             Text(
@@ -148,7 +144,7 @@ struct GradeView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
 
                             Text(String(format: "%.1f", item.score))
-                                .font(DSTypography.keyNumberSerif(scoreSize, weight: .semibold))
+                                .font(DSTypography.keyNumberSerif(scoreSize))
                                 .foregroundStyle(item.score < 60 ? DSColor.danger : DSColor.title)
                         }
                         .accessibilityElement(children: .combine)

@@ -8,7 +8,6 @@ struct DSErrorStateView: View {
         let unavailable = message == localizedString("school.featureUnavailable")
         let action = unavailable ? nil : retryAction
         DSEmptyStateView(
-            category: unavailable ? .study : .error,
             title: unavailable ? localizedString("school.unavailableTitle") : localizedString("common.error"),
             message: message,
             actionTitle: action == nil ? nil : localizedString("common.retry"),

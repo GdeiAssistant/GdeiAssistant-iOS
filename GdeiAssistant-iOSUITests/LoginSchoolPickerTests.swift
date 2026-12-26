@@ -48,22 +48,14 @@ extension MockUISmokeTests {
         XCTAssertTrue(app.segmentedControls["grade.yearPicker"].waitForExistence(timeout: 10))
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
-        let all = app.buttons["home.allFunctions"]
-        XCTAssertTrue(all.waitForExistence(timeout: 5))
-        scrollToVisible(all, in: app)
-        all.tap()
-        XCTAssertTrue(app.navigationBars["全部功能"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["home.entry.grade"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["home.entry.schedule"].exists)
-        assertNoLegacyServices(app)
         scrollToVisible(app.buttons["home.entry.marketplace"], in: app)
         assertNoLegacyServices(app)
-        app.navigationBars.buttons.element(boundBy: 0).tap()
 
         let profile = app.tabBars.buttons.element(boundBy: 2)
         XCTAssertTrue(profile.waitForExistence(timeout: 5))
         profile.tap()
-        let logout = app.buttons["profile.logout"]
+        app.buttons["profile.settings"].tap()
+        let logout = app.buttons["settings.logout"]
         scrollToVisible(logout, in: app)
         logout.tap()
         assertDefaultSchool(app)
@@ -79,7 +71,7 @@ extension MockUISmokeTests {
     }
 
     private func assertNoLegacyServices(_ app: XCUIApplication) {
-        for feature in ["card", "library", "cet", "graduateExam", "pe", "evaluate", "spare", "data_center"] {
+        for feature in ["card", "library", "cet", "graduateExam", "pe", "evaluate", "spare", "electricity", "yellow_page"] {
             XCTAssertFalse(app.buttons["home.entry.\(feature)"].exists, feature)
         }
     }

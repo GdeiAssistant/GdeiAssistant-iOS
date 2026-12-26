@@ -4,15 +4,14 @@ struct DSLoadingView: View {
     var text: String = localizedString("common.loading")
 
     var body: some View {
-        ContentUnavailableView {
+        VStack(spacing: DSSpacing.sm) {
             ProgressView()
-                .controlSize(.large)
                 .tint(DSColor.primary)
-        } description: {
             Text(text)
                 .font(.subheadline)
                 .foregroundStyle(DSColor.subtitle)
         }
+        .padding(.vertical, DSSpacing.xxl)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .combine)
     }

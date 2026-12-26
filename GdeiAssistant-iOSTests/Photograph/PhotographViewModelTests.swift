@@ -172,19 +172,7 @@ final class PhotographViewModelTests: XCTestCase {
         XCTAssertEqual(listVM.posts.first(where: { $0.id == created.id })?.commentCount, 1)
         XCTAssertTrue(listVM.myPosts.first(where: { $0.id == created.id })?.isLiked == true)
 
-        // Shared hub keeps campus-social entries.
         XCTAssertEqual(HomeEntryConfig.campusSocial.map(\.destination), [.topic, .express, .secret, .dating, .photograph])
-    }
-
-    func testSharedFeedMapsTradeEntriesToTheirOwnScreens() {
-        XCTAssertTrue(HomeEntryConfig.campusLife.map(\.destination).contains(.marketplace))
-        XCTAssertTrue(HomeEntryConfig.campusLife.map(\.destination).contains(.lostFound))
-        XCTAssertEqual(CommunityFeedScreen(.marketplace), .marketplace)
-        XCTAssertEqual(CommunityFeedScreen(.lostFound), .lostFound)
-        XCTAssertNotEqual(CommunityFeedScreen(.marketplace), CommunityFeedScreen(.lostFound))
-        XCTAssertEqual(CommunityFeedScreen(.photograph), .photograph)
-        XCTAssertEqual(CommunityFeedScreen(.secret), .secret)
-
     }
 
     func testMyPostsFilterWithUnloadedMatchesKeepsLoadingInsteadOfEmpty() async {

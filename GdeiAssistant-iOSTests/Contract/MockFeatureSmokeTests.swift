@@ -3,27 +3,19 @@ import XCTest
 
 @MainActor
 final class MockFeatureSmokeTests: XCTestCase {
-    func testHomeCommonServicesKeepAuditedOrderAndPickupDestination() {
-        XCTAssertEqual(HomeEntryConfig.commonEntries.map(\.destination), [.card, .grade, .library, .delivery])
-        XCTAssertFalse(HomeEntryConfig.commonEntries.contains { $0.destination == .express })
-    }
-
-    func testHomeAllFunctionsRetainsAllEighteenDestinationsInThreeV4Groups() {
+    func testHomeDirectoryListsEveryDestinationOnceInThreeGroups() {
         XCTAssertEqual(HomeEntryConfig.allSections.map(\.section), [.study, .lifeServices, .campusSocial])
         XCTAssertEqual(HomeEntryConfig.study.map(\.destination), [
             .schedule, .grade, .cet, .graduateExam, .pe, .evaluate, .spare, .library
         ])
         XCTAssertEqual(HomeEntryConfig.lifeServices.map(\.destination), [
-            .card, .dataCenter, .delivery, .marketplace, .lostFound
+            .card, .electricity, .yellowPage, .delivery, .marketplace, .lostFound
         ])
         XCTAssertEqual(HomeEntryConfig.campusSocial.map(\.destination), [
             .topic, .express, .secret, .dating, .photograph
         ])
-        XCTAssertEqual(HomeEntryConfig.allEntries.count, 18)
-        XCTAssertEqual(Set(HomeEntryConfig.allEntries.map(\.destination)).count, 18)
-        XCTAssertEqual(HomeEntryConfig.campusLife.map(\.destination), [
-            .marketplace, .delivery, .lostFound, .secret, .dating, .express, .topic, .photograph
-        ])
+        XCTAssertEqual(HomeEntryConfig.allEntries.count, 19)
+        XCTAssertEqual(Set(HomeEntryConfig.allEntries.map(\.destination)).count, 19)
     }
 
     func testHomeDateLabelUsesCampusDayAndWeekdayWithoutYear() throws {
@@ -295,6 +287,13 @@ final class MockFeatureSmokeTests: XCTestCase {
         let announcementDetail = try await messagesRepository.fetchAnnouncementDetail(id: announcementID)
         XCTAssertEqual(announcementDetail.id, announcementID)
         XCTAssertFalse(announcementDetail.title.isEmpty)
+        let unreadAnnouncements = try await messagesRepository.fetchAnnouncementUnreadCount()
+        try await messagesRepository.markAnnouncementRead(id: announcementID)
+        let unreadAfterOpening = try await messagesRepository.fetchAnnouncementUnreadCount()
+        XCTAssertEqual(unreadAfterOpening, unreadAnnouncements - 1)
+        try await messagesRepository.markAllAnnouncementsRead()
+        let unreadAfterMarkingAll = try await messagesRepository.fetchAnnouncementUnreadCount()
+        XCTAssertEqual(unreadAfterMarkingAll, 0)
 
         let interactions = try await messagesRepository.fetchInteractionNotifications(start: 0, size: 10)
         XCTAssertFalse(interactions.isEmpty)
@@ -396,13 +395,6 @@ final class MockFeatureSmokeTests: XCTestCase {
     }
 
     func testCommunityMockFlows() async throws {
-        let communityRepository = MockCommunityRepository()
-        let communityPosts = try await communityRepository.fetchPosts(sort: .hot)
-        XCTAssertFalse(communityPosts.isEmpty)
-        let communityDetail = try await communityRepository.fetchPostDetail(postID: communityPosts[0].id)
-        XCTAssertEqual(communityDetail.post.id, communityPosts[0].id)
-        _ = try await communityRepository.fetchComments(postID: communityPosts[0].id)
-
         let marketplaceRepository = MockMarketplaceRepository()
         let marketplaceItems = try await marketplaceRepository.fetchItems(typeID: nil)
         XCTAssertFalse(marketplaceItems.isEmpty)

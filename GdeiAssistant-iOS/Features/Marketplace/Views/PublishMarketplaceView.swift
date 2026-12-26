@@ -20,10 +20,7 @@ struct PublishMarketplaceView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                DSPageHeader(
-                    eyebrow: AppDestination.marketplace.title,
-                    title: localizedString("marketplace.publishTitle")
-                )
+                DSPageHeader()
 
                 imagesSection
                 itemInfoFields
@@ -43,7 +40,7 @@ struct PublishMarketplaceView: View {
                     title: localizedString("marketplace.submit"),
                     isLoading: publishViewModel.submitState.isSubmitting,
                     isDisabled: publishViewModel.submitState.isSubmitting || !publishViewModel.isFormValid,
-                    cornerRadius: DSRadius.tile
+                    cornerRadius: DSRadius.card
                 ) {
                     Task { await publish() }
                 }
@@ -52,10 +49,8 @@ struct PublishMarketplaceView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(localizedString("marketplace.publishTitle"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("marketplace.publishTitle"), scene: .marketplace)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -145,7 +140,7 @@ struct PublishMarketplaceView: View {
                             .foregroundStyle(DSColor.subtitle)
                             .frame(width: 80, height: 80)
                             .overlay(
-                                RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+                                DSRadius.controlShape
                                     .stroke(DSColor.border, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                             )
                         }
@@ -260,7 +255,7 @@ struct PublishMarketplaceView: View {
         }
         .frame(width: 80, height: 80)
         .background(DSColor.surface)
-        .clipShape(RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous))
+        .clipShape(DSRadius.controlShape)
     }
 }
 

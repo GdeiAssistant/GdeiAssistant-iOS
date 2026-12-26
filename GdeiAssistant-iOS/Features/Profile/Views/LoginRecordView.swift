@@ -11,21 +11,27 @@ struct LoginRecordView: View {
     var body: some View {
         Group {
             if viewModel.isLoading && viewModel.records.isEmpty {
-                DSLoadingView(text: localizedString("loginRecord.loading"))
+                DSScrollPage {
+                    DSLoadingView(text: localizedString("loginRecord.loading"))
+                }
             } else if let errorMessage = viewModel.errorMessage, viewModel.records.isEmpty {
-                DSErrorStateView(message: errorMessage) {
-                    Task { await viewModel.load() }
+                DSScrollPage {
+                    DSErrorStateView(message: errorMessage) {
+                        Task { await viewModel.load() }
+                    }
                 }
             } else if viewModel.records.isEmpty {
-                DSEmptyStateView(
-                    icon: "clock.arrow.circlepath",
-                    category: .messages,
-                    title: localizedString("loginRecord.emptyTitle"),
-                    message: localizedString("loginRecord.emptyMsg")
-                )
+                DSScrollPage {
+                    DSEmptyStateView(
+                        title: localizedString("loginRecord.emptyTitle"),
+                        message: localizedString("loginRecord.emptyMsg")
+                    )
+                }
             } else {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: DSSpacing.sm) {
+                        DSPageHeader()
+
                         if let errorMessage = viewModel.errorMessage {
                             DSInlineRetryBanner(message: errorMessage) {
                                 Task { await viewModel.load() }
@@ -58,14 +64,12 @@ struct LoginRecordView: View {
                     .padding(.top, DSSpacing.sm)
                     .padding(.bottom, DSSpacing.xxl)
                 }
-                .dsScreenBackground()
                 .refreshable {
                     await viewModel.load()
                 }
             }
         }
-        .navigationTitle(localizedString("loginRecord.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: localizedString("loginRecord.title"), scene: .settings)
         .task {
             await viewModel.load()
         }

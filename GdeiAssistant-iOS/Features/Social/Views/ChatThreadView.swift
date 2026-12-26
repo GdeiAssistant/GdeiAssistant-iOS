@@ -189,10 +189,10 @@ struct ChatThreadView: View {
                 .padding(.vertical, 10)
                 .background(
                     DSColor.surface,
-                    in: RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+                    in: DSRadius.controlShape
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: DSRadius.field, style: .continuous)
+                    DSRadius.controlShape
                         .strokeBorder(DSColor.border, lineWidth: 1)
                 )
                 .disabled(!viewModel.canSendText || viewModel.draftImagePreview != nil)

@@ -21,10 +21,7 @@ private struct DatingCenterContent: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
-                DSPageHeader(
-                    eyebrow: localizedString("dating.title"),
-                    title: navigationTitle
-                )
+                DSPageHeader()
 
                 DSUnderlineTabs(
                     tabs: DatingCenterTab.allCases,
@@ -33,7 +30,7 @@ private struct DatingCenterContent: View {
                 )
 
                 if let actionMessage = viewModel.actionMessage {
-                    DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.field) {
+                    DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.control) {
                         Text(actionMessage)
                             .font(.footnote.weight(.medium))
                             .foregroundStyle(DSColor.primary)
@@ -51,9 +48,7 @@ private struct DatingCenterContent: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .background(DSColor.background.ignoresSafeArea())
-        .navigationTitle(navigationTitle)
-        .navigationBarTitleDisplayMode(.inline)
+        .dsPage(title: navigationTitle, scene: .dating)
         .task {
             await viewModel.loadData()
         }
@@ -89,15 +84,15 @@ private struct DatingCenterContent: View {
         switch viewModel.displayState {
         case .loading:
             DSLoadingView(text: localizedString("dating.loadingGeneric"))
-                .frame(maxWidth: .infinity, minHeight: 260)
+                .frame(maxWidth: .infinity, minHeight: 200)
         case .error(let message):
             DSErrorStateView(message: message) {
                 Task { await viewModel.loadData() }
             }
-            .frame(maxWidth: .infinity, minHeight: 280)
+            .frame(maxWidth: .infinity, minHeight: 200)
         case .empty:
             emptyView
-                .frame(maxWidth: .infinity, minHeight: 280)
+                .frame(maxWidth: .infinity, minHeight: 200)
         case .content:
             tabItemsList
         }
@@ -108,22 +103,16 @@ private struct DatingCenterContent: View {
         switch viewModel.selectedTab {
         case .received:
             DSEmptyStateView(
-                icon: "tray",
-                category: .community,
                 title: localizedString("dating.noReceived"),
                 message: localizedString("dating.noReceivedMessage")
             )
         case .sent:
             DSEmptyStateView(
-                icon: "paperplane",
-                category: .community,
                 title: localizedString("dating.noSent"),
                 message: localizedString("dating.noSentMessage")
             )
         case .posts:
             DSEmptyStateView(
-                icon: "person.crop.square",
-                category: .community,
                 title: localizedString("dating.noPosts"),
                 message: localizedString("dating.noPostsMessage")
             )
@@ -260,24 +249,17 @@ private struct DatingCenterContent: View {
 
     private func statusPill(for status: DatingPickStatus) -> some View {
         let foreground: Color
-        let background: Color
         switch status {
         case .accepted:
             foreground = DSColor.primaryInk
-            background = DSColor.primarySoft
         case .rejected:
             foreground = DSColor.kapok
-            background = DSColor.kapokSoft
         case .pending:
             foreground = DSColor.subtitle
-            background = DSColor.surface
         }
 
         return Text(status.title)
             .font(.caption.weight(.medium))
             .foregroundStyle(foreground)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(background, in: Capsule())
     }
 }
