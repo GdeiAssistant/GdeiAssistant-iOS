@@ -91,6 +91,7 @@ private struct ReportSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(localizedString("common.cancel")) { dismiss() }
+                        .disabled(isSending)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(localizedString("report.submit")) {
@@ -102,6 +103,8 @@ private struct ReportSheet: View {
             }
         }
         .tint(DSColor.primary)
+        // Closing early would lose the result of a report that is already on its way.
+        .interactiveDismissDisabled(isSending)
     }
 
     private func send() async {
