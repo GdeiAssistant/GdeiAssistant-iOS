@@ -211,10 +211,6 @@ final class AppContainerBootstrapTests: XCTestCase {
                 ["内容不存在", "评论内容不能为空", "评论内容不能超过 50 个字"]
             ),
             (
-                "GdeiAssistant-iOS/Features/Collection/Repositories/MockCollectionRepository.swift",
-                ["图书馆密码不正确", "未找到可续借记录"]
-            ),
-            (
                 "GdeiAssistant-iOS/Features/DataCenter/Repositories/MockDataCenterRepository.swift",
                 ["请完整填写姓名和学号"]
             ),

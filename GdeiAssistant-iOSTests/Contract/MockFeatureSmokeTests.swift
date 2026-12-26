@@ -364,19 +364,6 @@ final class MockFeatureSmokeTests: XCTestCase {
             )
         )
 
-        let collectionRepository = MockCollectionRepository()
-        let collectionSearch = try await collectionRepository.search(keyword: "Swift", page: 1)
-        XCTAssertFalse(collectionSearch.items.isEmpty)
-        let collectionDetail = try await collectionRepository.fetchDetail(detailURL: collectionSearch.items[0].detailURL)
-        XCTAssertEqual(collectionDetail.id, collectionSearch.items[0].detailURL)
-        let collectionBorrowed = try await collectionRepository.fetchBorrowedBooks(password: "library123")
-        XCTAssertFalse(collectionBorrowed.isEmpty)
-        try await collectionRepository.renewBorrow(
-            sn: collectionBorrowed[0].sn,
-            code: collectionBorrowed[0].code,
-            password: "library123"
-        )
-
         let chargeRepository = MockChargeRepository()
         let chargeCardInfo = try await chargeRepository.fetchCardInfo()
         XCTAssertFalse(chargeCardInfo.info.cardNumber.isEmpty)
