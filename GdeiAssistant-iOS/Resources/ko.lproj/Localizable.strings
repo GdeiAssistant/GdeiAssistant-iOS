@@ -1815,3 +1815,20 @@
 "scheduleImport.warning.noSlots" = "수업 시간이 제공되지 않아 교시 번호만 표시됩니다.";
 "scheduleImport.warning.outsideGrid" = "일부 주차나 교시는 시간표 화면의 표시 범위를 넘지만 저장 데이터에는 그대로 남습니다.";
 "scheduleImport.warning.beyondTerm" = "일부 수업이 학교 사이트에 설정된 학기 종료 이후까지 이어집니다.";
+
+/* Reports */
+"report.action" = "신고";
+"report.title" = "콘텐츠 신고";
+"report.titleUser" = "사용자 신고";
+"report.reason" = "사유";
+"report.reason.spam" = "광고 또는 도배";
+"report.reason.abuse" = "욕설 또는 괴롭힘";
+"report.reason.sexual" = "음란한 내용";
+"report.reason.fraud" = "사기 또는 허위 정보";
+"report.reason.privacy" = "개인정보 노출";
+"report.reason.other" = "기타";
+"report.detail" = "상세 내용(선택)";
+"report.detailPlaceholder" = "구체적인 상황을 알려 주세요";
+"report.submit" = "신고하기";
+"report.success" = "신고가 접수되었습니다. 곧 확인하겠습니다.";
+"report.failed" = "신고를 보내지 못했습니다. 잠시 후 다시 시도해 주세요";

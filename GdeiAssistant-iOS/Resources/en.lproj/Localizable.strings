@@ -1815,3 +1815,20 @@
 "scheduleImport.warning.noSlots" = "No class times were provided, so only section numbers are shown.";
 "scheduleImport.warning.outsideGrid" = "Some weeks or sections are beyond what the timetable view can show. They are still kept in the saved data.";
 "scheduleImport.warning.beyondTerm" = "Some courses run past the end of the term set by the school site.";
+
+/* Reports */
+"report.action" = "Report";
+"report.title" = "Report content";
+"report.titleUser" = "Report user";
+"report.reason" = "Reason";
+"report.reason.spam" = "Advertising or spam";
+"report.reason.abuse" = "Abuse or harassment";
+"report.reason.sexual" = "Sexual content";
+"report.reason.fraud" = "Fraud or false information";
+"report.reason.privacy" = "Exposes private information";
+"report.reason.other" = "Something else";
+"report.detail" = "Details (optional)";
+"report.detailPlaceholder" = "Tell us what happened";
+"report.submit" = "Send report";
+"report.success" = "Report received. We will look into it soon.";
+"report.failed" = "The report was not sent. Please try again later.";

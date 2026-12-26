@@ -19,7 +19,7 @@ final class ExpressDetailViewModel: ObservableObject {
     @Published var commentInput = ""
     @Published var guessName = ""
 
-    private let postID: String
+    let postID: String
     private let listViewModel: ExpressViewModel
     private let onPostChanged: ((ExpressPostDetail) -> Void)?
     private var pendingRefreshIncludesComments = false

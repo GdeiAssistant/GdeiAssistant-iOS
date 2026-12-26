@@ -1815,3 +1815,20 @@
 "scheduleImport.warning.noSlots" = "授業の時刻が提供されていないため、時限番号のみを表示します。";
 "scheduleImport.warning.outsideGrid" = "時間割の表示範囲を超える週や時限があります。保存データにはそのまま残ります。";
 "scheduleImport.warning.beyondTerm" = "学校のサイトで設定された学期の終わりを過ぎる授業があります。";
+
+/* Reports */
+"report.action" = "通報";
+"report.title" = "コンテンツを通報";
+"report.titleUser" = "ユーザーを通報";
+"report.reason" = "理由";
+"report.reason.spam" = "広告・スパム";
+"report.reason.abuse" = "暴言・嫌がらせ";
+"report.reason.sexual" = "性的な内容";
+"report.reason.fraud" = "詐欺・虚偽の情報";
+"report.reason.privacy" = "個人情報の公開";
+"report.reason.other" = "その他";
+"report.detail" = "詳細（任意）";
+"report.detailPlaceholder" = "具体的な状況を入力してください";
+"report.submit" = "通報する";
+"report.success" = "通報を受け付けました。順次確認します。";
+"report.failed" = "通報を送信できませんでした。しばらくしてからお試しください";

@@ -48,6 +48,7 @@ struct TopicDetailView: View {
             }
         }
         .dsPage(title: localizedString("topic.detailTitle"), scene: .topic)
+        .reportable(.topic, targetID: postID)
         .sheet(item: $previewImageItem) { imageItem in
             DSRemoteImagePreviewSheet(urlString: imageItem.urlString)
         }

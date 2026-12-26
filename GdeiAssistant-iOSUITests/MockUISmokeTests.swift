@@ -190,6 +190,15 @@ final class MockUISmokeTests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["marketplace.detail.description"].waitForExistence(timeout: 5))
 
+        app.buttons["report.open"].tap()
+        XCTAssertTrue(app.navigationBars["举报内容"].waitForExistence(timeout: 5))
+        waitForIdleContent()
+        attachScreenshot(app, name: "report-sheet")
+        app.buttons["report.submit"].tap()
+        let thanks = app.alerts.firstMatch
+        XCTAssertTrue(thanks.waitForExistence(timeout: 5))
+        thanks.buttons["知道了"].tap()
+
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.buttons["marketplace.publishEntry"].waitForExistence(timeout: 5))
         app.buttons["marketplace.publishEntry"].tap()

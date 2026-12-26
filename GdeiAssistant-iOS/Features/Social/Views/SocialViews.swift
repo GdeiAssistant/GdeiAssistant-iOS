@@ -221,6 +221,7 @@ struct SocialPublicProfileView: View {
             }
         }
         .dsPage(title: localizedString("social.profile.title"), scene: .people)
+        .reportable(.social, targetID: viewModel.user.flatMap { $0.relationship == .selfRelation ? nil : $0.id })
         .navigationDestination(item: $conversationRoute) { conversationID in
             ChatThreadView(
                 viewModel: container.makeChatThreadViewModel(conversationID: conversationID)

@@ -38,6 +38,7 @@ struct MarketplaceDetailView: View {
             }
         }
         .dsPage(title: localizedString("marketplace.detailTitle"), scene: .marketplace)
+        .reportable(.marketplace, targetID: itemID)
         .confirmationDialog(localizedString("marketplace.confirmUpdateState"), isPresented: Binding(
             get: { confirmState != nil },
             set: { if !$0 { confirmState = nil } }
