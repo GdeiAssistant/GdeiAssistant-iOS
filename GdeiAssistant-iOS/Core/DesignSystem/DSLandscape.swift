@@ -14,9 +14,14 @@ enum DSSceneTime {
                 Color(dsLight: 0xFBE3CD, dark: 0x2B4C5A)
             ]
         case .dusk:
-            return [fixed(0x33566F), fixed(0xB97E7C), fixed(0xF8C48B)]
+            // Brighter than on the web: the status bar is black in light appearance and white in
+            // dark, and both must read on this blue.
+            return [fixed(0x497B9E), fixed(0xB97E7C), fixed(0xF8C48B)]
         }
     }
+
+    /// How far down the first sky colour stays flat. At dusk the brand text sits on it.
+    var skyHold: CGFloat { self == .dusk ? 0.25 : 0 }
 
     var sun: Color { colour(day: 0xFFF6E4, night: 0xF3E8C8, dusk: 0xFFE3AE) }
     var farHill: Color { colour(day: 0xBCD6D3, night: 0x1B3A48, dusk: 0x8D7683) }
@@ -55,7 +60,7 @@ struct DSLandscape: View {
             ZStack(alignment: .bottom) {
                 LinearGradient(
                     stops: [
-                        .init(color: sky[0], location: 0),
+                        .init(color: sky[0], location: time.skyHold),
                         .init(color: sky[1], location: 0.55),
                         .init(color: sky[2], location: 1)
                     ],
