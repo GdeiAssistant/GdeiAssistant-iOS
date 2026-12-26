@@ -84,7 +84,7 @@ final class MockUISmokeTests: XCTestCase {
         XCTAssertTrue(delivery.waitForExistence(timeout: 10))
         scrollToVisible(delivery, in: app)
         delivery.tap()
-        XCTAssertTrue(app.navigationBars["快递代取"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["我的跑腿"].waitForExistence(timeout: 10))
         attachScreenshot(app, name: "home-checklist-delivery-destination")
     }
 
@@ -168,10 +168,10 @@ final class MockUISmokeTests: XCTestCase {
         let app = launchApp(authenticated: true, initialScreen: .messages)
 
         XCTAssertTrue(app.buttons["social.conversation.1"].waitForExistence(timeout: 10))
-        app.buttons["互动"].tap()
+        tab("互动", in: app).tap()
         XCTAssertTrue(app.buttons["messages.interaction.msg_interaction_001"].waitForExistence(timeout: 5))
         attachScreenshot(app, name: "messages-interactions")
-        app.buttons["通知"].tap()
+        tab("通知", in: app).tap()
         XCTAssertTrue(app.staticTexts["messages.section.system"].waitForExistence(timeout: 5))
         attachScreenshot(app, name: "messages-notices")
         scrollToVisible(app.staticTexts["messages.section.news"], in: app)
@@ -253,6 +253,11 @@ final class MockUISmokeTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["광저우, 광둥, 중국"].waitForExistence(timeout: 5), "Saved location must follow the current language after returning from Appearance")
         XCTAssertTrue(app.staticTexts["산터우, 광둥, 중국"].waitForExistence(timeout: 5), "Saved hometown must follow the current language without changing codes")
         attachScreenshot(app, name: "profile-system-region-after-language-switch-ko")
+    }
+
+    /// A tab also reads out its unread count.
+    private func tab(_ title: String, in app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
     }
 
     func scrollToVisible(_ element: XCUIElement, in app: XCUIApplication) {

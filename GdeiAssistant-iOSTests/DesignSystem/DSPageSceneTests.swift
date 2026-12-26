@@ -40,8 +40,37 @@ final class DSPageSceneTests: XCTestCase {
 
         chrome.titleMoved(bottom: 160)
         XCTAssertFalse(chrome.showsBarTitle)
+
+        // The loaded page replaces the loading page: its header appears first.
+        chrome.headerAppeared()
+        chrome.headerDisappeared()
+        XCTAssertFalse(chrome.showsBarTitle)
         chrome.headerDisappeared()
         XCTAssertTrue(chrome.showsBarTitle)
+    }
+
+    func testTodayCardShowsTheNextClassAndItsRoom() throws {
+        let courses = [("a", "数据结构", 3), ("b", "大学英语", 7)].map { id, name, section in
+            CourseItem(
+                id: id, courseName: name, teacherName: "陈老师", location: "教学楼 D202",
+                dayOfWeek: 1, startSection: section, endSection: section + 1, weekIndices: [6]
+            )
+        }
+        let card = HomeTodayCourseCard(
+            showsSkeleton: false, loadFailed: false, weekUnknown: false,
+            selection: .fallbackFirst(course: courses[0], remaining: [courses[1]]),
+            onOpenSchedule: {}, onRetry: {}
+        )
+        let renderer = ImageRenderer(content: card.frame(width: 362).padding().background(DSColor.background))
+        renderer.scale = 3
+        let attachment = XCTAttachment(image: try XCTUnwrap(renderer.uiImage))
+        attachment.name = "component-today-card"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    func testDisplayFontIsBundled() {
+        XCTAssertNotNil(UIFont(name: DSTypography.displayFontName, size: 20))
     }
 
     func testSharedComponentsRender() {

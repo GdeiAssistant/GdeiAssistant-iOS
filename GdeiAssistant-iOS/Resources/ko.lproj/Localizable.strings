@@ -118,7 +118,6 @@
 
 // MARK: - Charge
 "charge.title" = "캠퍼스 카드 충전";
-"charge.subtitle" = "캠퍼스 카드 충전";
 "charge.currentBalance" = "현재 잔액";
 "charge.cardStatus" = "카드 상태";
 "charge.cardNumber" = "카드 번호";
@@ -671,7 +670,6 @@
 "delivery.loading" = "배달 주문 로딩 중……";
 "delivery.noOrders" = "주문 없음";
 "delivery.noOrdersMessage" = "수락 가능한 배달 작업이 없습니다";
-"delivery.hall" = "배달 홀";
 "delivery.mine" = "내 것";
 "delivery.publish" = "등록";
 "delivery.pickupDelivery" = "택배 대리수령";
@@ -1026,14 +1024,12 @@
 "dataCenter.avgFee" = "평균 전기요금";
 "dataCenter.queryResult" = "조회 결과";
 "dataCenter.ypLoading" = "전화번호부 로딩 중……";
-"dataCenter.department" = "부서";
 "dataCenter.campus" = "캠퍼스";
 "dataCenter.address" = "주소";
 "dataCenter.phone" = "전화";
 "dataCenter.mainPhone" = "대표 전화";
 "dataCenter.backupPhone" = "보조 전화";
 "dataCenter.otherContact" = "기타 연락처";
-"dataCenter.ypDetail" = "상세";
 "dataCenter.done" = "완료";
 "dataCenter.call" = "전화하기";
 "dataCenter.sms" = "문자 보내기";
@@ -1639,7 +1635,6 @@
 "schedule.firstOfDay" = "오늘 첫 수업";
 
 /* Home & Login */
-"home.greeting.namedOnly" = "%@, %@님.";
 "home.firstClassTitle" = "오늘 첫 수업";
 "home.firstClass.section" = "%@교시";
 "home.remainingCourses" = "나머지 수업";

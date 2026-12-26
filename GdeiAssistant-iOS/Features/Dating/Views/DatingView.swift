@@ -134,11 +134,6 @@ private struct DatingProfileRow: View {
                             .foregroundStyle(DSColor.title)
                             .lineLimit(1)
 
-                        Spacer(minLength: 4)
-
-                        Text(profile.area.title)
-                            .font(.caption2.weight(.medium))
-                            .foregroundStyle(DSColor.primaryInk)
                     }
 
                     Text(profile.headline)

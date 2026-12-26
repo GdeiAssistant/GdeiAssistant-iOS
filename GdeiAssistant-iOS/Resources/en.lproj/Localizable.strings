@@ -118,7 +118,6 @@
 
 // MARK: - Charge
 "charge.title" = "Top Up Card";
-"charge.subtitle" = "Campus Card Top-Up";
 "charge.currentBalance" = "Current Balance";
 "charge.cardStatus" = "Card Status";
 "charge.cardNumber" = "Card Number";
@@ -671,7 +670,6 @@
 "delivery.loading" = "Loading delivery orders……";
 "delivery.noOrders" = "No Orders";
 "delivery.noOrdersMessage" = "No delivery tasks available";
-"delivery.hall" = "Delivery Hall";
 "delivery.mine" = "Mine";
 "delivery.publish" = "Post";
 "delivery.pickupDelivery" = "Package Pickup";
@@ -1026,14 +1024,12 @@
 "dataCenter.avgFee" = "Avg. Fee";
 "dataCenter.queryResult" = "Results";
 "dataCenter.ypLoading" = "Loading yellow pages……";
-"dataCenter.department" = "Department";
 "dataCenter.campus" = "Campus";
 "dataCenter.address" = "Address";
 "dataCenter.phone" = "Phone";
 "dataCenter.mainPhone" = "Main Phone";
 "dataCenter.backupPhone" = "Backup Phone";
 "dataCenter.otherContact" = "Other Contact";
-"dataCenter.ypDetail" = "Detail";
 "dataCenter.done" = "Done";
 "dataCenter.call" = "Call";
 "dataCenter.sms" = "Message";
@@ -1639,7 +1635,6 @@
 "schedule.firstOfDay" = "First today";
 
 /* Home & Login */
-"home.greeting.namedOnly" = "%@, %@.";
 "home.firstClassTitle" = "First class today";
 "home.firstClass.section" = "Period %@";
 "home.remainingCourses" = "Other classes";

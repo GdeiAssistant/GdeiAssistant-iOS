@@ -24,18 +24,19 @@ final class DSPageChrome {
     private(set) var showsBarTitle = true
     @ObservationIgnored var barBottom: CGFloat = 0
     @ObservationIgnored private var titleBottom: CGFloat = .infinity
-    @ObservationIgnored private var hasHeader = false
+    /// Loading and loaded states each bring a header, and both exist while one replaces the other.
+    @ObservationIgnored private var headerCount = 0
 
     // No actor-bound cleanup; see AppRouter.
     nonisolated deinit {}
 
     func headerAppeared() {
-        hasHeader = true
+        headerCount += 1
         update()
     }
 
     func headerDisappeared() {
-        hasHeader = false
+        headerCount -= 1
         update()
     }
 
@@ -45,7 +46,7 @@ final class DSPageChrome {
     }
 
     private func update() {
-        let shows = !hasHeader || titleBottom <= barBottom
+        let shows = headerCount <= 0 || titleBottom <= barBottom
         if shows != showsBarTitle { showsBarTitle = shows }
     }
 }
@@ -102,7 +103,6 @@ extension View {
 /// Page title under a pale sky with the landmark of the page on the horizon. First item of the
 /// scroll content; the sky reaches both screen edges whatever the padding around it.
 struct DSPageHeader<Accessory: View>: View {
-    private let titleOverride: String?
     private let subtitle: String?
     private let accessory: Accessory
 
@@ -110,9 +110,7 @@ struct DSPageHeader<Accessory: View>: View {
     @Environment(DSPageChrome.self) private var chrome: DSPageChrome?
     @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 30
 
-    /// - Parameter title: Only when the page shows something more specific than its bar title.
-    init(title: String? = nil, subtitle: String? = nil, @ViewBuilder accessory: () -> Accessory) {
-        self.titleOverride = title
+    init(subtitle: String? = nil, @ViewBuilder accessory: () -> Accessory) {
         self.subtitle = subtitle
         self.accessory = accessory()
     }
@@ -123,7 +121,7 @@ struct DSPageHeader<Accessory: View>: View {
         let reserved = landmark.map { max($0.size.width + $0.trailingInset - DSSpacing.sm, 0) } ?? 0
 
         VStack(alignment: .leading, spacing: 4) {
-            Text(titleOverride ?? page.title)
+            Text(page.title)
                 .font(DSTypography.serif(titleSize))
                 .foregroundStyle(DSColor.title)
                 .fixedSize(horizontal: false, vertical: true)
@@ -157,8 +155,8 @@ struct DSPageHeader<Accessory: View>: View {
 }
 
 extension DSPageHeader where Accessory == EmptyView {
-    init(title: String? = nil, subtitle: String? = nil) {
-        self.init(title: title, subtitle: subtitle) { EmptyView() }
+    init(subtitle: String? = nil) {
+        self.init(subtitle: subtitle) { EmptyView() }
     }
 }
 

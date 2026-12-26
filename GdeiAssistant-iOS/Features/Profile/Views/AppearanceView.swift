@@ -69,8 +69,8 @@ struct AppearanceView: View {
     @ViewBuilder
     private func themeSwatch(for mode: UserPreferences.ThemeMode) -> some View {
         let swatchShape = DSRadius.controlShape
-        let lightPaper = Color(dsLight: 0xFBF4EC, dark: 0xFBF4EC)
-        let darkInk = Color(dsLight: 0x15130F, dark: 0x15130F)
+        let lightPaper = GeneratedDesignTokens.Light.bg
+        let darkInk = GeneratedDesignTokens.Dark.bg
 
         Group {
             switch mode {

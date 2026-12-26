@@ -59,7 +59,7 @@ struct DeliveryDetailView: View {
     private func detailContent(_ detail: DeliveryOrderDetail) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
-                DSPageHeader(title: localizedString("delivery.pickupDelivery"))
+                DSPageHeader()
 
                 statusHeroCard(detail)
                 orderInfoSection(detail)

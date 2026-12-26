@@ -132,25 +132,27 @@ struct DSLandscape: View {
     }
 
     private func water(width: CGFloat) -> some View {
-        ZStack(alignment: .top) {
-            time.water
-            town(width: width)
-                .scaleEffect(x: 1, y: -1)
-                .compositingGroup()
-                .opacity(0.4)
-            ripples
+        time.water
+            .overlay(alignment: .top) {
+                town(width: width)
+                    .scaleEffect(x: 1, y: -1)
+                    .compositingGroup()
+                    .opacity(0.4)
+            }
+            .overlay { ripples }
             // The reflection dissolves into the page.
-            LinearGradient(
-                stops: [
-                    .init(color: DSColor.background.opacity(0), location: 0.2),
-                    .init(color: DSColor.background, location: 0.94)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-        }
-        .frame(width: width, height: Self.waterHeight, alignment: .top)
-        .clipped()
+            .overlay {
+                LinearGradient(
+                    stops: [
+                        .init(color: DSColor.background.opacity(0), location: 0.2),
+                        .init(color: DSColor.background, location: 0.94)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
+            .frame(width: width, height: Self.waterHeight)
+            .clipped()
     }
 
     private var ripples: some View {

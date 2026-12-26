@@ -7,8 +7,6 @@ struct LostFoundProfileView: View {
     @State private var markTargetID: String?
     @State private var actionMessage: String?
 
-    @ScaledMetric(relativeTo: .title3) private var countSize: CGFloat = 20
-
     var body: some View {
         Group {
             if let errorMessage = viewModel.mySummaryErrorMessage {
@@ -27,7 +25,7 @@ struct LostFoundProfileView: View {
                         DSUnderlineTabs(
                             tabs: LostFoundProfileTab.allCases,
                             selected: $selectedTab,
-                            title: { $0.title }
+                            title: { "\($0.title) \(count(of: $0, in: summary))" }
                         )
 
                         content(summary)
@@ -171,6 +169,14 @@ struct LostFoundProfileView: View {
         }
     }
 
+    private func count(of tab: LostFoundProfileTab, in summary: LostFoundPersonalSummary) -> Int {
+        switch tab {
+        case .lost: return summary.lost.count
+        case .found: return summary.found.count
+        case .didFound: return summary.didFound.count
+        }
+    }
+
     private func profileHeader(_ summary: LostFoundPersonalSummary) -> some View {
         DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 16, spacing: DSSpacing.sm) {
             HStack(alignment: .center, spacing: DSSpacing.sm) {
@@ -187,26 +193,7 @@ struct LostFoundProfileView: View {
                 Spacer(minLength: 0)
             }
 
-            DSHairlineDivider()
-
-            HStack(spacing: DSSpacing.sm) {
-                summaryMetric(title: localizedString("lostFound.tabLost"), count: summary.lost.count, tint: DSColor.kapok)
-                summaryMetric(title: localizedString("lostFound.tabFound"), count: summary.found.count, tint: DSColor.primary)
-                summaryMetric(title: localizedString("lostFound.tabDidFound"), count: summary.didFound.count, tint: DSColor.subtitle)
-            }
         }
-    }
-
-    private func summaryMetric(title: String, count: Int, tint: Color) -> some View {
-        VStack(spacing: 2) {
-            Text("\(count)")
-                .font(DSTypography.keyNumberSerif(countSize))
-                .foregroundStyle(tint)
-            Text(title)
-                .font(.caption)
-                .foregroundStyle(DSColor.subtitle)
-        }
-        .frame(maxWidth: .infinity)
     }
 
     private func items(for summary: LostFoundPersonalSummary) -> [LostFoundItem] {

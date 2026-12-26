@@ -15,14 +15,14 @@ struct HomeHero: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
 
-            HStack(spacing: 14) {
-                Text(HomeViewModel.campusDayDescription(on: date, locale: locale))
-                if let weekText {
-                    Text(weekText)
-                }
+            // Wraps before it reaches the sun.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 14) { dateTexts }
+                VStack(alignment: .leading, spacing: 2) { dateTexts }
             }
             .font(.subheadline)
             .monospacedDigit()
+            .frame(maxWidth: 232, alignment: .leading)
 
             if let week {
                 DSWeekRuler(week: week, weeks: SchedulePresentation.weekCount)
@@ -40,6 +40,14 @@ struct HomeHero: View {
         .accessibilityLabel(accessibilityText)
         .accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier("home.todayHeader")
+    }
+
+    @ViewBuilder
+    private var dateTexts: some View {
+        Text(HomeViewModel.campusDayDescription(on: date, locale: locale))
+        if let weekText {
+            Text(weekText)
+        }
     }
 
     private var weekText: String? {
@@ -65,47 +73,64 @@ struct HomeTodayCourseCard: View {
     @ScaledMetric(relativeTo: .title2) private var courseTitleSize: CGFloat = 25
 
     var body: some View {
-        DSNotchedCard {
-            if showsSkeleton {
-                skeletonContent
-            } else if weekUnknown {
-                // Not a fault: no retry. All weeks are listed on the timetable.
-                statusContent(
-                    title: localizedString("home.weekUnknown.title"),
-                    message: localizedString("home.weekUnknown.message"),
-                    titleAccessibilityIdentifier: "home.todayCourses.weekUnknown"
-                )
-            } else if loadFailed {
+        card
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("home.todayCourses")
+    }
+
+    @ViewBuilder
+    private var card: some View {
+        if showsSkeleton {
+            DSNotchedCard { skeletonContent }
+        } else if loadFailed && !weekUnknown {
+            DSNotchedCard {
                 DSErrorStateView(message: localizedString("schedule.loadFailed"), retryAction: onRetry)
                     .accessibilityIdentifier("home.todayCourses.failed")
-            } else {
-                switch selection {
-                case .next(let course, let startTimeText, let remaining, _):
-                    let eyebrow = startTimeText.map {
-                        String(format: localizedString("home.nextClassWithTime"), $0)
-                    } ?? localizedString("home.nextClassTitle")
-                    courseContent(eyebrow: eyebrow, primaryCourse: course, remaining: remaining)
-                case .fallbackFirst(let course, let remaining):
-                    courseContent(
-                        eyebrow: localizedString("home.firstClassTitle"),
-                        primaryCourse: course,
-                        remaining: remaining
-                    )
-                case .allEnded:
-                    statusContent(
-                        title: localizedString("home.coursesEndedTitle"),
-                        titleAccessibilityIdentifier: "home.todayCourses.ended"
-                    )
-                case .noCourses:
-                    statusContent(
-                        title: localizedString("schedule.noCourses"),
-                        titleAccessibilityIdentifier: "home.todayCourses.empty"
-                    )
-                }
+            }
+        } else {
+            Button(action: onOpenSchedule) {
+                DSNotchedCard { todayContent }
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(DSPressableButtonStyle())
+            .accessibilityIdentifier("home.todayCourses.schedule")
+        }
+    }
+
+    @ViewBuilder
+    private var todayContent: some View {
+        if weekUnknown {
+            // Not a fault: no retry. All weeks are listed on the timetable.
+            statusContent(
+                title: localizedString("home.weekUnknown.title"),
+                message: localizedString("home.weekUnknown.message"),
+                titleAccessibilityIdentifier: "home.todayCourses.weekUnknown"
+            )
+        } else {
+            switch selection {
+            case .next(let course, let startTimeText, let remaining, _):
+                let eyebrow = startTimeText.map {
+                    String(format: localizedString("home.nextClassWithTime"), $0)
+                } ?? localizedString("home.nextClassTitle")
+                courseContent(eyebrow: eyebrow, primaryCourse: course, remaining: remaining)
+            case .fallbackFirst(let course, let remaining):
+                courseContent(
+                    eyebrow: localizedString("home.firstClassTitle"),
+                    primaryCourse: course,
+                    remaining: remaining
+                )
+            case .allEnded:
+                statusContent(
+                    title: localizedString("home.coursesEndedTitle"),
+                    titleAccessibilityIdentifier: "home.todayCourses.ended"
+                )
+            case .noCourses:
+                statusContent(
+                    title: localizedString("schedule.noCourses"),
+                    titleAccessibilityIdentifier: "home.todayCourses.empty"
+                )
             }
         }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("home.todayCourses")
     }
 
     private var skeletonContent: some View {
@@ -128,43 +153,38 @@ struct HomeTodayCourseCard: View {
 
     @ViewBuilder
     private func courseContent(eyebrow: String, primaryCourse: CourseItem, remaining: [CourseItem]) -> some View {
-        Button(action: onOpenSchedule) {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .firstTextBaseline, spacing: DSSpacing.sm) {
-                    Text(eyebrow)
-                        .font(.subheadline.weight(.semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(DSColor.title)
-                    Spacer(minLength: 0)
-                    scheduleLink
-                }
-
-                // A long course name takes the whole line and the room moves below it.
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: DSSpacing.sm) {
-                        courseName(primaryCourse).lineLimit(1)
-                        Spacer(minLength: 0)
-                        roomPlate(for: primaryCourse)
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        courseName(primaryCourse)
-                        roomPlate(for: primaryCourse)
-                    }
-                }
-                .padding(.top, 4)
-
-                Text(courseMetadataLine(for: primaryCourse))
-                    .font(.subheadline)
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: DSSpacing.sm) {
+                Text(eyebrow)
+                    .font(.subheadline.weight(.semibold))
                     .monospacedDigit()
-                    .foregroundStyle(DSColor.subtitle)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .foregroundStyle(DSColor.title)
+                Spacer(minLength: 0)
+                scheduleLink
             }
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
+
+            // A long course name takes the whole line and the room moves below it.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: DSSpacing.sm) {
+                    courseName(primaryCourse).lineLimit(1)
+                    Spacer(minLength: 0)
+                    roomPlate(for: primaryCourse)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    courseName(primaryCourse)
+                    roomPlate(for: primaryCourse)
+                }
+            }
+            .padding(.top, 4)
+
+            Text(courseMetadataLine(for: primaryCourse))
+                .font(.subheadline)
+                .monospacedDigit()
+                .foregroundStyle(DSColor.subtitle)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .buttonStyle(DSPressableButtonStyle())
-        .accessibilityIdentifier("home.todayCourses.schedule")
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
 
         if !remaining.isEmpty {
             DSHairlineDivider(thickness: 1, color: DSColor.divider)
@@ -173,11 +193,7 @@ struct HomeTodayCourseCard: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(Array(remaining.enumerated()), id: \.element.id) { index, course in
-                    Button(action: onOpenSchedule) {
-                        remainingCourseRow(course, showsLabel: index == 0)
-                    }
-                    .buttonStyle(DSPressableButtonStyle())
-                    .accessibilityIdentifier("home.todayCourses.course.\(course.id)")
+                    remainingCourseRow(course, showsLabel: index == 0)
                 }
             }
         }
@@ -247,30 +263,24 @@ struct HomeTodayCourseCard: View {
         message: String? = nil,
         titleAccessibilityIdentifier: String
     ) -> some View {
-        Button(action: onOpenSchedule) {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .firstTextBaseline, spacing: DSSpacing.sm) {
-                    Text(title)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(DSColor.title)
-                        .accessibilityIdentifier(titleAccessibilityIdentifier)
-                    Spacer(minLength: 0)
-                    scheduleLink
-                }
-
-                if let message {
-                    Text(message)
-                        .font(.subheadline)
-                        .foregroundStyle(DSColor.subtitle)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: DSSpacing.sm) {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(DSColor.title)
+                    .accessibilityIdentifier(titleAccessibilityIdentifier)
+                Spacer(minLength: 0)
+                scheduleLink
             }
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
+
+            if let message {
+                Text(message)
+                    .font(.subheadline)
+                    .foregroundStyle(DSColor.subtitle)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
-        .buttonStyle(DSPressableButtonStyle())
-        .accessibilityIdentifier("home.todayCourses.schedule")
+        .multilineTextAlignment(.leading)
     }
 
     private func courseMetadataLine(for course: CourseItem) -> String {

@@ -46,6 +46,7 @@ struct LoginView: View {
                             #endif
                         }
                         .padding(.horizontal, DSSpacing.lg)
+                        .padding(.top, DSSpacing.sm)
                         .padding(.bottom, DSSpacing.xxl)
                         .frame(maxWidth: 440)
                     }

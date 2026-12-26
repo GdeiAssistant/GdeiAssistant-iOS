@@ -28,8 +28,6 @@ struct PrivacySettingsView: View {
 
                         if viewModel.hasLoaded {
                             VStack(alignment: .leading, spacing: DSSpacing.xs) {
-                                DSSectionTitle(title: localizedString("privacy.title", locale: locale.identifier))
-
                                 VStack(spacing: 0) {
                                     toggleRow(localizedString("privacy.faculty"), value: viewModel.settings.facultyOpen) { value in
                                         await viewModel.update { $0.facultyOpen = value }

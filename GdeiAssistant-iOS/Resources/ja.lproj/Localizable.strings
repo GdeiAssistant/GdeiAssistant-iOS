@@ -118,7 +118,6 @@
 
 // MARK: - Charge
 "charge.title" = "キャンパスカードチャージ";
-"charge.subtitle" = "キャンパスカードチャージ";
 "charge.currentBalance" = "現在の残高";
 "charge.cardStatus" = "カード状態";
 "charge.cardNumber" = "カード番号";
@@ -671,7 +670,6 @@
 "delivery.loading" = "配達注文を読み込み中……";
 "delivery.noOrders" = "注文なし";
 "delivery.noOrdersMessage" = "受けられる配達タスクがありません";
-"delivery.hall" = "デリバリーホール";
 "delivery.mine" = "マイページ";
 "delivery.publish" = "投稿";
 "delivery.pickupDelivery" = "荷物受取代行";
@@ -1026,14 +1024,12 @@
 "dataCenter.avgFee" = "平均電気料金";
 "dataCenter.queryResult" = "照会結果";
 "dataCenter.ypLoading" = "イエローページを読み込み中……";
-"dataCenter.department" = "部署";
 "dataCenter.campus" = "キャンパス";
 "dataCenter.address" = "住所";
 "dataCenter.phone" = "電話";
 "dataCenter.mainPhone" = "代表電話";
 "dataCenter.backupPhone" = "予備電話";
 "dataCenter.otherContact" = "その他連絡先";
-"dataCenter.ypDetail" = "詳細";
 "dataCenter.done" = "完了";
 "dataCenter.call" = "電話する";
 "dataCenter.sms" = "SMS送信";
@@ -1639,7 +1635,6 @@
 "schedule.firstOfDay" = "今日の最初の授業";
 
 /* Home & Login */
-"home.greeting.namedOnly" = "%@、%@さん。";
 "home.firstClassTitle" = "本日の最初の授業";
 "home.firstClass.section" = "第%@限";
 "home.remainingCourses" = "その他の授業";

@@ -26,23 +26,22 @@ enum DSRadius {
 
 /// Heavy serif for titles and key numbers, system sans for everything else.
 enum DSTypography {
-    static let title2Serif = heavySerif(.title2)
-    static let title3Serif = heavySerif(.title3)
-    static let headlineSerif = heavySerif(.headline)
-    static let barTitle = heavySerif(.headline)
+    /// Noto Serif SC Black; see Tools/build_display_font.py. Other scripts fall back to the system font.
+    static let displayFontName = "NotoSerifSC-Black"
 
-    /// Serif display font (New York with Songti SC) at a scaled point size.
+    static let title2Serif = Font.custom(displayFontName, size: 22, relativeTo: .title2)
+    static let title3Serif = Font.custom(displayFontName, size: 20, relativeTo: .title3)
+    static let headlineSerif = Font.custom(displayFontName, size: 17, relativeTo: .headline)
+    static let barTitle = headlineSerif
+
+    /// Display font at a point size that the caller has already scaled.
     static func serif(_ size: CGFloat) -> Font {
-        .system(size: size, weight: .black, design: .serif)
+        .custom(displayFontName, fixedSize: size)
     }
 
     /// Equal-width digits for grades, balances, room codes and counts.
     static func keyNumberSerif(_ size: CGFloat) -> Font {
         serif(size).monospacedDigit()
-    }
-
-    private static func heavySerif(_ style: Font.TextStyle) -> Font {
-        .system(style, design: .serif).weight(.black)
     }
 }
 

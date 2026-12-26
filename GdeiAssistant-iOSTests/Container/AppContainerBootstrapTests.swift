@@ -70,27 +70,15 @@ final class AppContainerBootstrapTests: XCTestCase {
         XCTAssertTrue(container.authRepository is MockAuthRepository)
     }
 
-    func testAppearanceEntryLivesInProfileMoreInsteadOfSettings() throws {
-        let profileSource = try sourceFileContents(
-            at: "GdeiAssistant-iOS/Features/Profile/Views/ProfileView.swift"
-        )
-        let settingsSource = try sourceFileContents(
-            at: "GdeiAssistant-iOS/Features/Profile/Views/SettingsView.swift"
-        )
-
-        let componentsSource = try sourceFileContents(
-            at: "GdeiAssistant-iOS/Features/Profile/Views/ProfileComponents.swift"
-        )
-        // The profile menu keeps the appearance entry; ProfileScreen maps it to AppearanceView.
-        XCTAssertTrue(
-            profileSource.contains("accessibilityIdentifier: \"profile.entry.appearance\"")
-                && componentsSource.contains("AppearanceView()"),
-            "Appearance 应该保留在个人中心 More 区域。"
-        )
-        XCTAssertFalse(
-            settingsSource.contains("AppearanceView()"),
-            "Settings 不应再直接暴露 Appearance 入口。"
-        )
+    func testAccountEntriesLiveOnlyInSettings() throws {
+        let profileSource = try sourceFileContents(at: "GdeiAssistant-iOS/Features/Profile/Views/ProfileView.swift")
+        let settingsSource = try sourceFileContents(at: "GdeiAssistant-iOS/Features/Profile/Views/SettingsView.swift")
+        XCTAssertTrue(profileSource.contains("SettingsView(viewModel:"))
+        for entry in SettingsMenuEntry.allCases {
+            XCTAssertTrue(settingsSource.contains("case .\(entry.rawValue):"), entry.rawValue)
+        }
+        XCTAssertFalse(profileSource.contains("logout()"))
+        XCTAssertFalse(profileSource.contains("AppearanceView("))
     }
 
     func testPrivacyEntriesAreGroupedAndSocialStatsStayInProfileHeader() throws {
@@ -100,8 +88,8 @@ final class AppContainerBootstrapTests: XCTestCase {
         XCTAssertFalse(profileSource.contains("SocialBlockListView("))
         XCTAssertEqual(privacySource.components(separatedBy: "DirectMessagePrivacyView(").count - 1, 1)
         XCTAssertEqual(privacySource.components(separatedBy: "SocialBlockListView(").count - 1, 1)
-        let menu = try XCTUnwrap(profileSource.range(of: "private func profileMenuLink"))
-        XCTAssertTrue(profileSource[menu.lowerBound...].contains(".contentShape(Rectangle())"), "The menu row must make its Spacer tappable")
+        let menu = try XCTUnwrap(profileSource.range(of: "private func editableRow"))
+        XCTAssertTrue(profileSource[menu.lowerBound...].contains(".contentShape(Rectangle())"), "The profile row must make its Spacer tappable")
         // Social stats sit inside the profile header block, after the identity fields.
         let fields = try XCTUnwrap(profileSource.range(of: "profileFields(profile)"))
         let stats = try XCTUnwrap(profileSource.range(of: "SocialProfileStatsRow("))

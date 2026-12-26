@@ -84,12 +84,9 @@ struct CampusCredentialView: View {
 
     private var statusSection: some View {
         VStack(alignment: .leading, spacing: DSSpacing.xs) {
-            HStack(spacing: DSSpacing.xs) {
-                DSSectionTitle(title: localizedString("campusCredential.title"))
-                if viewModel.isLoading {
-                    ProgressView()
-                        .controlSize(.mini)
-                }
+            if viewModel.isLoading {
+                ProgressView()
+                    .controlSize(.mini)
             }
 
             DSFlatCard(horizontalPadding: 16, verticalPadding: 6, spacing: 0) {

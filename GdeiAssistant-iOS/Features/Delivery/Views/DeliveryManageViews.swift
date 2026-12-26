@@ -92,11 +92,17 @@ struct PublishDeliveryView: View {
 }
 
 struct MyDeliveryView: View {
-    @ObservedObject var viewModel: DeliveryViewModel
+    @StateObject private var viewModel: DeliveryViewModel
     @State private var selectedTab: DeliveryMineTab = .published
     @State private var statusFilter: DeliveryMineStatusFilter = .all
 
-    @ScaledMetric(relativeTo: .title2) private var countSize: CGFloat = 24
+    init(viewModel: @autoclosure @escaping () -> DeliveryViewModel) {
+        _viewModel = StateObject(wrappedValue: viewModel())
+    }
+
+    private func count(for tab: DeliveryMineTab) -> Int {
+        tab == .published ? viewModel.mine.published.count : viewModel.mine.accepted.count
+    }
 
     private var currentOrders: [DeliveryOrder] {
         let base: [DeliveryOrder]
@@ -114,12 +120,10 @@ struct MyDeliveryView: View {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
                 DSPageHeader()
 
-                summaryCard
-
                 DSUnderlineTabs(
                     tabs: DeliveryMineTab.allCases,
                     selected: $selectedTab,
-                    title: { $0.title }
+                    title: { "\($0.title) \(count(for: $0))" }
                 )
 
                 statusFilterChips
@@ -161,40 +165,6 @@ struct MyDeliveryView: View {
         .task {
             await viewModel.refreshMine()
         }
-    }
-
-    private var summaryCard: some View {
-        DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 14) {
-            HStack(spacing: DSSpacing.md) {
-                summaryMetric(
-                    title: localizedString("delivery.publishedTab"),
-                    value: viewModel.mine.published.count,
-                    tint: DSColor.primary
-                )
-
-                Rectangle()
-                    .fill(DSColor.divider)
-                    .frame(width: 1, height: 34)
-
-                summaryMetric(
-                    title: localizedString("delivery.acceptedTab"),
-                    value: viewModel.mine.accepted.count,
-                    tint: DSColor.title
-                )
-            }
-        }
-    }
-
-    private func summaryMetric(title: String, value: Int, tint: Color) -> some View {
-        VStack(spacing: 4) {
-            Text("\(value)")
-                .font(DSTypography.keyNumberSerif(countSize))
-                .foregroundStyle(tint)
-            Text(title)
-                .font(.caption)
-                .foregroundStyle(DSColor.subtitle)
-        }
-        .frame(maxWidth: .infinity)
     }
 
     private var statusFilterChips: some View {

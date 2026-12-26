@@ -3,22 +3,10 @@ import SwiftUI
 struct DeliveryView: View {
     @StateObject private var viewModel: DeliveryViewModel
     @EnvironmentObject private var container: AppContainer
-    @State private var selectedTab: DeliveryHallTab = .hall
     @State private var isPublishPresented = false
 
     init(viewModel: DeliveryViewModel) {
         _viewModel = StateObject(wrappedValue: viewModel)
-    }
-
-    private var visibleOrders: [DeliveryOrder] {
-        switch selectedTab {
-        case .hall:
-            return viewModel.orders
-        case .published:
-            return viewModel.mine.published
-        case .accepted:
-            return viewModel.mine.accepted
-        }
     }
 
     var body: some View {
@@ -45,13 +33,7 @@ struct DeliveryView: View {
             )
         }
         .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Button(localizedString("delivery.publish")) {
-                    isPublishPresented = true
-                }
-                .foregroundStyle(DSColor.primary)
-                .accessibilityIdentifier("delivery.toolbar.publishButton")
-
+            ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink(localizedString("delivery.mine")) {
                     MyDeliveryView(viewModel: viewModel)
                 }
@@ -61,11 +43,6 @@ struct DeliveryView: View {
         .task {
             await viewModel.loadIfNeeded()
         }
-        .onChange(of: selectedTab) { _, newTab in
-            if newTab != .hall {
-                Task { await viewModel.refreshMine() }
-            }
-        }
     }
 
     private var content: some View {
@@ -73,12 +50,6 @@ struct DeliveryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSSpacing.md) {
                     DSPageHeader()
-
-                    DSUnderlineTabs(
-                        tabs: DeliveryHallTab.allCases,
-                        selected: $selectedTab,
-                        title: { $0.title }
-                    )
 
                     if let actionMessage = viewModel.actionMessage {
                         DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.control) {
@@ -104,19 +75,19 @@ struct DeliveryView: View {
 
     @ViewBuilder
     private var ordersList: some View {
-        if visibleOrders.isEmpty {
+        if viewModel.orders.isEmpty {
             DSEmptyStateView(
-                title: emptyTitle,
-                message: emptyMessage
+                title: localizedString("delivery.noOrders"),
+                message: localizedString("delivery.noOrdersMessage")
             )
             .frame(maxWidth: .infinity, minHeight: 200)
         } else {
-            DSHairlineList(visibleOrders, showsBottomDivider: true) { order in
+            DSHairlineList(viewModel.orders, showsBottomDivider: true) { order in
                 NavigationLink {
                     DeliveryDetailView(
                         viewModel: viewModel,
                         orderID: order.orderID,
-                        dismissAfterMutation: selectedTab != .hall
+                        dismissAfterMutation: false
                     )
                 } label: {
                     DeliveryOrderRow(order: order)
@@ -132,28 +103,6 @@ struct DeliveryView: View {
             accessibilityIdentifier: "delivery.publishButton"
         ) {
             isPublishPresented = true
-        }
-    }
-
-    private var emptyTitle: String {
-        switch selectedTab {
-        case .hall:
-            return localizedString("delivery.noOrders")
-        case .published:
-            return localizedString("delivery.noPublishedOrders")
-        case .accepted:
-            return localizedString("delivery.noAcceptedOrders")
-        }
-    }
-
-    private var emptyMessage: String {
-        switch selectedTab {
-        case .hall:
-            return localizedString("delivery.noOrdersMessage")
-        case .published:
-            return localizedString("delivery.emptyPublished")
-        case .accepted:
-            return localizedString("delivery.emptyAccepted")
         }
     }
 }

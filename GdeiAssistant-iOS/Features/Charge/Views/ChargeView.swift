@@ -28,7 +28,7 @@ struct ChargeView: View {
     private var chargeForm: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
-                DSPageHeader(title: localizedString("charge.subtitle"))
+                DSPageHeader()
 
                 overviewCard
 

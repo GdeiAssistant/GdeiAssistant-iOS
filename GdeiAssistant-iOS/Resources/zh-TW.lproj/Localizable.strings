@@ -118,7 +118,6 @@
 
 // MARK: - Charge
 "charge.title" = "校園卡儲值";
-"charge.subtitle" = "校園卡儲值";
 "charge.currentBalance" = "目前餘額";
 "charge.cardStatus" = "卡片狀態";
 "charge.cardNumber" = "卡號";
@@ -671,7 +670,6 @@
 "delivery.loading" = "正在載入跑腿訂單……";
 "delivery.noOrders" = "暫無訂單";
 "delivery.noOrdersMessage" = "暫時沒有可接的跑腿任務";
-"delivery.hall" = "跑腿大廳";
 "delivery.mine" = "我的";
 "delivery.publish" = "發佈";
 "delivery.pickupDelivery" = "代取快遞";
@@ -1026,14 +1024,12 @@
 "dataCenter.avgFee" = "平均電費";
 "dataCenter.queryResult" = "查詢結果";
 "dataCenter.ypLoading" = "正在載入校園黃頁……";
-"dataCenter.department" = "部門單位";
 "dataCenter.campus" = "校區";
 "dataCenter.address" = "地址";
 "dataCenter.phone" = "電話";
 "dataCenter.mainPhone" = "主要電話";
 "dataCenter.backupPhone" = "備用電話";
 "dataCenter.otherContact" = "其他聯繫方式";
-"dataCenter.ypDetail" = "黃頁詳情";
 "dataCenter.done" = "完成";
 "dataCenter.call" = "打電話";
 "dataCenter.sms" = "發短訊";
@@ -1639,7 +1635,6 @@
 "schedule.firstOfDay" = "今天第一節";
 
 /* Home & Login */
-"home.greeting.namedOnly" = "%@，%@。";
 "home.firstClassTitle" = "今日第一節";
 "home.firstClass.section" = "第 %@ 節";
 "home.remainingCourses" = "其餘課程";

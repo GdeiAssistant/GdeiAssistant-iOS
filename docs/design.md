@@ -13,7 +13,7 @@
 ## 颜色、字体与形状
 
 - 颜色来自 `GeneratedDesignTokens.swift`，不手改；界面只使用 `DSColor` 的语义角色。
-- 标题、金额、成绩等重点数字使用系统衬线字体的最粗字重（`DSTypography`），正文与用户发布的内容使用系统字体。所有字号随动态字体缩放。
+- 标题、金额、成绩等重点数字使用随应用打包的思源宋体（`DSTypography`），正文与用户发布的内容使用系统字体。所有字号随动态字体缩放。
 - 控件圆角 6pt，卡片圆角 8pt；首页课程卡四角内凹。只有头像、圆点和发布按钮是圆形。
 - 列表用细线分隔，不套卡片；状态用文字和颜色表示，不加底色标签。
 
@@ -37,6 +37,12 @@
 
 ```bash
 python3 Tools/import_scenery.py ../GdeiAssistant/frontend/src/assets/scenery
+```
+
+标题字体覆盖常用汉字和界面文案里的全部字符；新文案带来新字时重新生成（需要 `fonttools`），缺字由系统字体补上：
+
+```bash
+python3 Tools/build_display_font.py <NotoSerifSC[wght].ttf>
 ```
 
 颜色变更时在主仓库运行 `node design/generate-tokens.mjs`，再复制 `design/generated/GeneratedDesignTokens.swift`。

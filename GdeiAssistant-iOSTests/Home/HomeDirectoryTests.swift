@@ -115,8 +115,6 @@ final class HomeDirectoryTests: XCTestCase {
     }
 
     func testDeliveryOrderFiltersMatchExpectedStates() {
-        XCTAssertEqual(DeliveryHallTab.allCases, [.hall, .published, .accepted])
-
         XCTAssertTrue(DeliveryMineStatusFilter.all.matches(.pending))
         XCTAssertTrue(DeliveryMineStatusFilter.all.matches(.delivering))
         XCTAssertTrue(DeliveryMineStatusFilter.all.matches(.completed))

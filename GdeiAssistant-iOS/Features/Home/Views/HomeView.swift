@@ -134,7 +134,8 @@ struct HomeView: View {
     private func checklistDestination(for route: HomeChecklistRoute) -> some View {
         switch route {
         case .delivery:
-            destinationView(for: .delivery)
+            // The count covers the reader's own errands, so open those rather than the hall.
+            MyDeliveryView(viewModel: container.makeDeliveryViewModel())
         case .interaction:
             InteractionMessagesListView(
                 viewModel: messagesViewModel.makeInteractionListViewModel(using: container.makeInteractionMessageListViewModel)

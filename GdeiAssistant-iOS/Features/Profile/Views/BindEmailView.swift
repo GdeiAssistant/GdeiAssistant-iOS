@@ -24,8 +24,6 @@ struct BindEmailView: View {
                 }
 
                 VStack(alignment: .leading, spacing: DSSpacing.md) {
-                    DSSectionTitle(title: localizedString("bindEmail.email"))
-
                     DSFieldBlock(label: localizedString("bindEmail.email")) {
                         TextField(localizedString("bindEmail.emailPlaceholder"), text: $viewModel.email)
                             .keyboardType(.emailAddress)

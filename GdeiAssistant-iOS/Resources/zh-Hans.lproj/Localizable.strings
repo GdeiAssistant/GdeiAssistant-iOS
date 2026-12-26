@@ -118,7 +118,6 @@
 
 // MARK: - Charge
 "charge.title" = "校园卡充值";
-"charge.subtitle" = "校园卡充值";
 "charge.currentBalance" = "当前余额";
 "charge.cardStatus" = "卡状态";
 "charge.cardNumber" = "卡号";
@@ -671,7 +670,6 @@
 "delivery.loading" = "正在加载跑腿订单……";
 "delivery.noOrders" = "暂无订单";
 "delivery.noOrdersMessage" = "暂时没有可接的跑腿任务";
-"delivery.hall" = "跑腿大厅";
 "delivery.mine" = "我的";
 "delivery.publish" = "发布";
 "delivery.pickupDelivery" = "代取快递";
@@ -1026,14 +1024,12 @@
 "dataCenter.avgFee" = "平均电费";
 "dataCenter.queryResult" = "查询结果";
 "dataCenter.ypLoading" = "正在加载校园黄页……";
-"dataCenter.department" = "部门单位";
 "dataCenter.campus" = "校区";
 "dataCenter.address" = "地址";
 "dataCenter.phone" = "电话";
 "dataCenter.mainPhone" = "主要电话";
 "dataCenter.backupPhone" = "备用电话";
 "dataCenter.otherContact" = "其他联系方式";
-"dataCenter.ypDetail" = "黄页详情";
 "dataCenter.done" = "完成";
 "dataCenter.call" = "打电话";
 "dataCenter.sms" = "发短信";
@@ -1639,7 +1635,6 @@
 "schedule.firstOfDay" = "今天第一节";
 
 /* Home & Login */
-"home.greeting.namedOnly" = "%@，%@。";
 "home.firstClassTitle" = "今日第一节";
 "home.firstClass.section" = "第 %@ 节";
 "home.remainingCourses" = "其余课程";

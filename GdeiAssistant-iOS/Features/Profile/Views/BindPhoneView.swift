@@ -41,8 +41,6 @@ struct BindPhoneView: View {
                 }
 
                 VStack(alignment: .leading, spacing: DSSpacing.md) {
-                    DSSectionTitle(title: localizedString("bindPhone.phone"))
-
                     DSFieldBlock(label: localizedString("bindPhone.intlCode")) {
                         Button {
                             showAreaCodePicker = true

@@ -75,12 +75,6 @@ enum DSColor {
             : UIColor(GeneratedDesignTokens.Light.kapok)
     })
 
-    static let kapokInk = Color(UIColor { trait in
-        trait.userInterfaceStyle == .dark
-            ? UIColor(GeneratedDesignTokens.Dark.kapokInk)
-            : UIColor(GeneratedDesignTokens.Light.kapokInk)
-    })
-
     static let background = Color(UIColor { trait in
         trait.userInterfaceStyle == .dark
             ? UIColor(GeneratedDesignTokens.Dark.bg)
@@ -91,12 +85,6 @@ enum DSColor {
         trait.userInterfaceStyle == .dark
             ? UIColor(GeneratedDesignTokens.Dark.surface)
             : UIColor(GeneratedDesignTokens.Light.surface)
-    })
-
-    static let surfaceSubtle = Color(UIColor { trait in
-        trait.userInterfaceStyle == .dark
-            ? UIColor(GeneratedDesignTokens.Dark.surfaceSunken)
-            : UIColor(GeneratedDesignTokens.Light.surfaceSunken)
     })
 
     static let surfaceRaised = Color(UIColor { trait in

@@ -170,7 +170,7 @@ private struct YellowPageEntryDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DSSpacing.md) {
-                DSPageHeader(title: entry.section)
+                DSPageHeader()
 
                 if let copiedMessage {
                     DSFlatCard(horizontalPadding: DSSpacing.md, verticalPadding: 10, cornerRadius: DSRadius.control) {
@@ -181,7 +181,6 @@ private struct YellowPageEntryDetailView: View {
                 }
 
                 VStack(spacing: 0) {
-                    infoRow(localizedString("dataCenter.department"), entry.section)
                     if !entry.campus.isEmpty {
                         infoRow(localizedString("dataCenter.campus"), entry.campus)
                     }
@@ -230,7 +229,7 @@ private struct YellowPageEntryDetailView: View {
             .padding(.horizontal, DSSpacing.lg)
             .padding(.vertical, DSSpacing.sm)
         }
-        .dsPage(title: localizedString("dataCenter.ypDetail"), scene: .messages)
+        .dsPage(title: entry.section, scene: .messages)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(localizedString("dataCenter.done")) { dismiss() }
