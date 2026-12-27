@@ -336,7 +336,7 @@ struct LocalizedProfileCatalog {
             "lostfound.notice_found": "失物招领"
         ],
         "zh-HK": [
-            "unselected": "未選擇",
+            "unselected": "未揀",
             "faculty.education": "教育學院",
             "faculty.politics_law": "政法系",
             "faculty.chinese": "中文系",
