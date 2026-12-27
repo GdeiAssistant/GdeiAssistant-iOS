@@ -12,6 +12,8 @@ ENTRY = re.compile(r'^\s*("(?:[^"\\]|\\.)*")\s*=\s*("(?:[^"\\]|\\.)*")\s*;\s*$')
 FORMAT = re.compile(r'%(?:\d+\$)?[-+ #0]*(?:\d+|\*)?(?:\.(?:\d+|\*))?(?:hh|ll|[hlLzjtq])?[@diuoxXfFeEgGaAcCsSp%]')
 REFERENCE = re.compile(r'(?:localizedString|NSLocalizedString|LocalizedStringKey)\(\s*"([^"\\]+)"')
 UI_LITERAL = re.compile(r'(?:Text|Button|Label|Toggle|TextField|SecureField|Section|navigationTitle|accessibilityLabel)\(\s*"([^"\\]+)"')
+# Written Mandarin that must not appear in the Cantonese (zh-HK) table.
+MANDARIN = re.compile(r"[这這们們没沒您爲啓賬]|(?<!目)的|正在|暫無|無法|不能|稍[後候]|選擇(?!性)")
 errors = []
 
 
@@ -60,6 +62,7 @@ for path in (ROOT / "GdeiAssistant-iOS").rglob("*.swift"):
 missing_refs = sorted(refs - baseline.keys())
 errors.extend(f"missing literal localization key: {key}" for key in missing_refs)
 errors.extend(f"hardcoded UI literal: {value}" for value in hardcoded)
+errors.extend(f"zh-HK: not Cantonese {key}" for key, value in sorted(tables["zh-HK"].items()) if MANDARIN.search(value))
 report = {}
 for locale, values in tables.items():
     missing = baseline.keys() - values.keys()
