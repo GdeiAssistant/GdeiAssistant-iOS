@@ -1832,3 +1832,8 @@
 "report.submit" = "送出檢舉";
 "report.success" = "已收到檢舉，我們會盡快處理";
 "report.failed" = "檢舉未送出，請稍後再試";
+
+"translation.machine" = "機器翻譯，僅供參考";
+"translation.showOriginal" = "查看原文";
+"translation.original" = "目前顯示原文";
+"translation.showTranslation" = "查看譯文";

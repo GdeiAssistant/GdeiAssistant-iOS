@@ -30,7 +30,9 @@ struct MessagesView: View {
                 chatRefreshToken += 1
                 await viewModel.refresh()
             }
-            .dsPage(title: localizedString("messages.title", locale: locale.identifier), scene: .messages)
+            .dsPage(title: localizedString("messages.title", locale: locale.identifier), scene: .messages) {
+                await viewModel.refresh()
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink {

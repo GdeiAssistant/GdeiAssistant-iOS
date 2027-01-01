@@ -37,7 +37,9 @@ struct DatingDetailView: View {
                 }
             }
         }
-        .dsPage(title: localizedString("dating.detailTitle"), scene: .dating)
+        .dsPage(title: localizedString("dating.detailTitle"), scene: .dating) {
+            await loadDetail()
+        }
         .reportable(.dating, targetID: profileID)
         .sheet(item: $previewImageItem) { imageItem in
             DSRemoteImagePreviewSheet(urlString: imageItem.urlString)

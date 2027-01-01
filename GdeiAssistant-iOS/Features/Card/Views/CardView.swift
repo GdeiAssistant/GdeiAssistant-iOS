@@ -36,7 +36,9 @@ struct CardView: View {
                 }
             }
         }
-        .dsPage(title: localizedString("card.title"), scene: .plain)
+        .dsPage(title: localizedString("card.title"), scene: .plain) {
+            await viewModel.loadDashboard()
+        }
         .task {
             await viewModel.loadIfNeeded()
         }

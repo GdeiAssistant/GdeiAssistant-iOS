@@ -57,7 +57,9 @@ struct AnnouncementDetailView: View {
             .frame(maxWidth: 720, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
-        .dsPage(title: navigationTitleText, scene: .messages)
+        .dsPage(title: navigationTitleText, scene: .messages) {
+            await loadDetail(force: true)
+        }
         .task {
             await loadDetail(force: false)
         }

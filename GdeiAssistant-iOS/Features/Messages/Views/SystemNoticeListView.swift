@@ -56,7 +56,9 @@ struct SystemNoticeListView: View {
         .refreshable {
             await viewModel.refresh()
         }
-        .dsPage(title: localizedString("messages.systemNoticeSection"), scene: .messages)
+        .dsPage(title: localizedString("messages.systemNoticeSection"), scene: .messages) {
+            await viewModel.refresh()
+        }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 if viewModel.unreadCount > 0 {

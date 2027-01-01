@@ -47,7 +47,9 @@ struct SecretDetailView: View {
                 detailContent(detail)
             }
         }
-        .dsPage(title: localizedString("secret.anonymousDetail"), scene: .secret)
+        .dsPage(title: localizedString("secret.anonymousDetail"), scene: .secret) {
+            await loadDetail()
+        }
         .reportable(.secret, targetID: postID)
         .task {
             await loadDetail()

@@ -42,7 +42,9 @@ struct ScheduleView: View {
                 }
             }
         }
-        .dsPage(title: localizedString("schedule.title"), scene: .timetable)
+        .dsPage(title: localizedString("schedule.title"), scene: .timetable) {
+            await viewModel.loadSchedule()
+        }
         .toolbar {
             if isCompact {
                 ToolbarItem(placement: .topBarTrailing) {

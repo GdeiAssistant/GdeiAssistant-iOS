@@ -68,6 +68,7 @@ private struct DSBarTitle: View {
 
 private struct DSPageModifier: ViewModifier {
     let info: DSPageInfo
+    let reload: (() async -> Void)?
     @State private var chrome = DSPageChrome()
 
     func body(content: Content) -> some View {
@@ -77,6 +78,13 @@ private struct DSPageModifier: ViewModifier {
             } action: { top in
                 chrome.barBottom = top
             }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                DSTranslationNotice()
+                    .padding(.horizontal, DSSpacing.lg)
+                    .frame(maxWidth: .infinity)
+                    .background(info.scene.sky)
+            }
+            .pageTranslation(reload: reload)
             .environment(chrome)
             .environment(\.dsPageInfo, info)
             .background(DSColor.background.ignoresSafeArea())
@@ -95,8 +103,9 @@ private struct DSPageModifier: ViewModifier {
 extension View {
     /// Page chrome: one title, one landmark, and a navigation bar in the colour of the sky.
     /// The bar shows the title only while no `DSPageHeader` shows it.
-    func dsPage(title: String, scene: DSPageScene) -> some View {
-        modifier(DSPageModifier(info: DSPageInfo(title: title, scene: scene)))
+    /// Pages with texts that the server translates pass `reload`, see `pageTranslation(reload:)`.
+    func dsPage(title: String, scene: DSPageScene, reload: (() async -> Void)? = nil) -> some View {
+        modifier(DSPageModifier(info: DSPageInfo(title: title, scene: scene), reload: reload))
     }
 }
 

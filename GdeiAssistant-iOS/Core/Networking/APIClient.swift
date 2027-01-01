@@ -124,7 +124,13 @@ final class APIClient {
         _ request: APIRequest,
         responseType: T.Type
     ) async throws -> T {
-        let urlRequest = try requestBuilder.build(from: request)
+        let page = PageTranslation.current
+        let viewNumber = page?.viewNumber ?? 0
+        var urlRequest = try requestBuilder.build(from: request)
+        if page?.showsOriginal == true, Self.readsContent(request) {
+            // The server sends texts untranslated to Simplified Chinese readers.
+            urlRequest.setValue(AppLanguage.simplifiedChinese.rawValue, forHTTPHeaderField: "Accept-Language")
+        }
         let scoped = request.requiresAuth && isOtherSchool()
         let requestId = urlRequest.value(forHTTPHeaderField: "X-Request-ID") ?? "?"
         let method = urlRequest.httpMethod ?? "?"
@@ -144,6 +150,10 @@ final class APIClient {
 
         guard let httpResponse = response as? HTTPURLResponse else {
             throw NetworkError.invalidResponse
+        }
+
+        if httpResponse.value(forHTTPHeaderField: "X-Machine-Translated") == "true" {
+            page?.noteTranslated(viewNumber: viewNumber)
         }
 
         let elapsed = Int(Date().timeIntervalSince(start) * 1000)
@@ -230,6 +240,11 @@ final class APIClient {
         }
 
         throw NetworkError.noData
+    }
+
+    /// Writes keep the messages of their answer in the user's language; the card query is a POST that only reads.
+    private static func readsContent(_ request: APIRequest) -> Bool {
+        request.method == .get || request.path == "/card/query"
     }
 
     private static func emptyPayload<T>(as responseType: T.Type) -> T? {

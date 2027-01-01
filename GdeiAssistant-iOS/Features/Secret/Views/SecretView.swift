@@ -40,7 +40,9 @@ struct SecretView: View {
                 isPublishPresented = true
             }
         }
-        .dsPage(title: localizedString("secret.title"), scene: .secret)
+        .dsPage(title: localizedString("secret.title"), scene: .secret) {
+            await viewModel.refresh()
+        }
         .navigationDestination(isPresented: $isPublishPresented) {
             PublishSecretView(
                 listViewModel: viewModel,

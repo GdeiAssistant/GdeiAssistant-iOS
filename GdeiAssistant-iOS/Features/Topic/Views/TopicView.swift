@@ -42,7 +42,9 @@ struct TopicView: View {
                 isPublishPresented = true
             }
         }
-        .dsPage(title: localizedString("topic.title"), scene: .topic)
+        .dsPage(title: localizedString("topic.title"), scene: .topic) {
+            await viewModel.refresh()
+        }
         .navigationDestination(isPresented: $isPublishPresented) {
             PublishTopicView(
                 viewModel: container.makePublishTopicViewModel(),

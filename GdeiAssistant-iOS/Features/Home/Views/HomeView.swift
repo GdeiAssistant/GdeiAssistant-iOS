@@ -51,6 +51,7 @@ struct HomeView: View {
                 .navigationDestination(item: $selectedChecklistRoute) { route in
                     checklistDestination(for: route)
                 }
+                .pageTranslation(reload: viewModel.refresh)
                 .onAppear {
                     viewModel.handleAppear()
                 }
@@ -91,6 +92,8 @@ struct HomeView: View {
 
                     VStack(alignment: .leading, spacing: DSSpacing.xl) {
                         todayCard
+
+                        DSTranslationNotice()
 
                         if viewModel.isChecklistLoading || !viewModel.checklistItems.isEmpty {
                             HomeChecklistSection(

@@ -1832,3 +1832,8 @@
 "report.submit" = "通報する";
 "report.success" = "通報を受け付けました。順次確認します。";
 "report.failed" = "通報を送信できませんでした。しばらくしてからお試しください";
+
+"translation.machine" = "機械翻訳（参考用）";
+"translation.showOriginal" = "原文を表示";
+"translation.original" = "原文を表示しています";
+"translation.showTranslation" = "翻訳を表示";

@@ -71,7 +71,9 @@ struct NewsDetailView: View {
             .frame(maxWidth: 720, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
-        .dsPage(title: displayedSourceTitle, scene: .messages)
+        .dsPage(title: displayedSourceTitle, scene: .messages) {
+            await loadDetail(force: true)
+        }
         .task {
             await loadDetail(force: false)
         }

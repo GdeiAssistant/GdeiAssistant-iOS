@@ -43,7 +43,9 @@ struct LostFoundView: View {
 
             publishFloatingButton
         }
-        .dsPage(title: localizedString("lostFound.title"), scene: .lostFound)
+        .dsPage(title: localizedString("lostFound.title"), scene: .lostFound) {
+            await viewModel.refresh()
+        }
         .navigationDestination(isPresented: $isPublishPresented) {
             PublishLostFoundView(
                 listViewModel: viewModel,

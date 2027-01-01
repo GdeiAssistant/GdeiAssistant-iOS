@@ -48,7 +48,9 @@ struct DatingView: View {
                 }
             }
         }
-        .dsPage(title: localizedString("dating.title"), scene: .dating)
+        .dsPage(title: localizedString("dating.title"), scene: .dating) {
+            await viewModel.refresh()
+        }
         .navigationDestination(isPresented: $isPublishPresented) {
             PublishDatingView(
                 listViewModel: viewModel,
