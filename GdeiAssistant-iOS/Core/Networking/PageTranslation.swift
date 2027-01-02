@@ -20,6 +20,7 @@ final class PageTranslation {
     /// Requests that answered with translated texts.
     @ObservationIgnored private var translatedPaths: Set<String> = []
     @ObservationIgnored private var reloadFailed = false
+    @ObservationIgnored private var reloadBroughtTexts = false
     @ObservationIgnored private var language: String?
     @ObservationIgnored private var reload: (() async -> Void)?
 
@@ -58,9 +59,9 @@ final class PageTranslation {
         translatedPaths.insert(path)
     }
 
-    func noteFailed(viewNumber: Int, path: String) {
+    func noteAnswer(viewNumber: Int, path: String, succeeded: Bool) {
         guard viewNumber == self.viewNumber, translatedPaths.contains(path) else { return }
-        reloadFailed = true
+        if succeeded { reloadBroughtTexts = true } else { reloadFailed = true }
     }
 
     private func startReload(isSwitch: Bool = false) {
@@ -69,6 +70,7 @@ final class PageTranslation {
         let number = viewNumber
         isReloading = true
         reloadFailed = false
+        reloadBroughtTexts = false
         Task {
             await Reload.$page.withValue(self) {
                 await reload()
@@ -76,8 +78,8 @@ final class PageTranslation {
             // A later reload has its own end.
             guard number == viewNumber else { return }
             isReloading = false
-            // After a failure the page still shows its earlier texts.
-            if isSwitch, reloadFailed { showsOriginal.toggle() }
+            // If nothing new came, the page still shows its earlier texts.
+            if isSwitch, reloadFailed, !reloadBroughtTexts { showsOriginal.toggle() }
         }
     }
 }

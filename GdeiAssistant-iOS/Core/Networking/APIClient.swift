@@ -127,10 +127,12 @@ final class APIClient {
         let page = PageTranslation.current
         let viewNumber = page?.viewNumber ?? 0
         do {
-            return try await perform(request, responseType: responseType, page: page, viewNumber: viewNumber)
+            let value = try await perform(request, responseType: responseType, page: page, viewNumber: viewNumber)
+            page?.noteAnswer(viewNumber: viewNumber, path: request.path, succeeded: true)
+            return value
         } catch {
             // A newer load of the same page cancels the earlier one; that is not a failure.
-            if !Task.isCancelled { page?.noteFailed(viewNumber: viewNumber, path: request.path) }
+            if !Task.isCancelled { page?.noteAnswer(viewNumber: viewNumber, path: request.path, succeeded: false) }
             throw error
         }
     }

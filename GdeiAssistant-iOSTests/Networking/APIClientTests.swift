@@ -400,6 +400,33 @@ final class APIClientTests: XCTestCase {
         page.disappeared()
     }
 
+    func testSwitchStaysWhenOnlyOneOfSeveralSourcesFails() async throws {
+        let page = PageTranslation()
+        _ = recordLanguages(translated: true)
+        page.appeared(language: "en") { [client] in
+            let _: Title? = try? await client?.get("/information/news/1")
+            let _: Title? = try? await client?.get("/information/news/2")
+        }
+        let _: Title = try await client.get("/information/news/1")
+        let _: Title = try await client.get("/information/news/2")
+
+        MockURLProtocol.handler = { request in
+            let failed = request.url!.path.hasSuffix("/2")
+            let response = HTTPURLResponse(
+                url: request.url!,
+                statusCode: failed ? 500 : 200,
+                httpVersion: nil,
+                headerFields: [:]
+            )!
+            return (response, Data(#"{"success":true,"code":200,"message":"","data":{"title":"x"}}"#.utf8))
+        }
+        page.toggleOriginal()
+        while page.isReloading { await Task.yield() }
+
+        XCTAssertTrue(page.showsOriginal)
+        page.disappeared()
+    }
+
     func testReloadKeepsItsLanguageWhenTheReaderLeaves() async {
         let news = PageTranslation()
         let settings = PageTranslation()
