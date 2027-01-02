@@ -43,7 +43,9 @@ struct MarketplaceView: View {
 
             publishFloatingButton
         }
-        .dsPage(title: AppDestination.marketplace.title, scene: .marketplace)
+        .dsPage(title: AppDestination.marketplace.title, scene: .marketplace) {
+            await viewModel.refresh()
+        }
         .navigationDestination(isPresented: $isPublishPresented) {
             PublishMarketplaceView(
                 listViewModel: viewModel,

@@ -45,7 +45,9 @@ struct PhotographView: View {
                 isPublishPresented = true
             }
         }
-        .dsPage(title: localizedString("photograph.title"), scene: .photograph)
+        .dsPage(title: localizedString("photograph.title"), scene: .photograph) {
+            await viewModel.refresh()
+        }
         .navigationDestination(isPresented: $isPublishPresented) {
             PublishPhotographView(
                 viewModel: container.makePublishPhotographViewModel(),

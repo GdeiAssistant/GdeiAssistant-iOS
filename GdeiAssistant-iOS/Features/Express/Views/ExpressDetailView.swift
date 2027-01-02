@@ -36,7 +36,9 @@ struct ExpressDetailView: View {
                 detailContent(detail)
             }
         }
-        .dsPage(title: localizedString("express.detail.title"), scene: .express)
+        .dsPage(title: localizedString("express.detail.title"), scene: .express) {
+            await model.load()
+        }
         .reportable(.express, targetID: model.postID)
         .task {
             await model.load()

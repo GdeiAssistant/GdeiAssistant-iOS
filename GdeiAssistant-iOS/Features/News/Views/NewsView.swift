@@ -54,7 +54,9 @@ struct NewsView: View {
         .refreshable {
             await viewModel.refresh()
         }
-        .dsPage(title: localizedString("news.title"), scene: .messages)
+        .dsPage(title: localizedString("news.title"), scene: .messages) {
+            await viewModel.refresh()
+        }
         .task {
             await viewModel.loadIfNeeded()
         }

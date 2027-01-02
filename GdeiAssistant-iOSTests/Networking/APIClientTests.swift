@@ -324,6 +324,77 @@ final class APIClientTests: XCTestCase {
         }
     }
 
+    // MARK: - Machine translation
+
+    private struct Title: Codable { let title: String }
+
+    /// Answers with one title and records the language that each request asked for.
+    private func recordLanguages(translated: Bool) -> () -> [String] {
+        var languages: [String] = []
+        MockURLProtocol.handler = { request in
+            languages.append(request.value(forHTTPHeaderField: "Accept-Language") ?? "")
+            let response = HTTPURLResponse(
+                url: request.url!,
+                statusCode: 200,
+                httpVersion: nil,
+                headerFields: translated ? ["X-Machine-Translated": "true"] : [:]
+            )!
+            return (response, Data(#"{"success":true,"code":200,"message":"","data":{"title":"x"}}"#.utf8))
+        }
+        return { languages }
+    }
+
+    func testTranslatedAnswerMarksOnlyThePageThatAsked() async throws {
+        let news = PageTranslation()
+        let settings = PageTranslation()
+        _ = recordLanguages(translated: true)
+
+        news.appeared(language: "en") {}
+        let _: Title = try await client.get("/information/news/1")
+        settings.appeared(language: "en") {}
+        news.disappeared()
+
+        XCTAssertTrue(news.isTranslated)
+        XCTAssertFalse(settings.isTranslated)
+        XCTAssertTrue(PageTranslation.current === settings)
+        settings.disappeared()
+        XCTAssertNil(PageTranslation.current)
+    }
+
+    func testOriginalIsRequestedForReadsOfThatPageOnly() async throws {
+        let appLanguage = AppLanguage.currentIdentifier()
+        UserDefaults.standard.set("en", forKey: AppConstants.UserDefaultsKeys.selectedLocale)
+        defer { UserDefaults.standard.set(appLanguage, forKey: AppConstants.UserDefaultsKeys.selectedLocale) }
+        let page = PageTranslation()
+        let languages = recordLanguages(translated: false)
+
+        page.appeared(language: "en") {}
+        page.toggleOriginal()
+        let _: Title = try await client.get("/information/news/1")
+        let _: Title = try await client.post("/card/query")
+        let _: Title = try await client.post("/topic/1/like")
+        page.disappeared()
+        let _: Title = try await client.get("/information/news/1")
+
+        XCTAssertEqual(languages(), ["zh-CN", "zh-CN", "en", "en"])
+    }
+
+    func testAnotherLanguageStartsThePageAfreshAndReloadsIt() async {
+        let page = PageTranslation()
+        let reloaded = expectation(description: "reloaded")
+        page.appeared(language: "en") {}
+        page.noteTranslated(viewNumber: page.viewNumber)
+        let oldView = page.viewNumber
+
+        page.appeared(language: "ja") { reloaded.fulfill() }
+        page.noteTranslated(viewNumber: oldView)
+
+        XCTAssertFalse(page.isTranslated)
+        XCTAssertFalse(page.showsOriginal)
+        await fulfillment(of: [reloaded], timeout: 1)
+        page.disappeared()
+    }
+
     func testMalformedJSONThrowsDecoding() async throws {
         stub(statusCode: 200, body: "not-json")
 

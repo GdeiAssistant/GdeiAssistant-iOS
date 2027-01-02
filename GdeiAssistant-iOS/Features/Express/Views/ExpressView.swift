@@ -39,7 +39,9 @@ struct ExpressView: View {
                 isPublishPresented = true
             }
         }
-        .dsPage(title: localizedString("express.title"), scene: .express)
+        .dsPage(title: localizedString("express.title"), scene: .express) {
+            await viewModel.refresh()
+        }
         .navigationDestination(isPresented: $isPublishPresented) {
             PublishExpressView(
                 viewModel: container.makePublishExpressViewModel(),

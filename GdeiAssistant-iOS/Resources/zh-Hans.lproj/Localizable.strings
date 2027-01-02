@@ -1832,3 +1832,8 @@
 "report.submit" = "提交举报";
 "report.success" = "已收到举报，我们会尽快处理";
 "report.failed" = "举报没有提交成功，请稍后再试";
+
+"translation.machine" = "机器翻译，仅供参考";
+"translation.showOriginal" = "查看原文";
+"translation.original" = "正在显示原文";
+"translation.showTranslation" = "查看译文";

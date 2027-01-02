@@ -1832,3 +1832,8 @@
 "report.submit" = "提交舉報";
 "report.success" = "已經收到你嘅舉報，我哋會盡快處理";
 "report.failed" = "舉報提交唔到，請等陣再試";
+
+"translation.machine" = "機器翻譯，只供參考";
+"translation.showOriginal" = "睇原文";
+"translation.original" = "而家顯示緊原文";
+"translation.showTranslation" = "睇譯文";

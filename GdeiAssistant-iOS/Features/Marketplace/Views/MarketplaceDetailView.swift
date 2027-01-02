@@ -37,7 +37,9 @@ struct MarketplaceDetailView: View {
                 detailContent(detail)
             }
         }
-        .dsPage(title: localizedString("marketplace.detailTitle"), scene: .marketplace)
+        .dsPage(title: localizedString("marketplace.detailTitle"), scene: .marketplace) {
+            await loadDetail()
+        }
         .reportable(.marketplace, targetID: itemID)
         .confirmationDialog(localizedString("marketplace.confirmUpdateState"), isPresented: Binding(
             get: { confirmState != nil },

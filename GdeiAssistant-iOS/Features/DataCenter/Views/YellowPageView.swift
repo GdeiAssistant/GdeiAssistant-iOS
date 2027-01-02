@@ -25,7 +25,9 @@ struct YellowPageView: View {
                 content
             }
         }
-        .dsPage(title: localizedString("dataCenter.yellowPage"), scene: .messages)
+        .dsPage(title: localizedString("dataCenter.yellowPage"), scene: .messages) {
+            await viewModel.refresh()
+        }
         .task {
             await viewModel.loadIfNeeded()
         }

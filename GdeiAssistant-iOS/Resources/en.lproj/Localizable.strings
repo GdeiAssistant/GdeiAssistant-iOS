@@ -1832,3 +1832,8 @@
 "report.submit" = "Send report";
 "report.success" = "Report received. We will look into it soon.";
 "report.failed" = "The report was not sent. Please try again later.";
+
+"translation.machine" = "Machine translation";
+"translation.showOriginal" = "Show original";
+"translation.original" = "Showing the original";
+"translation.showTranslation" = "Show translation";

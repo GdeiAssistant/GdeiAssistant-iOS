@@ -25,7 +25,9 @@ struct DeliveryView: View {
                 content
             }
         }
-        .dsPage(title: localizedString("delivery.title"), scene: .delivery)
+        .dsPage(title: localizedString("delivery.title"), scene: .delivery) {
+            await viewModel.refresh()
+        }
         .navigationDestination(isPresented: $isPublishPresented) {
             PublishDeliveryView(
                 viewModel: container.makePublishDeliveryViewModel(),

@@ -37,7 +37,9 @@ struct GradeView: View {
                 }
             }
         }
-        .dsPage(title: localizedString("grade.title"), scene: .results)
+        .dsPage(title: localizedString("grade.title"), scene: .results) {
+            await viewModel.loadGrades(yearIndex: Int(viewModel.selectedYear))
+        }
         .task {
             await viewModel.loadIfNeeded()
         }
