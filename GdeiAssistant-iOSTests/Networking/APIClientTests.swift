@@ -379,15 +379,52 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(languages(), ["zh-CN", "zh-CN", "en", "en"])
     }
 
+    func testFailedSwitchGoesBackToWhatThePageStillShows() async throws {
+        let page = PageTranslation()
+        _ = recordLanguages(translated: true)
+        page.appeared(language: "en") { [client] in
+            let _: Title? = try? await client?.get("/information/news/1")
+        }
+        let _: Title = try await client.get("/information/news/1")
+
+        stub(statusCode: 500, body: "{}")
+        page.toggleOriginal()
+        XCTAssertTrue(page.showsOriginal)
+        while page.isReloading { await Task.yield() }
+        XCTAssertFalse(page.showsOriginal)
+
+        _ = recordLanguages(translated: false)
+        page.toggleOriginal()
+        while page.isReloading { await Task.yield() }
+        XCTAssertTrue(page.showsOriginal)
+        page.disappeared()
+    }
+
+    func testReloadKeepsItsLanguageWhenTheReaderLeaves() async {
+        let news = PageTranslation()
+        let settings = PageTranslation()
+        let languages = recordLanguages(translated: false)
+        news.appeared(language: "en") { [client] in
+            settings.appeared(language: "en") {}
+            let _: Title? = try? await client?.get("/information/news/1")
+        }
+
+        news.toggleOriginal()
+        while news.isReloading { await Task.yield() }
+
+        XCTAssertEqual(languages(), ["zh-CN"])
+        settings.disappeared()
+    }
+
     func testAnotherLanguageStartsThePageAfreshAndReloadsIt() async {
         let page = PageTranslation()
         let reloaded = expectation(description: "reloaded")
         page.appeared(language: "en") {}
-        page.noteTranslated(viewNumber: page.viewNumber)
+        page.noteTranslated(viewNumber: page.viewNumber, path: "/information/news/1")
         let oldView = page.viewNumber
 
         page.appeared(language: "ja") { reloaded.fulfill() }
-        page.noteTranslated(viewNumber: oldView)
+        page.noteTranslated(viewNumber: oldView, path: "/information/news/1")
 
         XCTAssertFalse(page.isTranslated)
         XCTAssertFalse(page.showsOriginal)

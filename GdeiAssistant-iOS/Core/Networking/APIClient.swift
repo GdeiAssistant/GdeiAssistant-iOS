@@ -126,6 +126,21 @@ final class APIClient {
     ) async throws -> T {
         let page = PageTranslation.current
         let viewNumber = page?.viewNumber ?? 0
+        do {
+            return try await perform(request, responseType: responseType, page: page, viewNumber: viewNumber)
+        } catch {
+            // A newer load of the same page cancels the earlier one; that is not a failure.
+            if !Task.isCancelled { page?.noteFailed(viewNumber: viewNumber, path: request.path) }
+            throw error
+        }
+    }
+
+    private func perform<T: Decodable>(
+        _ request: APIRequest,
+        responseType: T.Type,
+        page: PageTranslation?,
+        viewNumber: Int
+    ) async throws -> T {
         var urlRequest = try requestBuilder.build(from: request)
         if page?.showsOriginal == true, Self.readsContent(request) {
             // The server sends texts untranslated to Simplified Chinese readers.
@@ -153,7 +168,7 @@ final class APIClient {
         }
 
         if httpResponse.value(forHTTPHeaderField: "X-Machine-Translated") == "true" {
-            page?.noteTranslated(viewNumber: viewNumber)
+            page?.noteTranslated(viewNumber: viewNumber, path: request.path)
         }
 
         let elapsed = Int(Date().timeIntervalSince(start) * 1000)
